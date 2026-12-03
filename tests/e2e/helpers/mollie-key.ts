@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { envValue } from './env';
 
 /** Mollie keys are `test_`/`live_` followed by at least 30 word characters. */
@@ -14,3 +15,18 @@ export function envTestApiKey(): string | undefined {
   const key = envValue('MOLLIE_TEST_API_KEY');
   return key && MOLLIE_KEY_SHAPE.test(key) ? key : undefined;
 }
+
+/**
+ * Stand-in for a key in assertions. A failed `expect` prints both sides into
+ * the report, so keys are compared by fingerprint and never by value.
+ */
+export function keyFingerprint(key: string | null | undefined): string {
+  if (!key) return 'none';
+  return createHash('sha256').update(key).digest('hex').slice(0, 16);
+}
+
+/**
+ * Tests that handle the real key record nothing: a trace keeps the connect
+ * request body, and a video or screenshot can show the field.
+ */
+export const NO_RECORDING = { trace: 'off', video: 'off', screenshot: 'off' } as const;

@@ -88,13 +88,15 @@ jobs:
           E2E_BASE_URL: http://localhost:8002
           MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/config-${{ matrix.prestashop }}.zip
+      # Reports of a public repository are public downloads, so only a failed
+      # job publishes one, and not for long.
       - name: Upload blob report
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-local-${{ matrix.prestashop }}
           path: tests/e2e/blob-report
-          retention-days: 7
+          retention-days: 3
 
   # Checkout needs a publicly reachable hostname so Mollie can redirect back and
   # deliver webhooks, hence the Cloudflare named tunnel.
@@ -243,23 +245,26 @@ jobs:
       - name: Stop Cloudflare tunnel
         if: always()
         run: pkill -f cloudflared || true
+      # Reports of a public repository are public downloads, so only a failed
+      # job publishes one, and not for long.
       - name: Upload blob report
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-checkout-${{ matrix.prestashop }}
           path: tests/e2e/blob-report
-          retention-days: 7
+          retention-days: 3
       - name: Upload tunnel log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: cloudflared-log-${{ matrix.prestashop }}
           path: cloudflared.log
-          retention-days: 7
+          retention-days: 3
 
   merge-reports:
-    if: always()
+    # Blob reports exist only for failed jobs, so a green run has nothing to merge.
+    if: failure()
     needs: [local, checkout]
     runs-on: ubuntu-latest
     steps:
@@ -304,4 +309,4 @@ jobs:
         with:
           name: playwright-html-report
           path: tests/e2e/playwright-report
-          retention-days: 14
+          retention-days: 3

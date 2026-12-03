@@ -1,7 +1,9 @@
 import { test, expect } from '../../fixtures/base';
 import { AuthorizationPage } from '../../pages/admin/authorization-page';
 import { getGlobalConfig, setGlobalConfig } from '../../helpers/config';
-import { envTestApiKey } from '../../helpers/mollie-key';
+import { envTestApiKey, keyFingerprint, NO_RECORDING } from '../../helpers/mollie-key';
+
+test.use(NO_RECORDING);
 
 test('connects a test-mode API key successfully', async ({ page }) => {
   const apiKey = envTestApiKey();
@@ -9,8 +11,15 @@ test('connects a test-mode API key successfully', async ({ page }) => {
 
   const auth = new AuthorizationPage(page);
   await auth.goto();
-  await auth.connect(apiKey!, 'test');
-  await expect.poll(() => auth.isConnected(), { timeout: 15_000 }).toBe(true);
+  // Only `expect.poll` while the key sits in the field: a failing locator
+  // assertion attaches a page snapshot taken at that instant, field values
+  // included, before the `finally` below can empty the field.
+  try {
+    await auth.connect(apiKey!, 'test');
+    await expect.poll(() => auth.isConnected(), { timeout: 15_000 }).toBe(true);
+  } finally {
+    await auth.clearApiKey();
+  }
 });
 
 test('the authorization screen renders its form', async ({ page }) => {
@@ -50,9 +59,9 @@ test('a rejected API key does not replace the stored key', async ({ page }) => {
     await connectResponse.catch(() => {});
 
     expect(
-      getGlobalConfig('MOLLIE_API_KEY_TEST'),
+      keyFingerprint(getGlobalConfig('MOLLIE_API_KEY_TEST')),
       'the module replaced its stored API key with one Mollie rejected'
-    ).toBe(before);
+    ).toBe(keyFingerprint(before));
 
     // The screen must survive the failure — a blank page after a typo'd key
     // is a regression even if the key itself was refused correctly.
@@ -62,7 +71,12 @@ test('a rejected API key does not replace the stored key', async ({ page }) => {
     // assertion above has just failed.
     const after = getGlobalConfig('MOLLIE_API_KEY_TEST');
     if (before && after !== before) {
-      setGlobalConfig('MOLLIE_API_KEY_TEST', before);
+      // A failed mysql call quotes its whole command line, key included.
+      try {
+        setGlobalConfig('MOLLIE_API_KEY_TEST', before);
+      } catch {
+        throw new Error('could not restore the stored API key after the rejected-key test');
+      }
     }
   }
 });

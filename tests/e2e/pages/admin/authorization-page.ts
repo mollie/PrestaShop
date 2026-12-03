@@ -12,8 +12,33 @@ export class AuthorizationPage {
 
   async connect(apiKey: string, mode: 'live' | 'test') {
     await this.page.getByTestId(`mollie-mode-${mode}`).click();
-    await this.page.getByTestId('mollie-api-key-input').fill(apiKey);
+    await this.enterApiKey(apiKey);
     await this.page.getByTestId('mollie-connect-button').click();
+  }
+
+  /**
+   * Sets the key inside the page instead of `fill()`: Playwright writes a
+   * filled value into the step title, and step titles are part of every
+   * report this suite uploads. The native setter is what makes React see
+   * the change on its controlled input.
+   */
+  private async enterApiKey(apiKey: string) {
+    await this.page.getByTestId('mollie-api-key-input').evaluate((input, value) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, apiKey);
+  }
+
+  /**
+   * Empties the key field. A failing test gets a snapshot of the page attached
+   * to its error, and that snapshot prints field values, password fields too.
+   * Call it in a `finally` once the connect round trip is over.
+   */
+  async clearApiKey() {
+    const input = this.page.getByTestId('mollie-api-key-input');
+    if (this.page.isClosed() || (await input.count()) === 0) return;
+    await this.enterApiKey('');
   }
 
   async isConnected(): Promise<boolean> {
