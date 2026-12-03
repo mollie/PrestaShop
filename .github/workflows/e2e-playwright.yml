@@ -88,6 +88,12 @@ jobs:
           E2E_BASE_URL: http://localhost:8002
           MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/config-${{ matrix.prestashop }}.zip
+      # Runs on green jobs too, so a key in a report fails the job that wrote it.
+      - name: Block reports that contain a key
+        if: ${{ !cancelled() }}
+        env:
+          SECRET_VALUES: ${{ secrets.MOLLIE_TEST_API_KEY }}
+        run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report
       # Reports of a public repository are public downloads, so only a failed
       # job publishes one, and not for long.
       - name: Upload blob report
@@ -245,6 +251,19 @@ jobs:
       - name: Stop Cloudflare tunnel
         if: always()
         run: pkill -f cloudflared || true
+      # Runs on green jobs too, so a key in a report fails the job that wrote it.
+      # Both files are scanned even when the first one is blocked.
+      - name: Block reports that contain a key
+        if: ${{ !cancelled() }}
+        env:
+          SECRET_VALUES: |
+            ${{ secrets.MOLLIE_TEST_API_KEY }}
+            ${{ secrets[matrix.tunnel_token_secret] }}
+        run: |
+          status=0
+          bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report || status=1
+          bash tests/e2e/scripts/scan-report-for-keys.sh cloudflared.log || status=1
+          exit "$status"
       # Reports of a public repository are public downloads, so only a failed
       # job publishes one, and not for long.
       - name: Upload blob report
