@@ -51,6 +51,14 @@ jobs:
         run: |
           rsync -a --exclude .git --exclude node_modules ./ "$RUNNER_TEMP/mollie-module/"
           echo "MODULE_SRC=$RUNNER_TEMP/mollie-module" >> "$GITHUB_ENV"
+      # Installed under a folder name of its own, so the back-office address is
+      # not the one written in the compose file.
+      - name: Pick a one-time back-office folder
+        run: |
+          folder="admin$(openssl rand -hex 12)"
+          echo "::add-mask::$folder"
+          echo "PS_FOLDER_ADMIN=$folder" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PATH=/$folder" >> "$GITHUB_ENV"
       - name: Start shop
         run: make VERSION=${{ matrix.version }} e2eh${{ matrix.version }}
       # The seeded login is the same for everyone who has the repository, so
@@ -178,6 +186,14 @@ jobs:
         run: |
           rsync -a --exclude .git --exclude node_modules ./ "$RUNNER_TEMP/mollie-module/"
           echo "MODULE_SRC=$RUNNER_TEMP/mollie-module" >> "$GITHUB_ENV"
+      # Installed under a folder name of its own, so the back-office address is
+      # not the one written in the compose file.
+      - name: Pick a one-time back-office folder
+        run: |
+          folder="admin$(openssl rand -hex 12)"
+          echo "::add-mask::$folder"
+          echo "PS_FOLDER_ADMIN=$folder" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PATH=/$folder" >> "$GITHUB_ENV"
       - name: Start shop
         run: make VERSION=${{ matrix.version }} e2eh${{ matrix.version }}
       # The seeded login is the same for everyone who has the repository, so

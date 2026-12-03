@@ -31,7 +31,7 @@ services:
       DB_SERVER: mysql
       PS_DOMAIN: demoshop1785debug.ngrok.io
       PS_FOLDER_INSTALL: install
-      PS_FOLDER_ADMIN: admin1
+      PS_FOLDER_ADMIN: ${PS_FOLDER_ADMIN:-admin1}
     depends_on:
       - mysql
     ports:

@@ -48,3 +48,12 @@ export function isPubliclyReachableBaseUrl(): boolean {
     host.endsWith('.localhost')
   );
 }
+
+/**
+ * Where the back office lives. `/admin1` is what the compose files install by
+ * default; CI gives every run its own folder through `E2E_ADMIN_PATH`.
+ */
+export function adminUrl(pathAndQuery = '/'): string {
+  const base = envValueOr('E2E_ADMIN_PATH', '/admin1').replace(/\/+$/, '');
+  return `${base}${pathAndQuery.startsWith('/') ? '' : '/'}${pathAndQuery}`;
+}

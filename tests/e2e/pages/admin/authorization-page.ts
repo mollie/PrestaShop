@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { dismissInvalidTokenWall } from '../../helpers/orders';
 import { setValueQuietly } from '../../helpers/secret-input';
+import { adminUrl } from '../../helpers/env';
 
 export class AuthorizationPage {
   constructor(private page: Page) {}
@@ -14,7 +15,7 @@ export class AuthorizationPage {
     const settingsLoaded = this.page.waitForResponse((r) => r.url().includes('action=getCurrentSettings'), {
       timeout: 30_000,
     });
-    await this.page.goto(`/admin1/index.php?controller=${controller}`);
+    await this.page.goto(adminUrl(`/index.php?controller=${controller}`));
     await dismissInvalidTokenWall(this.page);
     const { data } = await (await settingsLoaded).json();
     await this.keyInput.waitFor({ timeout: 30_000 });

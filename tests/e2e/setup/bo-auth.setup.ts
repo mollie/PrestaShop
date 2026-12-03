@@ -1,5 +1,5 @@
 import { test as setup, expect } from '@playwright/test';
-import { envValueOr } from '../helpers/env';
+import { envValueOr, adminUrl } from '../helpers/env';
 import { NO_RECORDING } from '../helpers/mollie-key';
 
 setup.use(NO_RECORDING);
@@ -9,7 +9,7 @@ const password = envValueOr('E2E_BO_PASSWORD', 'prestashop_demo');
 const authFile = '.auth/bo.json';
 
 setup('authenticate as BO admin', async ({ page }) => {
-  await page.goto('/admin1/');
+  await page.goto(adminUrl('/'));
   await page.locator('#email').fill(email);
   // Set in the page, not with fill(): a filled value lands in the step title.
   await page.locator('#passwd').evaluate((input, value) => {
