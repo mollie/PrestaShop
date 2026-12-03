@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.35.0",
-    "@tailwindcss/postcss": "^4.1.13",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
