@@ -37,7 +37,7 @@ services:
     ports:
       - "8002:80"
     volumes:
-      - ./:/var/www/html/modules/mollie
+      - ${MODULE_SRC:-./}:/var/www/html/modules/mollie
     networks:
       - prestashop_mollie_net_1785
     healthcheck:
