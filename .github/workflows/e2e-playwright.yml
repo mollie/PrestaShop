@@ -96,6 +96,7 @@ jobs:
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/config-${{ matrix.prestashop }}.zip
       # Runs on green jobs too, so a key in a report fails the job that wrote it.
       - name: Block reports that contain a key
+        id: scan
         if: ${{ !cancelled() }}
         env:
           SECRET_VALUES: |
@@ -103,9 +104,9 @@ jobs:
             ${{ env.E2E_BO_PASSWORD }}
         run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report
       # Reports of a public repository are public downloads, so only a failed
-      # job publishes one, and not for long.
+      # job publishes one, only after the scan passed, and not for long.
       - name: Upload blob report
-        if: failure()
+        if: failure() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-local-${{ matrix.prestashop }}
@@ -264,6 +265,7 @@ jobs:
         run: pkill -f cloudflared || true
       # Runs on green jobs too, so a key in a report fails the job that wrote it.
       - name: Block reports that contain a key
+        id: scan
         if: ${{ !cancelled() }}
         env:
           SECRET_VALUES: |
@@ -272,16 +274,16 @@ jobs:
             ${{ env.E2E_BO_PASSWORD }}
         run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report cloudflared.log
       # Reports of a public repository are public downloads, so only a failed
-      # job publishes one, and not for long.
+      # job publishes one, only after the scan passed, and not for long.
       - name: Upload blob report
-        if: failure()
+        if: failure() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-checkout-${{ matrix.prestashop }}
           path: tests/e2e/blob-report
           retention-days: 3
       - name: Upload tunnel log
-        if: failure()
+        if: failure() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: cloudflared-log-${{ matrix.prestashop }}
