@@ -7,19 +7,29 @@
 # one per line in SECRET_VALUES. Reports are zips of zips, so everything is
 # unpacked into a scratch copy first: a plain grep sees nothing inside them.
 # An archive that cannot be unpacked counts as a hit. On a hit every target is
-# deleted and the exit code is 1.
+# deleted and the exit code is 1. Any other failure deletes them too: a report
+# that was not fully scanned must not be uploaded.
 set -euo pipefail
 
 [ "$#" -gt 0 ] || { echo "usage: scan-report-for-keys.sh <report dir or file>..."; exit 2; }
 
+targets=()
+scratch=""
+cleanup() {
+  local status=$?
+  [ -z "$scratch" ] || rm -rf "$scratch"
+  if [ "$status" -ne 0 ] && [ "${#targets[@]}" -gt 0 ]; then
+    rm -rf "${targets[@]}"
+  fi
+}
+trap cleanup EXIT
+
 scratch="$(mktemp -d)"
-trap 'rm -rf "$scratch"' EXIT
 work="$scratch/report"
 hits="$scratch/hits"
 mkdir "$work"
 : > "$hits"
 
-targets=()
 for target in "$@"; do
   if [ ! -e "$target" ]; then
     echo "Nothing to scan at $target."
@@ -68,7 +78,7 @@ if [ -s "$scratch/secrets" ]; then
 fi
 
 if [ -s "$hits" ]; then
-  sort -u "$hits" | head -20 | while IFS= read -r hit; do echo "::error::Report blocked: $hit"; done
+  sort -u "$hits" | awk 'NR <= 20' | while IFS= read -r hit; do echo "::error::Report blocked: $hit"; done
   rm -rf "${targets[@]}"
   echo "Deleted ${targets[*]} so it cannot be uploaded."
   exit 1

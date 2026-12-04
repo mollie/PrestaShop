@@ -103,12 +103,34 @@ test.describe('report scan', () => {
 
   test('scans every target and deletes them all on a hit', () => {
     const clean = reportWith({ 'report.jsonl': '{}\n' });
-    const leaking = reportWith({ 'tunnel.log': `token ${FAKE_KEY}\n` });
-    const result = scan([clean, leaking]);
+    const withKey = reportWith({ 'tunnel.log': `token ${FAKE_KEY}\n` });
+    const result = scan([clean, withKey]);
 
     expect(result.status).toBe(1);
     expect(fs.existsSync(clean)).toBe(false);
-    expect(fs.existsSync(leaking)).toBe(false);
+    expect(fs.existsSync(withKey)).toBe(false);
+  });
+
+  test('deletes the report when there are more hits than it prints', () => {
+    const files = Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`step-${i}.txt`, `${FAKE_KEY}\n`]));
+    const report = reportWith(files);
+    const result = scan(report);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout.match(/Report blocked/g)?.length).toBe(20);
+    expect(fs.existsSync(report)).toBe(false);
+  });
+
+  test('deletes the report when the scan itself fails', () => {
+    test.skip(process.getuid?.() === 0, 'root can read any file, so the copy cannot be made to fail');
+    const report = reportWith({ 'report.jsonl': '{}\n' });
+    const unreadable = path.join(report, 'unreadable.txt');
+    fs.writeFileSync(unreadable, 'x');
+    fs.chmodSync(unreadable, 0o000);
+    const result = scan(report);
+
+    expect(result.status).not.toBe(0);
+    expect(fs.existsSync(report)).toBe(false);
   });
 
   test('passes when there is no report at all', () => {
