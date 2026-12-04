@@ -1,0 +1,28 @@
+title = "Mollie PrestaShop module"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "mollie-api-key"
+description = "Mollie API key"
+regex = '''(?:^|[^_])((?:test|live)_[A-Za-z0-9]{30,})'''
+secretGroup = 1
+entropy = 3
+keywords = ["test_", "live_"]
+
+[[rules]]
+id = "mollie-access-token"
+description = "Mollie organization or app access token"
+regex = '''(?:^|[^_])(access_[A-Za-z0-9]{30,})'''
+secretGroup = 1
+entropy = 3
+keywords = ["access_"]
+
+[allowlist]
+description = "Third party code and the sample values it ships"
+paths = [
+  '''(^|/)vendor/''',
+  '''(^|/)node_modules/''',
+  '''^views/js/admin/library/dist/''',
+]
