@@ -4,10 +4,27 @@ import { dismissInvalidTokenWall } from '../../helpers/orders';
 export class AuthorizationPage {
   constructor(private page: Page) {}
 
-  async goto() {
-    await this.page.goto('/admin1/index.php?controller=AdminModules&configure=mollie');
+  /**
+   * Opens the screen and empties the key field once the stored key has loaded
+   * into it. The screen fetches the full stored key, and a failing test gets a
+   * snapshot of the page attached to its error, field values included.
+   */
+  async goto(controller = 'AdminModules&configure=mollie') {
+    const settingsLoaded = this.page.waitForResponse((r) => r.url().includes('action=getCurrentSettings'), {
+      timeout: 30_000,
+    });
+    await this.page.goto(`/admin1/index.php?controller=${controller}`);
     await dismissInvalidTokenWall(this.page);
     await this.page.locator('#mollie-authentication-root').waitFor({ timeout: 30_000 });
+    await settingsLoaded;
+    const input = this.page.getByTestId('mollie-api-key-input');
+    await input.waitFor({ timeout: 30_000 });
+    // React fills the field a moment after the response; a shop with no key
+    // stored leaves it empty.
+    await this.page
+      .waitForFunction((el) => (el as HTMLInputElement).value !== '', await input.elementHandle(), { timeout: 5_000 })
+      .catch(() => {});
+    await this.enterApiKey('');
   }
 
   async connect(apiKey: string, mode: 'live' | 'test') {
@@ -36,9 +53,14 @@ export class AuthorizationPage {
    * Call it in a `finally` once the connect round trip is over.
    */
   async clearApiKey() {
-    const input = this.page.getByTestId('mollie-api-key-input');
-    if (this.page.isClosed() || (await input.count()) === 0) return;
-    await this.enterApiKey('');
+    // Best effort: in a `finally`, an error here would hide the one that matters.
+    try {
+      const input = this.page.getByTestId('mollie-api-key-input');
+      if (this.page.isClosed() || (await input.count()) === 0) return;
+      await this.enterApiKey('');
+    } catch {
+      // The page closed or navigated away, so the field is gone with it.
+    }
   }
 
   async isConnected(): Promise<boolean> {
