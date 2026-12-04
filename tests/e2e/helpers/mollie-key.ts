@@ -27,6 +27,6 @@ export function keyFingerprint(key: string | null | undefined): string {
 
 /**
  * Tests that handle the real key record nothing: a trace keeps the connect
- * request body, and a video or screenshot can show the field.
+ * request body, and a screenshot can show the field. Video is off suite-wide.
  */
 export const NO_RECORDING = { trace: 'off', video: 'off', screenshot: 'off' } as const;
