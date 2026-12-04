@@ -61,7 +61,7 @@ jobs:
         run: npx playwright test --project=admin authorization
         env:
           E2E_BASE_URL: http://localhost:8002
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           # Every playwright invocation needs its own PLAYWRIGHT_BLOB_OUTPUT_FILE,
           # unique across the whole workflow. Two reasons: (1) without it the blob
           # reporter wipes the blob-report dir before writing, so within a job only
@@ -75,7 +75,7 @@ jobs:
         run: npx playwright test --project=unit --project=admin --project=webhook --project=mobile
         env:
           E2E_BASE_URL: http://localhost:8002
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/local-${{ matrix.prestashop }}.zip
       # Separate invocation, and --workers=1: this project rewrites global shop
       # configuration (MOLLIE_IMAGES, the subscription flag) and enables every
@@ -86,7 +86,7 @@ jobs:
         run: npx playwright test --project=config --workers=1
         env:
           E2E_BASE_URL: http://localhost:8002
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/config-${{ matrix.prestashop }}.zip
       # Reports of a public repository are public downloads, so only a failed
       # job publishes one, and not for long.
@@ -213,7 +213,7 @@ jobs:
         run: npx playwright test --project=admin authorization
         env:
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           # Unique per invocation and per matrix leg — see the local job for why.
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/connect-checkout-${{ matrix.prestashop }}.zip
       - name: Run Orders API checkout phase
@@ -222,7 +222,7 @@ jobs:
         env:
           E2E_CHECKOUT_API: orders
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/orders-${{ matrix.prestashop }}.zip
       - name: Run Payments API checkout phase
         working-directory: tests/e2e
@@ -230,7 +230,7 @@ jobs:
         env:
           E2E_CHECKOUT_API: payments
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/payments-${{ matrix.prestashop }}.zip
       # Guest card checkout and single-click payments. They belong to the tunnel
       # job because both complete a real card payment, and to their own
@@ -240,7 +240,7 @@ jobs:
         run: npx playwright test --project=checkout-config --workers=1
         env:
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/checkout-config-${{ matrix.prestashop }}.zip
       - name: Stop Cloudflare tunnel
         if: always()
