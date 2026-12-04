@@ -15,6 +15,8 @@ export class AuthorizationPage {
     const settingsLoaded = this.page.waitForResponse((r) => r.url().includes('action=getCurrentSettings'), {
       timeout: 30_000,
     });
+    // Marked as handled, so a failed goto below does not leave it rejecting later.
+    settingsLoaded.catch(() => {});
     await this.page.goto(adminUrl(`/index.php?controller=${controller}`));
     await dismissInvalidTokenWall(this.page);
     const { data } = await (await settingsLoaded).json();
