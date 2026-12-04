@@ -29,20 +29,19 @@ function reportWith(files: Record<string, string>, nestedZip = false): string {
   }
   const report = path.join(dir, 'blob-report');
   fs.mkdirSync(report);
+  let source = inner;
   if (nestedZip) {
     execFileSync('zip', ['-q', '-r', 'trace.zip', '.'], { cwd: inner });
-    const resources = path.join(dir, 'outer');
-    fs.mkdirSync(resources);
-    fs.renameSync(path.join(inner, 'trace.zip'), path.join(resources, 'trace.zip'));
-    execFileSync('zip', ['-q', '-r', path.join(report, 'run.zip'), '.'], { cwd: resources });
-    return report;
+    source = path.join(dir, 'outer');
+    fs.mkdirSync(source);
+    fs.renameSync(path.join(inner, 'trace.zip'), path.join(source, 'trace.zip'));
   }
-  execFileSync('zip', ['-q', '-r', path.join(report, 'run.zip'), '.'], { cwd: inner });
+  execFileSync('zip', ['-q', '-r', path.join(report, 'run.zip'), '.'], { cwd: source });
   return report;
 }
 
-function scan(report: string, env: Record<string, string> = {}) {
-  return spawnSync('bash', [SCRIPT, report], { env: { ...process.env, ...env }, encoding: 'utf8' });
+function scan(report: string | string[], env: Record<string, string> = {}) {
+  return spawnSync('bash', [SCRIPT, ...[report].flat()], { env: { ...process.env, ...env }, encoding: 'utf8' });
 }
 
 test.describe('report scan', () => {
@@ -100,6 +99,16 @@ test.describe('report scan', () => {
 
     expect(result.status).toBe(0);
     expect(fs.existsSync(path.join(report, 'run.zip'))).toBe(true);
+  });
+
+  test('scans every target and deletes them all on a hit', () => {
+    const clean = reportWith({ 'report.jsonl': '{}\n' });
+    const leaking = reportWith({ 'tunnel.log': `token ${FAKE_KEY}\n` });
+    const result = scan([clean, leaking]);
+
+    expect(result.status).toBe(1);
+    expect(fs.existsSync(clean)).toBe(false);
+    expect(fs.existsSync(leaking)).toBe(false);
   });
 
   test('passes when there is no report at all', () => {

@@ -252,18 +252,13 @@ jobs:
         if: always()
         run: pkill -f cloudflared || true
       # Runs on green jobs too, so a key in a report fails the job that wrote it.
-      # Both files are scanned even when the first one is blocked.
       - name: Block reports that contain a key
         if: ${{ !cancelled() }}
         env:
           SECRET_VALUES: |
             ${{ secrets.MOLLIE_TEST_API_KEY }}
             ${{ secrets[matrix.tunnel_token_secret] }}
-        run: |
-          status=0
-          bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report || status=1
-          bash tests/e2e/scripts/scan-report-for-keys.sh cloudflared.log || status=1
-          exit "$status"
+        run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report cloudflared.log
       # Reports of a public repository are public downloads, so only a failed
       # job publishes one, and not for long.
       - name: Upload blob report
