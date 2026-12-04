@@ -13,8 +13,15 @@ const SCRIPT = path.resolve(__dirname, '../scripts/scan-report-for-keys.sh');
 const FAKE_KEY = 'test_' + 'Fake0Key1For2Scan3Tests4Only5x';
 const PLACEHOLDER = 'test_' + 'x'.repeat(30);
 
+const tempDirs: string[] = [];
+
+test.afterEach(() => {
+  for (const dir of tempDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+});
+
 function reportWith(files: Record<string, string>, nestedZip = false): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-report-'));
+  tempDirs.push(dir);
   const inner = path.join(dir, 'inner');
   fs.mkdirSync(inner);
   for (const [name, content] of Object.entries(files)) {
@@ -45,7 +52,7 @@ test.describe('report scan', () => {
 
     expect(result.status).toBe(1);
     expect(result.stdout).toContain('Report blocked');
-    expect(result.stdout).not.toContain(FAKE_KEY);
+    expect(result.stdout.includes(FAKE_KEY), 'the scan printed the whole key').toBe(false);
     expect(fs.existsSync(report)).toBe(false);
   });
 
@@ -56,16 +63,39 @@ test.describe('report scan', () => {
     expect(fs.existsSync(report)).toBe(false);
   });
 
+  test('finds a key right after an escaped newline or a percent code', () => {
+    const report = reportWith({
+      'report.jsonl': `{"message":"Error:\\n${FAKE_KEY}"}\n`,
+      'trace.network': `{"postData":"key%3D${FAKE_KEY.replace('test_', 'live_')}"}`,
+    });
+    const result = scan(report);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout.match(/Report blocked/g)?.length).toBe(2);
+  });
+
+  test('blocks a report with an archive it cannot unpack', () => {
+    const report = reportWith({ 'report.jsonl': '{}\n' });
+    fs.writeFileSync(path.join(report, 'broken.zip'), 'PK\u0003\u0004 not really a zip');
+    const result = scan(report);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('could not be unpacked');
+    expect(fs.existsSync(report)).toBe(false);
+  });
+
   test('finds a configured secret that is not shaped like a key', () => {
     const report = reportWith({ 'report.jsonl': 'token=s3cr3t-tunnel-value-123\n' });
     const result = scan(report, { SECRET_VALUES: 'unrelated-value-000\ns3cr3t-tunnel-value-123' });
 
     expect(result.status).toBe(1);
-    expect(result.stdout).not.toContain('s3cr3t-tunnel-value-123');
+    expect(result.stdout.includes('s3cr3t-tunnel-value-123'), 'the scan printed the secret').toBe(false);
   });
 
   test('passes a clean report and keeps it', () => {
-    const report = reportWith({ 'report.jsonl': `{"title":"Fill \\"${PLACEHOLDER}\\"","id":"tr_abc123"}\n` });
+    const report = reportWith({
+      'report.jsonl': `{"title":"Fill \\"${PLACEHOLDER}\\"","id":"tr_abc123","other":"sk_${FAKE_KEY}"}\n`,
+    });
     const result = scan(report, { SECRET_VALUES: 'not-in-the-report-000' });
 
     expect(result.status).toBe(0);

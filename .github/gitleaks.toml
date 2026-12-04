@@ -6,7 +6,7 @@ useDefault = true
 [[rules]]
 id = "mollie-api-key"
 description = "Mollie API key"
-regex = '''(?:^|[^A-Za-z0-9_])((?:test|live)_[A-Za-z0-9]{30,})'''
+regex = '''(?:^|[^_])((?:test|live)_[A-Za-z0-9]{30,})'''
 secretGroup = 1
 entropy = 3
 keywords = ["test_", "live_"]
@@ -14,7 +14,7 @@ keywords = ["test_", "live_"]
 [[rules]]
 id = "mollie-access-token"
 description = "Mollie organization or app access token"
-regex = '''(?:^|[^A-Za-z0-9_])(access_[A-Za-z0-9]{30,})'''
+regex = '''(?:^|[^_])(access_[A-Za-z0-9]{30,})'''
 secretGroup = 1
 entropy = 3
 keywords = ["access_"]

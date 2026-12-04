@@ -6,7 +6,8 @@
 # Looks for anything shaped like a Mollie key, and for the exact values listed
 # one per line in SECRET_VALUES. Reports are zips of zips, so everything is
 # unpacked into a scratch copy first: a plain grep sees nothing inside them.
-# On a hit the report is deleted and the exit code is 1.
+# An archive that cannot be unpacked counts as a hit. On a hit the report is
+# deleted and the exit code is 1.
 set -euo pipefail
 
 target="${1:?usage: scan-report-for-keys.sh <report dir or file>}"
@@ -20,21 +21,28 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cp -R "$target" "$work/"
 
+hits="$work/.hits"
+: > "$hits"
+
+# Anything that cannot be unpacked cannot be scanned, so it blocks the report.
 for _ in 1 2 3 4 5 6; do
   [ -n "$(find "$work" -type f -name '*.zip' -print -quit)" ] || break
   find "$work" -type f -name '*.zip' -print0 | while IFS= read -r -d '' archive; do
     mkdir -p "$archive.d"
-    unzip -qq -o "$archive" -d "$archive.d" || true
+    unzip -qq -o "$archive" -d "$archive.d" > /dev/null 2>&1 \
+      || printf 'an archive that could not be unpacked: %s\n' "${archive#"$work"/}" >> "$hits"
     rm -f "$archive"
   done
 done
+if [ -n "$(find "$work" -type f -name '*.zip' -print -quit)" ]; then
+  echo 'archives nested deeper than the scan unpacks' >> "$hits"
+fi
 
-hits="$work/.hits"
-: > "$hits"
-
-# A key is test_/live_ plus 30 or more letters and digits. A body built from
+# A key is test_/live_ plus 30 or more letters and digits. Only an underscore
+# in front rules it out (sk_test_ is another provider's key): in a report a key
+# can follow an escaped newline (\n) or a percent code (%3D). A body built from
 # two or three distinct characters is one of the suite's own placeholders.
-{ grep -raEo '(^|[^A-Za-z0-9_])(test|live)_[A-Za-z0-9]{30,}' "$work" || true; } \
+{ grep -raEo '(^|[^_])(test|live)_[A-Za-z0-9]{30,}' "$work" || true; } \
   | while IFS= read -r line; do
       file="${line%%:*}"
       key="$(printf '%s' "$line" | grep -Eo '(test|live)_[A-Za-z0-9]{30,}$')"
