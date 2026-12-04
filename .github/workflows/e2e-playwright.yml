@@ -92,7 +92,7 @@ jobs:
       - name: Block reports that contain a key
         if: ${{ !cancelled() }}
         env:
-          SECRET_VALUES: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          SECRET_VALUES: ${{ secrets.MOLLIE_E2E_API_KEY }}
         run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report
       # Reports of a public repository are public downloads, so only a failed
       # job publishes one, and not for long.
@@ -256,7 +256,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           SECRET_VALUES: |
-            ${{ secrets.MOLLIE_TEST_API_KEY }}
+            ${{ secrets.MOLLIE_E2E_API_KEY }}
             ${{ secrets[matrix.tunnel_token_secret] }}
         run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report cloudflared.log
       # Reports of a public repository are public downloads, so only a failed
