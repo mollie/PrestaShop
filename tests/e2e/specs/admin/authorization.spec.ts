@@ -11,15 +11,7 @@ test('connects a test-mode API key successfully', async ({ page }) => {
 
   const auth = new AuthorizationPage(page);
   await auth.goto();
-  // Only `expect.poll` while the key sits in the field: a failing locator
-  // assertion attaches a page snapshot taken at that instant, field values
-  // included, before the `finally` below can empty the field.
-  try {
-    await auth.connect(apiKey!, 'test');
-    await expect.poll(() => auth.isConnected(), { timeout: 15_000 }).toBe(true);
-  } finally {
-    await auth.clearApiKey();
-  }
+  await auth.connectAndWaitForConnected(apiKey!, 'test');
 });
 
 test('the authorization screen renders its form', async ({ page }) => {

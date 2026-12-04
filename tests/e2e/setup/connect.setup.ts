@@ -31,15 +31,7 @@ setup('connect the Mollie test API key', async ({ page }) => {
 
   const auth = new AuthorizationPage(page);
   await auth.goto();
-  // `expect.poll` only, see the note in specs/admin/authorization.spec.ts.
-  try {
-    await auth.connect(apiKey!, 'test');
-    await expect
-      .poll(() => auth.isConnected(), { timeout: 15_000 })
-      .toBe(true);
-  } finally {
-    await auth.clearApiKey();
-  }
+  await auth.connectAndWaitForConnected(apiKey!, 'test');
 
   // The UI reporting success is not the same as the key being stored — the
   // rest of the suite reads it straight out of ps_configuration.
