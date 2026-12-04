@@ -3,6 +3,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { NO_RECORDING } from '../helpers/mollie-key';
+
+// The fake key below is shaped like a real one, so a trace of this spec would
+// get the whole report blocked by the scan it tests.
+test.use(NO_RECORDING);
 
 const SCRIPT = path.resolve(__dirname, '../scripts/scan-report-for-keys.sh');
 const FAKE_KEY = 'test_' + 'Fake0Key1For2Scan3Tests4Only5x';
