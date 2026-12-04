@@ -55,5 +55,5 @@ export function isPubliclyReachableBaseUrl(): boolean {
  */
 export function adminUrl(pathAndQuery = '/'): string {
   const base = envValueOr('E2E_ADMIN_PATH', '/admin1').replace(/\/+$/, '');
-  return `${base}${pathAndQuery.startsWith('/') ? '' : '/'}${pathAndQuery}`;
+  return `${base}${pathAndQuery}`;
 }
