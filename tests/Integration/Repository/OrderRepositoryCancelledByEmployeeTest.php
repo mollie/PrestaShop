@@ -17,10 +17,6 @@ use Db;
 use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Tests\Integration\BaseTestCase;
 
-/**
- * PIPRES-899: the resend payment link is refused only for orders staff cancelled,
- * never for orders the Mollie webhook moved to Canceled because the payment expired.
- */
 class OrderRepositoryCancelledByEmployeeTest extends BaseTestCase
 {
     const ORDER_ID = 989899;
@@ -45,14 +41,14 @@ class OrderRepositoryCancelledByEmployeeTest extends BaseTestCase
 
     public function testItIsTrueWhenStaffSetTheCanceledStatus()
     {
-        $this->insertOrder($this->canceledState(), [$this->canceledState() => 1]);
+        $this->insertOrder($this->canceledState(), [[$this->canceledState(), 1]]);
 
         $this->assertTrue($this->orderRepository->isCancelledByEmployee(self::ORDER_ID));
     }
 
     public function testItIsFalseWhenTheWebhookSetTheCanceledStatus()
     {
-        $this->insertOrder($this->canceledState(), [$this->canceledState() => 0]);
+        $this->insertOrder($this->canceledState(), [[$this->canceledState(), 0]]);
 
         $this->assertFalse($this->orderRepository->isCancelledByEmployee(self::ORDER_ID));
     }
@@ -60,7 +56,19 @@ class OrderRepositoryCancelledByEmployeeTest extends BaseTestCase
     public function testItIsFalseWhenStaffCancelledButTheOrderMovedOn()
     {
         $awaiting = (int) Configuration::get('PS_OS_BANKWIRE');
-        $this->insertOrder($awaiting, [$this->canceledState() => 1, $awaiting => 1]);
+        $this->insertOrder($awaiting, [[$this->canceledState(), 1], [$awaiting, 1]]);
+
+        $this->assertFalse($this->orderRepository->isCancelledByEmployee(self::ORDER_ID));
+    }
+
+    public function testItIsFalseWhenTheWebhookCancelsAfterStaffReopenedTheOrder()
+    {
+        $awaiting = (int) Configuration::get('PS_OS_BANKWIRE');
+        $this->insertOrder($this->canceledState(), [
+            [$this->canceledState(), 1],
+            [$awaiting, 1],
+            [$this->canceledState(), 0],
+        ]);
 
         $this->assertFalse($this->orderRepository->isCancelledByEmployee(self::ORDER_ID));
     }
@@ -77,7 +85,7 @@ class OrderRepositoryCancelledByEmployeeTest extends BaseTestCase
 
     /**
      * @param int $currentState
-     * @param array<int, int> $history order state id => employee id
+     * @param array<int, array{0: int, 1: int}> $history [order state id, employee id], oldest first
      */
     private function insertOrder($currentState, array $history)
     {
@@ -104,7 +112,7 @@ class OrderRepositoryCancelledByEmployeeTest extends BaseTestCase
             'date_upd' => date('Y-m-d H:i:s'),
         ]);
 
-        foreach ($history as $stateId => $employeeId) {
+        foreach ($history as list($stateId, $employeeId)) {
             Db::getInstance()->insert('order_history', [
                 'id_order' => self::ORDER_ID,
                 'id_order_state' => (int) $stateId,
