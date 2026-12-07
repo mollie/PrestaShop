@@ -4,6 +4,7 @@
 
 ## Changes in release 6.5.0
 + Refunds, captures, shipments and payment updates keep working for orders paid with an API key the shop no longer uses, for example after each store of a multistore gets its own Mollie API key. The module now keeps the previous keys of each store, encrypted
++ The saved API key history now stays when the module is reset or reinstalled, so orders paid with earlier keys keep working afterwards. Merchants who stop using Mollie should revoke their API keys in the Mollie Dashboard
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5

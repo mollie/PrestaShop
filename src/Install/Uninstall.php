@@ -13,7 +13,9 @@
 namespace Mollie\Install;
 
 use Mollie\Adapter\ConfigurationAdapter;
+use Mollie\Adapter\Shop;
 use Mollie\Config\Config;
+use Mollie\Service\Api\ApiKeyHistoryService;
 use Mollie\Service\SegmentTracker;
 use Tab;
 
@@ -35,15 +37,23 @@ class Uninstall
     private $configurationAdapter;
     /** @var SegmentTracker */
     private $segmentTracker;
+    /** @var ApiKeyHistoryService */
+    private $apiKeyHistoryService;
+    /** @var Shop */
+    private $shop;
 
     public function __construct(
         UninstallerInterface $databaseUninstaller,
         ConfigurationAdapter $configurationAdapter,
-        SegmentTracker $segmentTracker
+        SegmentTracker $segmentTracker,
+        ApiKeyHistoryService $apiKeyHistoryService,
+        Shop $shop
     ) {
         $this->databaseUninstaller = $databaseUninstaller;
         $this->configurationAdapter = $configurationAdapter;
         $this->segmentTracker = $segmentTracker;
+        $this->apiKeyHistoryService = $apiKeyHistoryService;
+        $this->shop = $shop;
     }
 
     public function uninstall()
@@ -53,6 +63,7 @@ class Uninstall
         } catch (\Throwable $e) {
         }
 
+        $this->keepApiKeys();
         $this->deleteConfig();
         $this->uninstallTabs();
         $this->databaseUninstaller->uninstall();
@@ -63,6 +74,18 @@ class Uninstall
     public function getErrors()
     {
         return $this->errors;
+    }
+
+    private function keepApiKeys(): void
+    {
+        foreach ($this->shop->getShopIds() as $shopId) {
+            foreach ([Config::MOLLIE_API_KEY, Config::MOLLIE_API_KEY_TEST] as $configKey) {
+                try {
+                    $this->apiKeyHistoryService->record($shopId, (string) $this->configurationAdapter->get($configKey, $shopId));
+                } catch (\Throwable $e) {
+                }
+            }
+        }
     }
 
     private function deleteConfig()
