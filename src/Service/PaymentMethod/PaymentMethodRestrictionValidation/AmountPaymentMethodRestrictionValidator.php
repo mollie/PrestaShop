@@ -86,7 +86,6 @@ class AmountPaymentMethodRestrictionValidator implements PaymentMethodRestrictio
             return false;
         }
 
-        // A negative fee (a discount) as large as the cart leaves nothing to pay, and Mollie refuses the payment
         $paymentFee = $this->paymentFeeProvider->getPaymentFee($paymentMethod, (float) $orderTotal);
 
         if ($paymentFee->isActive() && NumberUtility::isLowerOrEqualThan(NumberUtility::plus((float) $orderTotal, $paymentFee->getPaymentFeeTaxIncl()), 0)) {
