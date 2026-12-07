@@ -196,6 +196,14 @@ final class BaseServiceProvider
 
     public function register(Container $container)
     {
+        // Services share the loaded module instance, so the API client a hook or
+        // controller picks for an order (setApiClientForTransaction) is the one
+        // they use, instead of a new instance that falls back to the shop's key.
+        $module = \Module::getInstanceByName('mollie');
+        if ($module instanceof Mollie) {
+            $container->add(Mollie::class, $module);
+        }
+
         /* Logger */
         $this->addService($container, PrestaLoggerInterface::class, $container->get(PrestaLogger::class));
 
