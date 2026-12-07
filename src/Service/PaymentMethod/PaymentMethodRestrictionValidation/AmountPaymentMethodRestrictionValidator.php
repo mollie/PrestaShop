@@ -68,7 +68,7 @@ class AmountPaymentMethodRestrictionValidator implements PaymentMethodRestrictio
      */
     public function isValid(MolPaymentMethod $paymentMethod): bool
     {
-        $orderTotal = $this->context->getCart()->getOrderTotal();
+        $orderTotal = (float) $this->context->getCart()->getOrderTotal();
 
         $orderTotalAmount = (new Number((string) $this->context->getCurrency()->getConversionRate()))->times(new Number((string) $orderTotal));
 
@@ -86,9 +86,10 @@ class AmountPaymentMethodRestrictionValidator implements PaymentMethodRestrictio
             return false;
         }
 
-        $paymentFee = $this->paymentFeeProvider->getPaymentFee($paymentMethod, (float) $orderTotal);
+        $paymentFee = $this->paymentFeeProvider->getPaymentFee($paymentMethod, $orderTotal);
+        $orderTotalWithFee = NumberUtility::plus($orderTotal, $paymentFee->getPaymentFeeTaxIncl());
 
-        if ($paymentFee->isActive() && NumberUtility::isLowerOrEqualThan(NumberUtility::plus((float) $orderTotal, $paymentFee->getPaymentFeeTaxIncl()), 0)) {
+        if ($paymentFee->isActive() && NumberUtility::isLowerOrEqualThan($orderTotalWithFee, 0)) {
             return false;
         }
 
