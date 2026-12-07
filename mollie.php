@@ -80,6 +80,9 @@ class Mollie extends PaymentModule
     /** @var bool */
     private $apiForSubscription = false;
 
+    /** @var array<string, string> */
+    private $transactionApiKeyRefs = [];
+
     /** @var string */
     public static $selectedApi;
 
@@ -172,7 +175,8 @@ class Mollie extends PaymentModule
         $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
 
         try {
-            $client = $clientProvider->getForTransaction($transactionId, $subscriptionOrder);
+            $apiKey = $clientProvider->resolveApiKeyForTransaction($transactionId, $subscriptionOrder);
+            $client = $apiKey ? $clientProvider->getForApiKey($apiKey, $subscriptionOrder) : null;
         } catch (\Throwable $e) {
             \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance()->handle($e, $e->getCode(), false);
 
@@ -182,7 +186,17 @@ class Mollie extends PaymentModule
         if ($client) {
             $this->api = $client;
             $this->apiForSubscription = $subscriptionOrder;
+            $this->transactionApiKeyRefs[$transactionId] = $clientProvider->getApiKeyReference((string) $apiKey);
         }
+    }
+
+    /**
+     * The reference of the key setApiClientForTransaction() picked for a transaction
+     * in this request, or null when it did not run for it.
+     */
+    public function getApiKeyRefForTransaction(string $transactionId): ?string
+    {
+        return $this->transactionApiKeyRefs[$transactionId] ?? null;
     }
 
     private function needsUpgrade(): bool

@@ -182,6 +182,31 @@ class MollieApiClientProviderTest extends TestCase
         self::assertSame([], $this->probedKeys);
     }
 
+    public function testShopKeyIsCheckedAgainstTheShopModeNotItsOwnPrefix(): void
+    {
+        $this->configuration = $this->createMock(ConfigurationAdapter::class);
+        $this->configuration->method('get')->willReturnCallback(function ($key) {
+            if (Config::MOLLIE_ENVIRONMENT === $key) {
+                return (string) Config::ENVIRONMENT_LIVE;
+            }
+
+            return Config::MOLLIE_API_KEY === $key ? self::CURRENT_KEY : null;
+        });
+
+        $this->createProvider()->getForShop();
+
+        self::assertSame(Config::ENVIRONMENT_LIVE, $this->builtEnvironments[self::CURRENT_KEY]);
+    }
+
+    public function testResolvedKeyIsTheOneThatCanReadTheTransaction(): void
+    {
+        $this->givenPayment(null);
+        $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
+        $this->keysWithAccess = [self::OLD_KEY];
+
+        self::assertSame(self::OLD_KEY, $this->createProvider()->resolveApiKeyForTransaction(self::TRANSACTION_ID));
+    }
+
     private function givenPayment(?string $apiKeyRef): void
     {
         $this->paymentMethodRepository->method('getPaymentBy')->willReturn([

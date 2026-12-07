@@ -133,7 +133,8 @@ class MollieOrderCreationService
             'created_at' => ['type' => 'sql', 'value' => 'NOW()'],
         ];
 
-        $apiKeyRef = $this->resolveApiKeyRefForCart((int) $cartId);
+        $apiKeyRef = $this->module->getApiKeyRefForTransaction((string) $apiPayment->id)
+            ?? $this->resolveApiKeyRefForCart((int) $cartId);
         if ($apiKeyRef) {
             $data['api_key_ref'] = pSQL($apiKeyRef);
         }
@@ -142,9 +143,8 @@ class MollieOrderCreationService
     }
 
     /**
-     * Reference of the API key that created a cart's payment. Resolved from the
-     * cart's own shop so it stays correct even when the order is created outside
-     * that shop's context (e.g. subscription renewals).
+     * Reference of the key configured on the cart's shop, for payments this shop
+     * just created with that key.
      */
     private function resolveApiKeyRefForCart(int $cartId): ?string
     {
