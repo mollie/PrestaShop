@@ -29,7 +29,8 @@ class OrderTransactionGuard
     }
 
     /**
-     * Same lookup as the order panel, which reads the payment by the order's cart.
+     * Any payment row of the order's cart counts, since a cart can hold several
+     * attempts and the order panel shows one of them.
      */
     public function belongsToCart(string $transactionId, int $cartId): bool
     {
@@ -37,8 +38,6 @@ class OrderTransactionGuard
             return false;
         }
 
-        $payment = $this->paymentMethodRepository->getPaymentBy('cart_id', (string) $cartId);
-
-        return is_array($payment) && hash_equals((string) ($payment['transaction_id'] ?? ''), $transactionId);
+        return false !== $this->paymentMethodRepository->getPaymentByTransactionIdForCart($transactionId, $cartId);
     }
 }
