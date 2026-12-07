@@ -157,19 +157,13 @@ export default function PaymentMethodsPage() {
     }
   }
 
+  // Untouched cards still share the saved settings object, so only edited ones are serialized
   const isMethodDirty = (method: PaymentMethod) =>
-    method.id in savedSettings && JSON.stringify(method.settings) !== JSON.stringify(savedSettings[method.id])
+    method.id in savedSettings
+    && method.settings !== savedSettings[method.id]
+    && JSON.stringify(method.settings) !== JSON.stringify(savedSettings[method.id])
 
-  const discardMethodSettings = (id: string) => {
-    const updateMethods = (methods: PaymentMethod[]) =>
-      methods.map((method) => (method.id === id ? { ...method, settings: savedSettings[id] } : method))
-
-    if (activeTab === "enabled") {
-      setEnabledMethods(updateMethods(enabledMethods))
-      return
-    }
-    setDisabledMethods(updateMethods(disabledMethods))
-  }
+  const discardMethodSettings = (id: string) => updateMethodSettings(id, savedSettings[id])
 
   const handleReorder = async (newMethods: PaymentMethod[]) => {
     // Update UI immediately for better UX

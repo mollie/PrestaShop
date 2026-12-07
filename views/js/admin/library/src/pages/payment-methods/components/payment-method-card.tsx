@@ -26,7 +26,7 @@ interface PaymentMethodCardProps {
   onToggleExpanded: () => void
   onUpdateSettings: (settings: Partial<PaymentMethod["settings"]>) => void
   onSaveSettings: () => void
-  isDirty?: boolean
+  isDirty: boolean
   onDiscardSettings: () => void
   onDragStart: (e: React.DragEvent) => void
   onDragOver: (e: React.DragEvent) => void
@@ -54,7 +54,7 @@ export function PaymentMethodCard({
   onToggleExpanded,
   onUpdateSettings,
   onSaveSettings,
-  isDirty = false,
+  isDirty,
   onDiscardSettings,
   onDragStart,
   onDragOver,

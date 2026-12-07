@@ -37,6 +37,19 @@ export class AdvancedSettingsPage {
     return this.page.getByTestId('advanced-settings-email-statuses-toggle');
   }
 
+  /** The Debug Mode switch: a harmless setting to make the form dirty, since Save stays disabled until something changes. */
+  debugModeGroup() {
+    return this.page.locator('.toggle-group').filter({ has: this.page.locator('.toggle-label', { hasText: /^Debug Mode$/ }) });
+  }
+
+  async toggleDebugMode() {
+    await this.debugModeGroup().locator('.toggle-slider').click();
+  }
+
+  saveStatus() {
+    return this.page.getByTestId('advanced-settings-save-status');
+  }
+
   async save() {
     await this.page.getByTestId('advanced-settings-save').click();
   }

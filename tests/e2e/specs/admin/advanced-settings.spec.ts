@@ -15,16 +15,15 @@ test('advanced settings page renders its sections and saves', async ({ page }) =
 
   // Save stays disabled until something changes, so flip Debug Mode, save, then
   // flip it back and save again to leave the shop as it was.
-  const debugMode = page.locator('.toggle-group').filter({ has: page.locator('.toggle-label', { hasText: /^Debug Mode$/ }) });
-  const status = page.getByTestId('advanced-settings-save-status');
+  const status = settings.saveStatus();
 
-  await debugMode.locator('.toggle-slider').click();
+  await settings.toggleDebugMode();
   await settings.save();
   try {
     await settings.expectSavedSuccessfully();
     await expect(status).toHaveText(/All changes saved/);
   } finally {
-    await debugMode.locator('.toggle-slider').click();
+    await settings.toggleDebugMode();
     await settings.save();
   }
   await expect(status).toHaveText(/All changes saved/);

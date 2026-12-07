@@ -1,7 +1,8 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, useEffect, useCallback } from "react"
+import { useState, useRef, useEffect } from "react"
+import { useStickyPinned } from "../../shared/hooks/use-sticky-pinned"
 import { AlertCircle } from "lucide-react"
 import "./advanced-settings.css"
 import { advancedSettingsApiService, type CarrierData, type SaveCarrierData } from "../../services/AdvancedSettingsApiService"
@@ -334,15 +335,7 @@ const AdvancedSettings: React.FC = () => {
   const { t } = useAdvancedSettingsTranslations()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [footerPinned, setFooterPinned] = useState(false)
-  const footerObserver = useRef<IntersectionObserver | null>(null)
-  // The footer sits at bottom: -1px, so it is cut by one pixel exactly while it is stuck to the viewport.
-  const footerRef = useCallback((node: HTMLDivElement | null) => {
-    footerObserver.current?.disconnect()
-    if (!node) return
-    footerObserver.current = new IntersectionObserver(([entry]) => setFooterPinned(entry.intersectionRatio < 1), { threshold: [1] })
-    footerObserver.current.observe(node)
-  }, [])
+  const [footerRef, footerPinned] = useStickyPinned<HTMLDivElement>()
   const [notConfigured, setNotConfigured] = useState(false)
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [invoiceOption, setInvoiceOption] = useState("default")

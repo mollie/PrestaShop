@@ -13,11 +13,8 @@ const openForm = async (page: Page) => {
   return settings;
 };
 
-const debugModeGroup = (page: Page) =>
-  page.locator('.toggle-group').filter({ has: page.locator('.toggle-label', { hasText: /^Debug Mode$/ }) });
-
 test('the save footer is pinned to the viewport bottom and starts clean', async ({ page }) => {
-  await openForm(page);
+  const settings = await openForm(page);
   await page.evaluate(() => window.scrollTo(0, 0));
 
   const save = page.getByTestId('advanced-settings-save');
@@ -30,7 +27,7 @@ test('the save footer is pinned to the viewport bottom and starts clean', async 
   expect(gap).toBeGreaterThanOrEqual(0);
   expect(gap).toBeLessThan(30);
 
-  await expect(page.getByTestId('advanced-settings-save-status')).toHaveText(/All changes saved/);
+  await expect(settings.saveStatus()).toHaveText(/All changes saved/);
   await expect(save).toBeDisabled();
 });
 
@@ -79,9 +76,9 @@ test('a select scrolled under the pinned footer stays behind it', async ({ page 
 
 test('on a phone the footer buttons fit inside the footer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openForm(page);
-  await debugModeGroup(page).locator('.toggle-slider').click();
-  await expect(page.getByTestId('advanced-settings-save-status')).toContainText('Unsaved changes');
+  const settings = await openForm(page);
+  await settings.toggleDebugMode();
+  await expect(settings.saveStatus()).toContainText('Unsaved changes');
 
   const footer = (await page.locator('.settings-footer').boundingBox())!;
   for (const id of ['advanced-settings-discard', 'advanced-settings-save']) {
@@ -92,16 +89,15 @@ test('on a phone the footer buttons fit inside the footer', async ({ page }) => 
 });
 
 test('changing a setting marks the form dirty and discard restores it', async ({ page }) => {
-  await openForm(page);
+  const settings = await openForm(page);
 
-  const group = debugModeGroup(page);
-  const checkbox = group.locator('input[type=checkbox]');
-  const status = page.getByTestId('advanced-settings-save-status');
+  const checkbox = settings.debugModeGroup().locator('input[type=checkbox]');
+  const status = settings.saveStatus();
   const save = page.getByTestId('advanced-settings-save');
   const discard = page.getByTestId('advanced-settings-discard');
 
   const wasChecked = await checkbox.isChecked();
-  await group.locator('.toggle-slider').click();
+  await settings.toggleDebugMode();
   await expect(checkbox).toBeChecked({ checked: !wasChecked });
 
   await expect(status).toContainText('Unsaved changes');

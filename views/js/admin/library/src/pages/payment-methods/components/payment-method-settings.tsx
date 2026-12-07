@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useRef, useEffect, useCallback } from "react"
+import { useState, useRef, useEffect } from "react"
+import { useStickyPinned } from "../../../shared/hooks/use-sticky-pinned"
 import { Input } from "../../../shared/components/ui/input"
 import { Label } from "../../../shared/components/ui/label"
 import { Switch } from "../../../shared/components/ui/switch"
@@ -34,7 +35,7 @@ interface PaymentMethodSettingsProps {
   onlyOrderMethods: string[]
   onUpdateSettings: (settings: Partial<PaymentMethod["settings"]>) => void
   onSaveSettings: () => void
-  isDirty?: boolean
+  isDirty: boolean
   onDiscardSettings: () => void
   isSaving?: boolean
 }
@@ -114,9 +115,11 @@ function RadioSelect({ value, onValueChange, options, placeholder, className }: 
   )
 }
 
+const footerButtonClass = "px-6 py-2 text-sm font-medium rounded-md transition-colors max-md:flex-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+
 const EXPRESS_BUTTON_METHODS = ["applepay", "creditcard", "paypal"]
 
-export function PaymentMethodSettings({ method, countries, carriers, showApplePayLiveKeyWarning = false, expressComponentEnabled = false, isTestMode = false, customerGroups, languages, onlyPaymentsMethods, onlyOrderMethods, onUpdateSettings, onSaveSettings, isDirty = false, onDiscardSettings, isSaving = false }: PaymentMethodSettingsProps) {
+export function PaymentMethodSettings({ method, countries, carriers, showApplePayLiveKeyWarning = false, expressComponentEnabled = false, isTestMode = false, customerGroups, languages, onlyPaymentsMethods, onlyOrderMethods, onUpdateSettings, onSaveSettings, isDirty, onDiscardSettings, isSaving = false }: PaymentMethodSettingsProps) {
   const { t } = usePaymentMethodsTranslations()
 
   const forcePaymentsApi = onlyPaymentsMethods.includes(method.id)
@@ -129,26 +132,18 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
   const [showOrderRestrictions, setShowOrderRestrictions] = useState(false)
   const [showApplePay, setShowApplePay] = useState(false)
   const [isCalculatingTax, setIsCalculatingTax] = useState(false)
-  const [footerPinned, setFooterPinned] = useState(false)
-  const footerObserver = useRef<IntersectionObserver | null>(null)
-  // The footer sits at bottom: -1px, so it is cut by one pixel exactly while it is stuck to the viewport.
-  const footerRef = useCallback((node: HTMLDivElement | null) => {
-    footerObserver.current?.disconnect()
-    if (!node) return
-    footerObserver.current = new IntersectionObserver(([entry]) => setFooterPinned(entry.intersectionRatio < 1), { threshold: [1] })
-    footerObserver.current.observe(node)
-  }, [])
+  const [footerRef, footerPinned] = useStickyPinned<HTMLDivElement>()
 
   // Track last user-edited field to prevent circular updates
   const lastUserEditedFieldRef = useRef<'incl' | 'excl' | null>(null);
   const taxCalcTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  // Bumped on Discard so a tax calculation still in flight does not write the discarded fee back
-  const discardCountRef = useRef(0);
+  // Bumped by every tax calculation and by Discard, so only the latest calculation may write its result
+  const taxCalcTokenRef = useRef(0);
 
   const discardSettings = () => {
     lastUserEditedFieldRef.current = null;
     if (taxCalcTimeoutRef.current) clearTimeout(taxCalcTimeoutRef.current);
-    discardCountRef.current += 1;
+    taxCalcTokenRef.current += 1;
     onDiscardSettings();
   }
 
@@ -161,7 +156,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
     if (!fixedFeeTaxIncl && !fixedFeeTaxExcl) return;
 
     setIsCalculatingTax(true);
-    const discardCount = discardCountRef.current;
+    const token = ++taxCalcTokenRef.current;
 
     try {
       // When tax group changes, use whichever field has a value
@@ -187,7 +182,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
         taxGroup
       );
 
-      if (discardCount !== discardCountRef.current) return;
+      if (token !== taxCalcTokenRef.current) return;
 
       if (!response.error && response.paymentFeeTaxIncl && response.paymentFeeTaxExcl) {
         onUpdateSettings({
@@ -818,7 +813,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
                       const { fixedFeeTaxExcl } = method.settings.paymentFees;
 
                       if (fixedFeeTaxExcl && fixedFeeTaxExcl !== '0' && taxGroup && taxGroup !== '0') {
-                        const discardCount = discardCountRef.current;
+                        const token = ++taxCalcTokenRef.current;
                         try {
                           const response = await paymentMethodsApiService.calculatePaymentFeeTax(
                             '0', // Send 0 for tax incl to force calculation from tax excl
@@ -826,7 +821,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
                             taxGroup
                           );
 
-                          if (discardCount !== discardCountRef.current) return;
+                          if (token !== taxCalcTokenRef.current) return;
 
                           if (!response.error && response.paymentFeeTaxIncl && response.paymentFeeTaxExcl) {
                             onUpdateSettings({
@@ -1006,9 +1001,8 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
             onClick={discardSettings}
             disabled={isSaving || !isDirty}
             className={cn(
-              "px-6 py-2 text-sm font-medium rounded-md transition-colors max-md:flex-1",
-              "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
+              footerButtonClass,
+              "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50",
             )}
           >
             {t('discard')}
@@ -1018,9 +1012,8 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
             onClick={onSaveSettings}
             disabled={isSaving || !isDirty}
             className={cn(
-              "px-6 py-2 text-sm font-medium rounded-md transition-colors max-md:flex-1",
-              "bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
+              footerButtonClass,
+              "bg-blue-600 text-white hover:bg-blue-700",
               isSaving && "bg-blue-500"
             )}
           >

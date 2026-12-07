@@ -132,11 +132,7 @@ test('a save that fails on a status mapping field reopens that section', async (
   });
 
   await expect(settings.statusMappingHeader()).toHaveAttribute('aria-expanded', 'false');
-  await page
-    .locator('.toggle-group')
-    .filter({ has: page.locator('.toggle-label', { hasText: /^Debug Mode$/ }) })
-    .locator('.toggle-slider')
-    .click();
+  await settings.toggleDebugMode();
   await settings.save();
 
   await expect(settings.statusMappingHeader()).toHaveAttribute('aria-expanded', 'true');

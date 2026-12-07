@@ -804,51 +804,39 @@ input:checked + .toggle-slider:before {
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 
-.btn-discard-settings {
-  padding: 7px 24px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #374151;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.btn-discard-settings:hover:not(:disabled) {
-  background-color: #f9fafb;
-}
-
-.btn-discard-settings:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
+.btn-discard-settings,
 .btn-save-settings {
-  padding: 8px 24px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  border: none;
   border-radius: 6px;
-  /* Tailwind blue-600, as the Payment Methods Save button */
-  background-color: oklch(0.546 0.245 262.881);
-  color: #ffffff;
   cursor: pointer;
   transition: background-color 0.2s;
 }
-
-.btn-save-settings:hover:not(:disabled) {
-  background-color: oklch(0.488 0.243 264.376);
-}
-
+.btn-discard-settings:disabled,
 .btn-save-settings:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
+.btn-discard-settings {
+  padding: 7px 24px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #374151;
+}
+.btn-discard-settings:hover:not(:disabled) {
+  background-color: #f9fafb;
+}
+.btn-save-settings {
+  padding: 8px 24px;
+  border: none;
+  /* Tailwind blue-600, as the Payment Methods Save button */
+  background-color: oklch(0.546 0.245 262.881);
+  color: #ffffff;
+}
+.btn-save-settings:hover:not(:disabled) {
+  background-color: oklch(0.488 0.243 264.376);
+}
 .btn-discard-settings:focus-visible,
 .btn-save-settings:focus-visible {
   outline: 2px solid oklch(0.546 0.245 262.881);
