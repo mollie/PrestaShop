@@ -96,6 +96,10 @@ class MollieApiClientProvider
 
         $candidateKeys = $this->buildCandidateKeys($shopId, $storedRef);
 
+        if (empty($payment)) {
+            $candidateKeys = $this->keepKeysOfShopMode($candidateKeys);
+        }
+
         if (count($candidateKeys) < 2) {
             return $candidateKeys[0] ?? null;
         }
@@ -165,6 +169,24 @@ class MollieApiClientProvider
         }
 
         return $keys;
+    }
+
+    /**
+     * A transaction the shop has no payment row for yet (a subscription renewal) is
+     * only read with keys of the shop's mode, so a test payment never creates an
+     * order in a live shop.
+     *
+     * @param string[] $apiKeys
+     *
+     * @return string[]
+     */
+    private function keepKeysOfShopMode(array $apiKeys): array
+    {
+        $environment = $this->getEnvironment();
+
+        return array_values(array_filter($apiKeys, function (string $apiKey) use ($environment): bool {
+            return $this->getEnvironmentOfApiKey($apiKey) === $environment;
+        }));
     }
 
     /**

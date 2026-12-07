@@ -169,6 +169,16 @@ class MollieApiClientProviderTest extends TestCase
         self::assertSame([], $this->probedKeys);
     }
 
+    public function testTransactionWithoutPaymentRowIsNeverReadWithAKeyOfTheOtherMode(): void
+    {
+        $this->paymentMethodRepository->method('getPaymentBy')->willReturn(false);
+        $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_LIVE_KEY, self::OLD_KEY]);
+        $this->keysWithAccess = [self::OLD_LIVE_KEY];
+
+        self::assertSame(self::CURRENT_KEY, $this->resolve());
+        self::assertNotContains(self::OLD_LIVE_KEY, $this->probedKeys);
+    }
+
     public function testShopKeyIsCheckedAgainstTheShopModeNotItsOwnPrefix(): void
     {
         $this->configuration = $this->createMock(ConfigurationAdapter::class);
