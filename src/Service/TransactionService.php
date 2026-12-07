@@ -22,6 +22,7 @@ use Mollie\Api\Resources\Order as MollieOrderAlias;
 use Mollie\Api\Resources\Payment;
 use Mollie\Api\Resources\PaymentCollection;
 use Mollie\Api\Types\OrderStatus;
+use Mollie\Api\Types\PaymentStatus;
 use Mollie\Api\Types\RefundStatus;
 use Mollie\Config\Config;
 use Mollie\Errors\Http\HttpStatusCode;
@@ -38,6 +39,7 @@ use Mollie\Utility\ExceptionUtility;
 use Mollie\Utility\MollieStatusUtility;
 use Mollie\Utility\NumberUtility;
 use Mollie\Utility\OrderNumberUtility;
+use Mollie\Utility\PaymentAttemptUtility;
 use Mollie\Utility\SecureKeyUtility;
 use Mollie\Utility\TextGeneratorUtility;
 use Mollie\Utility\TransactionUtility;
@@ -46,6 +48,7 @@ use Order;
 use OrderPayment;
 use PrestaShopDatabaseException;
 use PrestaShopException;
+use Validate;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -91,6 +94,9 @@ class TransactionService
     /** @var OrderRepositoryInterface */
     private $orderRepository;
 
+    /** @var MollieOrderNumberService */
+    private $mollieOrderNumberService;
+
     public function __construct(
         ModuleFactory $module,
         OrderStatusService $orderStatusService,
@@ -103,7 +109,8 @@ class TransactionService
         PrestaLoggerInterface $logger,
         ExceptionService $exceptionService,
         ConfigurationAdapter $configurationAdapter,
-        OrderRepositoryInterface $orderRepository
+        OrderRepositoryInterface $orderRepository,
+        MollieOrderNumberService $mollieOrderNumberService
     ) {
         $this->module = $module->getModule();
         $this->orderStatusService = $orderStatusService;
@@ -117,6 +124,7 @@ class TransactionService
         $this->exceptionService = $exceptionService;
         $this->configurationAdapter = $configurationAdapter;
         $this->orderRepository = $orderRepository;
+        $this->mollieOrderNumberService = $mollieOrderNumberService;
     }
 
     /**
@@ -147,8 +155,22 @@ class TransactionService
 
         $paymentMethod = $this->paymentMethodRepository->getPaymentBy('transaction_id', $apiPayment->id);
 
+        if ($paymentMethod && ($paymentMethod['reason'] ?? null) === Config::WRONG_AMOUNT_REASON) {
+            $this->logger->debug(sprintf('%s - Payment flagged with a wrong amount, webhook ignored', self::FILE_NAME), [
+                'transaction_id' => $apiPayment->id,
+            ]);
+
+            return $apiPayment;
+        }
+
         if (!$paymentMethod) {
-            $this->mollieOrderCreationService->createMolliePayment($apiPayment, (int) $apiPayment->metadata->cart_id, $orderDescription);
+            $this->mollieOrderCreationService->createMolliePayment(
+                $apiPayment,
+                (int) $apiPayment->metadata->cart_id,
+                $orderDescription,
+                null,
+                PaymentAttemptUtility::resolveFinalStatus($apiPayment) ?? PaymentStatus::STATUS_OPEN
+            );
         }
 
         /** @var int $orderId */
@@ -170,10 +192,16 @@ class TransactionService
             $this->module->name
         );
 
+        if ($key !== $apiPayment->metadata->secure_key && $deprecatedKey !== $apiPayment->metadata->secure_key) {
+            throw new TransactionException('Security key is incorrect.', HttpStatusCode::HTTP_UNAUTHORIZED);
+        }
+
         $isGeneratedOrderNumber = strpos($orderDescription, OrderNumberUtility::ORDER_NUMBER_PREFIX) === 0;
         $isPaymentFinished = MollieStatusUtility::isPaymentFinished($apiPayment->status);
 
         if (!$isPaymentFinished && $isGeneratedOrderNumber) {
+            $this->persistFailedAttempt($apiPayment, (int) $orderId);
+
             return $apiPayment;
         }
 
@@ -187,9 +215,6 @@ class TransactionService
                     $this->mollieOrderCreationService->addTransactionMandate($apiPayment->id, $apiPayment->mandateId);
                 }
 
-                if ($key !== $apiPayment->metadata->secure_key && $deprecatedKey !== $apiPayment->metadata->secure_key) {
-                    throw new TransactionException('Security key is incorrect.', HttpStatusCode::HTTP_UNAUTHORIZED);
-                }
                 if (!$apiPayment->metadata->cart_id) {
                     throw new TransactionException('Cart id is missing in transaction metadata', HttpStatusCode::HTTP_UNPROCESSABLE_ENTITY);
                 }
@@ -236,9 +261,6 @@ class TransactionService
             case Config::MOLLIE_API_STATUS_ORDER:
                 $this->logger->debug(sprintf('%s - Starting to process ORDER transaction', self::FILE_NAME));
 
-                if ($key !== $apiPayment->metadata->secure_key && $deprecatedKey !== $apiPayment->metadata->secure_key) {
-                    throw new TransactionException('Security key is incorrect.', HttpStatusCode::HTTP_UNAUTHORIZED);
-                }
                 if (!$apiPayment->metadata->cart_id) {
                     throw new TransactionException('Cart id is missing in transaction metadata', HttpStatusCode::HTTP_UNPROCESSABLE_ENTITY);
                 }
@@ -322,6 +344,8 @@ class TransactionService
         }
 
         if (!$orderId) {
+            $this->persistFailedAttempt($apiPayment, 0);
+
             return 'Order with given transaction was not found';
         }
         $order = new Order($orderId);
@@ -337,7 +361,7 @@ class TransactionService
         return $apiPayment;
     }
 
-    public function updateOrderTransaction($transactionId, $orderReference)
+    public function updateOrderTransaction($transactionId, Order $order)
     {
         $transactionInfos = [];
         $isOrder = TransactionUtility::isOrderTransaction($transactionId);
@@ -359,7 +383,7 @@ class TransactionService
             $transactionInfos = $this->getPaymentTransactionInfo($transaction, $transactionInfos);
         }
 
-        $this->updateOrderPayments($transactionInfos, $orderReference);
+        $this->updateOrderPayments($transactionInfos, $order);
     }
 
     /**
@@ -374,7 +398,7 @@ class TransactionService
         $paymentMethod = $this->paymentMethodService->getPaymentMethod($transaction);
         $order = new Order($orderId);
         if (!$order->getOrderPayments()) {
-            $this->updateOrderTransaction($transaction->id, $order->reference);
+            $this->updateOrderTransaction($transaction->id, $order);
         } else {
             /** @var OrderPayment $orderPayment */
             foreach ($order->getOrderPayments() as $orderPayment) {
@@ -382,9 +406,75 @@ class TransactionService
                     continue;
                 }
                 $orderPayment->transaction_id = $transaction->id;
-                $orderPayment->payment_method = $paymentMethod->method_name;
+                $orderPayment->payment_method = $this->paymentMethodService->getPaymentMethodName($paymentMethod, $transaction);
                 $orderPayment->update();
             }
+        }
+
+        $this->updateOrderTotalPaidReal(new Order($orderId));
+    }
+
+    private function updateOrderTotalPaidReal(Order $order): void
+    {
+        if (!Validate::isLoadedObject($order)) {
+            return;
+        }
+
+        $totalPaidReal = 0.0;
+        /** @var OrderPayment $orderPayment */
+        foreach ($order->getOrderPaymentCollection() as $orderPayment) {
+            if ((int) $orderPayment->id_currency !== (int) $order->id_currency) {
+                continue;
+            }
+            $totalPaidReal += (float) $orderPayment->amount;
+        }
+
+        if ((float) $order->total_paid_real === $totalPaidReal) {
+            return;
+        }
+
+        $order->total_paid_real = $totalPaidReal;
+        $order->update();
+    }
+
+    /**
+     * Records the terminal status of an attempt that produced no PrestaShop order, so the
+     * merchant can see the failure in the back office instead of a row frozen at "open".
+     *
+     * Never rethrows: a 500 on the webhook makes Mollie retry it.
+     *
+     * @param Payment|MollieOrderAlias $apiPayment
+     * @param int $orderId
+     *
+     * @return void
+     */
+    private function persistFailedAttempt($apiPayment, $orderId)
+    {
+        if ($orderId) {
+            return;
+        }
+
+        try {
+            $status = PaymentAttemptUtility::resolveFinalStatus($apiPayment);
+
+            if (null === $status) {
+                return;
+            }
+
+            $this->paymentMethodRepository->updateAttemptStatus(
+                (string) $apiPayment->id,
+                $status,
+                PaymentAttemptUtility::resolveFailureReason($apiPayment)
+            );
+
+            $this->logger->debug(sprintf('%s - Recorded failed payment attempt', self::FILE_NAME), [
+                'transaction_id' => $apiPayment->id,
+                'status' => $status,
+            ]);
+        } catch (\Throwable $exception) {
+            $this->logger->error(sprintf('%s - Failed to record failed payment attempt', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
         }
     }
 
@@ -451,7 +541,7 @@ class TransactionService
     {
         if ($payment->details->remainderMethod) {
             $transactionInfos[] = [
-                'paymentName' => $payment->details->remainderMethod,
+                'paymentName' => $this->paymentMethodService->getMethodName($payment->details->remainderMethod),
                 'amount' => $payment->details->remainderAmount->value,
                 'currency' => $payment->details->remainderAmount->currency,
                 'transactionId' => $payment->id,
@@ -467,7 +557,10 @@ class TransactionService
     private function getPaymentTransactionInfo(Payment $payment, array $transactionInfos)
     {
         $transactionInfos[] = [
-            'paymentName' => $payment->method,
+            'paymentName' => $this->paymentMethodService->getPaymentMethodName(
+                $this->paymentMethodService->getPaymentMethod($payment),
+                $payment
+            ),
             'amount' => $payment->amount->value,
             'currency' => $payment->amount->currency,
             'transactionId' => $payment->id,
@@ -477,23 +570,27 @@ class TransactionService
     }
 
     /**
-     * @param string $orderReference
-     *
      * @throws PrestaShopDatabaseException
      * @throws PrestaShopException
      */
-    private function updateOrderPayments(array $transactionInfos, $orderReference)
+    private function updateOrderPayments(array $transactionInfos, Order $order)
     {
         foreach ($transactionInfos as $transactionInfo) {
-            $orderPayment = new OrderPayment();
-            $orderPayment->order_reference = $orderReference;
-            $orderPayment->amount = $transactionInfo['amount'];
-            $orderPayment->payment_method = $transactionInfo['paymentName'];
-            $orderPayment->transaction_id = $transactionInfo['transactionId'];
-            $orderPayment->id_currency = Currency::getIdByIsoCode($transactionInfo['currency']);
-
-            $orderPayment->add();
+            self::buildOrderPayment($transactionInfo, $order)->add();
         }
+    }
+
+    public static function buildOrderPayment(array $transactionInfo, Order $order): OrderPayment
+    {
+        $orderPayment = new OrderPayment();
+        $orderPayment->order_reference = $order->reference;
+        $orderPayment->amount = $transactionInfo['amount'];
+        $orderPayment->payment_method = $transactionInfo['paymentName'];
+        $orderPayment->transaction_id = $transactionInfo['transactionId'];
+        $orderPayment->id_currency = Currency::getIdByIsoCode($transactionInfo['currency']);
+        $orderPayment->conversion_rate = $order->conversion_rate;
+
+        return $orderPayment;
     }
 
     private function updateOrderDescription($apiPayment, int $orderId)
@@ -502,15 +599,7 @@ class TransactionService
         $paymentMethodId = $this->paymentMethodRepository->getPaymentMethodIdByMethodId($apiPayment->method, $environment);
         $paymentMethodObj = new MolPaymentMethod((int) $paymentMethodId);
         $orderNumber = TextGeneratorUtility::generateDescriptionFromCart($paymentMethodObj->description, $orderId);
-        $apiPayment->orderNumber = $orderNumber;
-        $payments = $apiPayment->payments();
-
-        /** @var Payment $payment */
-        foreach ($payments as $payment) {
-            $payment->description = 'Order ' . $orderNumber;
-            $payment->update();
-        }
-        $apiPayment->update();
+        $this->mollieOrderNumberService->assign($this->module->getApiClient(), $apiPayment, $orderNumber);
 
         return $apiPayment;
     }

@@ -12,8 +12,11 @@
 
 namespace Mollie\Application\CommandHandler;
 
+use Carrier;
 use Cart;
 use Mollie\Application\Command\UpdateApplePayShippingMethod;
+use Mollie\Builder\ApplePayDirect\ApplePayCarriersBuilder;
+use Mollie\Builder\ApplePayDirect\ApplePayLineItemsBuilder;
 use Mollie\Config\Config;
 use Mollie\Service\OrderPaymentFeeService;
 
@@ -28,13 +31,40 @@ final class UpdateApplePayShippingMethodHandler
      */
     private $orderPaymentFeeService;
 
-    public function __construct(OrderPaymentFeeService $orderPaymentFeeService)
-    {
+    /**
+     * @var ApplePayCarriersBuilder
+     */
+    private $applePayCarriersBuilder;
+
+    /**
+     * @var ApplePayLineItemsBuilder
+     */
+    private $lineItemsBuilder;
+
+    public function __construct(
+        OrderPaymentFeeService $orderPaymentFeeService,
+        ApplePayCarriersBuilder $applePayCarriersBuilder,
+        ApplePayLineItemsBuilder $lineItemsBuilder
+    ) {
         $this->orderPaymentFeeService = $orderPaymentFeeService;
+        $this->applePayCarriersBuilder = $applePayCarriersBuilder;
+        $this->lineItemsBuilder = $lineItemsBuilder;
     }
 
     public function handle(UpdateApplePayShippingMethod $command): array
     {
+        $carrier = new Carrier($command->getCarrierId());
+
+        if (in_array(
+            (int) $carrier->id_reference,
+            $this->applePayCarriersBuilder->getExcludedCarrierReferences(),
+            true
+        )) {
+            return [
+                'success' => false,
+            ];
+        }
+
         $cart = new Cart($command->getCartId());
 
         $cart->id_carrier = $command->getCarrierId();
@@ -44,7 +74,7 @@ final class UpdateApplePayShippingMethodHandler
 
         $cart->update();
 
-        $orderTotal = (float) $cart->getOrderTotal(true, Cart::BOTH, null, $command->getCarrierId());
+        $orderTotal = (float) number_format($cart->getOrderTotal(true, Cart::BOTH), 2, '.', '');
 
         $paymentFeeData = $this->orderPaymentFeeService->getPaymentFee($orderTotal, Config::APPLEPAY);
 
@@ -53,7 +83,8 @@ final class UpdateApplePayShippingMethodHandler
         return [
            'success' => true,
            'data' => [// TODO use calculator
-               'amount' => $orderTotal + $paymentFee,
+               'amount' => number_format($orderTotal + $paymentFee, 2, '.', ''),
+               'lineItems' => $this->lineItemsBuilder->build($cart, $orderTotal, $paymentFee),
            ],
        ];
     }

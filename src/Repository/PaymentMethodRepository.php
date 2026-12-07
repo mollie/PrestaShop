@@ -134,6 +134,36 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
     }
 
     /**
+     * Resolve a stored payment by its transaction reference, but only when that payment
+     * belongs to the given cart. The return page uses this so a reference from another
+     * cart cannot be attached to a cart the shopper happens to own.
+     *
+     * @param string $transactionId
+     * @param int $cartId
+     *
+     * @return array|false
+     *
+     * @throws PrestaShopDatabaseException
+     */
+    public function getPaymentByTransactionIdForCart($transactionId, $cartId)
+    {
+        $payment = Db::getInstance()->getRow(
+            sprintf(
+                'SELECT * FROM `%s` WHERE `transaction_id` = \'%s\' AND `cart_id` = %d',
+                _DB_PREFIX_ . 'mollie_payments',
+                pSQL($transactionId),
+                (int) $cartId
+            )
+        );
+
+        if (!$payment) {
+            return false;
+        }
+
+        return $payment;
+    }
+
+    /**
      * @return array|false|mysqli_result|PDOStatement|resource|null
      *
      * @throws PrestaShopDatabaseException
@@ -143,7 +173,7 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
         $sql = new DbQuery();
         $sql->select('*');
         $sql->from('mol_payment_method');
-        $sql->where('live_environment = ' . pSQL($environment));
+        $sql->where('live_environment = ' . (int) $environment);
         $sql->where('id_shop = ' . (int) $shopId);
 
         return Db::getInstance()->executeS($sql);
@@ -214,6 +244,47 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
         return Db::getInstance()->insert('mollie_payments', $data);
     }
 
+    /**
+     * Records the terminal status of a payment attempt that never produced a PrestaShop
+     * order. Deliberately does not write order_id: OrderGridQueryModifier joins on
+     * mol.order_id > 0, so zeroing it would drop the transaction id from the order grid.
+     *
+     * The reason is left untouched when empty so an existing reason is never blanked,
+     * and a paid or authorized row is never downgraded by an out of order webhook.
+     *
+     * Returns whether the row was actually changed. Db::update() only reports that the
+     * statement ran, so the affected row count is the only signal that distinguishes a
+     * write from a guarded or unknown transaction id.
+     */
+    public function updateAttemptStatus(string $transactionId, string $status, string $reason = ''): bool
+    {
+        $data = [
+            'updated_at' => ['type' => 'sql', 'value' => 'NOW()'],
+            'bank_status' => pSQL($status),
+        ];
+
+        if ('' !== $reason) {
+            $data['reason'] = pSQL($reason);
+        }
+
+        $updated = Db::getInstance()->update(
+            'mollie_payments',
+            $data,
+            sprintf(
+                '`transaction_id` = \'%s\' AND `bank_status` NOT IN (\'%s\', \'%s\')',
+                pSQL($transactionId),
+                PaymentStatus::STATUS_PAID,
+                PaymentStatus::STATUS_AUTHORIZED
+            )
+        );
+
+        if (!$updated) {
+            return false;
+        }
+
+        return Db::getInstance()->Affected_Rows() > 0;
+    }
+
     public function updatePaymentReason($transactionId, $reason)
     {
         try {
@@ -242,7 +313,7 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
         $sql = new DbQuery();
         $sql->select('id_customer_group')
             ->from('mol_excluded_customer_groups')
-            ->where('id_payment_method = ' . $paymentMethodId);
+            ->where('id_payment_method = ' . (int) $paymentMethodId);
 
         $results = \Db::getInstance()->executeS($sql);
 

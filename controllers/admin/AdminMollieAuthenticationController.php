@@ -18,6 +18,8 @@ use Mollie\Builder\ApiTestFeedbackBuilder;
 use Mollie\Config\Config;
 use Mollie\Exception\MollieException;
 use Mollie\Logger\LoggerInterface;
+use Mollie\Service\MultistoreSettingsContextGuard;
+use Mollie\Service\PaymentMethod\EnvironmentSettingsCopyService;
 use Mollie\Utility\ExceptionUtility;
 
 if (!defined('_PS_VERSION_')) {
@@ -37,6 +39,9 @@ class AdminMollieAuthenticationController extends ModuleAdminController
     /** @var ConfigurationAdapter */
     private $configuration;
 
+    /** @var MultistoreSettingsContextGuard */
+    private $multistoreSettingsContextGuard;
+
     public function __construct()
     {
         parent::__construct();
@@ -44,6 +49,7 @@ class AdminMollieAuthenticationController extends ModuleAdminController
         $this->context = Context::getContext();
         $this->tools = $this->module->getService(ToolsAdapter::class);
         $this->configuration = $this->module->getService(ConfigurationAdapter::class);
+        $this->multistoreSettingsContextGuard = $this->module->getService(MultistoreSettingsContextGuard::class);
     }
 
     public function init(): void
@@ -53,15 +59,22 @@ class AdminMollieAuthenticationController extends ModuleAdminController
         /** @var LoggerInterface $logger */
         $logger = $this->module->getService(LoggerInterface::class);
 
-        $jsUrl = $this->module->getPathUri() . 'views/js/admin/library/dist/assets/authorization.js?v=' . $this->module->version;
-        $this->context->smarty->assign('mollieAuthJsUrl', $jsUrl);
+        $jsPath = 'views/js/admin/library/dist/assets/authorization.js';
+        $isBuilt = file_exists($this->module->getLocalPath() . $jsPath);
+        $this->context->smarty->assign('mollieAuthJsUrl', $isBuilt ? $this->module->getPathUri() . $jsPath . '?v=' . $this->module->version : '');
 
-        $this->context->controller->addCSS(
-            $this->module->getPathUri() . 'views/js/admin/library/dist/assets/globals.css?v=' . $this->module->version,
-            'all',
-            null,
-            false
-        );
+        if (!$isBuilt) {
+            $this->errors[] = $this->module->l('This page cannot be displayed because its compiled files are missing. Reinstall the module from the official release ZIP, or build the files as described in README_DEV.md.', self::FILE_NAME);
+        }
+
+        if ($isBuilt) {
+            $this->context->controller->addCSS(
+                $this->module->getPathUri() . 'views/css/admin/library/globals.css?v=' . $this->module->version,
+                'all',
+                null,
+                false
+            );
+        }
 
         Media::addJsDef([
             'mollieAuthAjaxUrl' => $this->context->link->getAdminLink('AdminMollieAuthentication'),
@@ -108,11 +121,21 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 'confirmSwitchEnvironment' => $this->module->l('Are you sure you want to switch to %s environment?', self::FILE_NAME),
                 'cancel' => $this->module->l('Cancel', self::FILE_NAME),
                 'switchTo' => $this->module->l('Switch to %s', self::FILE_NAME),
+                'multistoreRestrictedTitle' => $this->module->l('Select a specific shop', self::FILE_NAME),
+                'multistoreRestrictedMessage' => $this->module->l('Mollie API keys are saved per shop. To configure them, switch from "All stores" to a single shop using the shop selector at the top of the page.', self::FILE_NAME),
+                'testModeHint' => $this->module->l('Test mode lets you try out your payment methods without taking real payments. When you are ready to go live, you can bring that setup with you instead of configuring everything again.', self::FILE_NAME),
+                'copyTestToLiveOption' => $this->module->l('Copy my Test payment method settings to Live', self::FILE_NAME),
+                'copyTestToLivePending' => $this->module->l('Your Test settings will be copied as soon as you connect your Live API key.', self::FILE_NAME),
+                'copyTestToLiveSuccess' => $this->module->l('Test settings copied to Live.', self::FILE_NAME),
+                'copyTestToLiveError' => $this->module->l('Failed to copy Test settings to Live.', self::FILE_NAME),
             ],
         ]);
 
         Media::addJsDef([
             'mollieAuthAjaxUrl' => $this->context->link->getAdminLink('AdminMollieAuthentication'),
+            'mollieAuthConfig' => [
+                'multistoreRestricted' => !$this->multistoreSettingsContextGuard->canEditSettings(),
+            ],
         ]);
 
         try {
@@ -131,6 +154,10 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
     private function initCloudSyncAndPsAccounts(): void
     {
+        if (!(bool) $this->configuration->get(Config::MOLLIE_PS_ACCOUNTS_ONBOARDING_ENABLED)) {
+            return;
+        }
+
         $mboInstaller = new Prestashop\ModuleLibMboInstaller\DependencyBuilder($this->module);
 
         if (!$mboInstaller->areDependenciesMet()) {
@@ -211,6 +238,17 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
         $action = $this->tools->getValue('action');
 
+        $settingsMutatingActions = ['saveApiKey', 'switchEnvironment', 'copyTestSettingsToLive'];
+
+        if (in_array($action, $settingsMutatingActions, true) && !$this->multistoreSettingsContextGuard->canEditSettings()) {
+            $this->ajaxRender(json_encode([
+                'success' => false,
+                'message' => $this->module->l('Select a specific shop before changing Mollie settings. API keys are saved per shop and cannot be edited for "All stores" or a shop group.', self::FILE_NAME),
+            ]));
+
+            return;
+        }
+
         switch ($action) {
             case 'testApiKeys':
                 $this->ajaxTestApiKeys();
@@ -227,12 +265,53 @@ class AdminMollieAuthenticationController extends ModuleAdminController
             case 'switchEnvironment':
                 $this->ajaxSwitchEnvironment();
                 break;
+            case 'copyTestSettingsToLive':
+                $this->ajaxCopyTestSettingsToLive();
+                break;
             default:
                 $this->ajaxRender(json_encode([
                     'success' => false,
                     'message' => 'Invalid action',
                 ]));
                 break;
+        }
+    }
+
+    private function ajaxCopyTestSettingsToLive(): void
+    {
+        /** @var LoggerInterface $logger */
+        $logger = $this->module->getService(LoggerInterface::class);
+
+        try {
+            /** @var EnvironmentSettingsCopyService $environmentSettingsCopyService */
+            $environmentSettingsCopyService = $this->module->getService(EnvironmentSettingsCopyService::class);
+
+            $result = $environmentSettingsCopyService->copy((int) $this->context->shop->id);
+
+            if ($result['liveKeyMissing']) {
+                $this->ajaxRender(json_encode([
+                    'success' => false,
+                    'message' => $this->module->l('A valid Live API key is required before Test settings can be copied.', self::FILE_NAME),
+                ]));
+
+                return;
+            }
+
+            $this->ajaxRender(json_encode([
+                'success' => true,
+                'data' => [
+                    'copied' => $result['copied'],
+                ],
+            ]));
+        } catch (Exception $e) {
+            $logger->error(sprintf('%s - Failed to copy test settings to live', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($e),
+            ]);
+
+            $this->ajaxRender(json_encode([
+                'success' => false,
+                'message' => $this->module->l('Failed to copy Test settings to Live.', self::FILE_NAME),
+            ]));
         }
     }
 
@@ -255,46 +334,60 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
     private function ajaxGetCurrentSettings(): void
     {
+        $testApiKey = $this->configuration->get(Config::MOLLIE_API_KEY_TEST);
+        $liveApiKey = $this->configuration->get(Config::MOLLIE_API_KEY);
+        $environment = $this->configuration->get(Config::MOLLIE_ENVIRONMENT);
+
+        $testKeyValid = $this->isStoredApiKeyUsable($testApiKey, true);
+        $liveKeyValid = $this->isStoredApiKeyUsable($liveApiKey, false);
+
+        $this->ajaxRender(json_encode([
+            'success' => true,
+            'data' => [
+                'test_api_key' => $testApiKey ?: '',
+                'live_api_key' => $liveApiKey ?: '',
+                'fallback_api_key' => $this->configuration->get(Config::MOLLIE_API_KEY_FALLBACK) ?: '',
+                'environment' => $environment ? 'live' : 'test',
+                'is_configured' => !empty($testApiKey) || !empty($liveApiKey),
+                'is_connected' => $environment ? $liveKeyValid : $testKeyValid,
+                'test_key_valid' => $testKeyValid,
+                'live_key_valid' => $liveKeyValid,
+            ],
+        ]));
+    }
+
+    /**
+     * Judges each stored key on its own so that one the current format check rejects cannot
+     * stop the page from rendering the other, which is the only way a merchant can replace it.
+     *
+     * @param string|null $apiKey
+     */
+    private function isStoredApiKeyUsable($apiKey, bool $isTestKey): bool
+    {
+        if (!$apiKey) {
+            return false;
+        }
+
+        /** @var LoggerInterface $logger */
+        $logger = $this->module->getService(LoggerInterface::class);
+
         try {
-            $testApiKey = $this->configuration->get(Config::MOLLIE_API_KEY_TEST);
-            $liveApiKey = $this->configuration->get(Config::MOLLIE_API_KEY);
-            $environment = $this->configuration->get(Config::MOLLIE_ENVIRONMENT);
-
             $apiTestFeedbackBuilder = $this->module->getService(ApiTestFeedbackBuilder::class);
+            $keyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($apiKey, $isTestKey);
 
-            $testKeyValid = false;
-            $liveKeyValid = false;
+            $isUsable = !empty($keyInfo['status']) && empty($keyInfo['warning']);
 
-            if ($testApiKey) {
-                $testKeyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($testApiKey, true);
-                $testKeyValid = $testKeyInfo['status'] && !$testKeyInfo['warning'];
+            if (!$isUsable) {
+                $logger->warning(sprintf('%s - The stored %s API key was not accepted', self::FILE_NAME, $isTestKey ? 'test' : 'live'));
             }
 
-            if ($liveApiKey) {
-                $liveKeyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($liveApiKey, false);
-                $liveKeyValid = $liveKeyInfo['status'] && !$liveKeyInfo['warning'];
-            }
-
-            $isConnected = $environment ? $liveKeyValid : $testKeyValid;
-
-            $this->ajaxRender(json_encode([
-                'success' => true,
-                'data' => [
-                    'test_api_key' => $testApiKey ?: '',
-                    'live_api_key' => $liveApiKey ?: '',
-                    'fallback_api_key' => $this->configuration->get(Config::MOLLIE_API_KEY_FALLBACK) ?: '',
-                    'environment' => $environment ? 'live' : 'test',
-                    'is_configured' => !empty($testApiKey) || !empty($liveApiKey),
-                    'is_connected' => $isConnected,
-                    'test_key_valid' => $testKeyValid,
-                    'live_key_valid' => $liveKeyValid,
-                ],
-            ]));
+            return $isUsable;
         } catch (Exception $e) {
-            $this->ajaxRender(json_encode([
-                'success' => false,
-                'message' => $this->module->l('Failed to load current settings', self::FILE_NAME),
-            ]));
+            $logger->error(sprintf('%s - Could not validate the stored %s API key', self::FILE_NAME, $isTestKey ? 'test' : 'live'), [
+                'exceptions' => ExceptionUtility::getExceptions($e),
+            ]);
+
+            return false;
         }
     }
 
@@ -444,25 +537,29 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
             $environmentValue = ($environment === 'live') ? Config::ENVIRONMENT_LIVE : Config::ENVIRONMENT_TEST;
 
-            $this->configuration->updateValue(Config::MOLLIE_ENVIRONMENT, $environmentValue);
-
             $testApiKey = $this->configuration->get(Config::MOLLIE_API_KEY_TEST);
             $liveApiKey = $this->configuration->get(Config::MOLLIE_API_KEY);
 
-            $apiTestFeedbackBuilder = $this->module->getService(ApiTestFeedbackBuilder::class);
+            $apiKey = (string) (($environment === 'live') ? $liveApiKey : $testApiKey);
+            $isConnected = $this->isStoredApiKeyUsable($apiKey, $environment === 'test');
 
-            $isConnected = false;
-            $apiKey = '';
+            // The stored key would take Mollie out of the checkout, so the mode stays as it is.
+            // The form still opens the tab, and Connect saves a working key together with the mode.
+            if ($apiKey && !$isConnected) {
+                $this->ajaxRender(json_encode([
+                    'success' => false,
+                    'code' => 'stored_key_rejected',
+                    'message' => $this->module->l('The stored API key for this mode is not accepted. Enter a new key and connect to switch.', self::FILE_NAME),
+                    'data' => [
+                        'environment' => $environment,
+                        'api_key' => $apiKey,
+                    ],
+                ]));
 
-            if ($environment === 'live' && $liveApiKey) {
-                $keyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($liveApiKey, false);
-                $isConnected = $keyInfo['status'] && !$keyInfo['warning'];
-                $apiKey = $liveApiKey;
-            } elseif ($environment === 'test' && $testApiKey) {
-                $keyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($testApiKey, true);
-                $isConnected = $keyInfo['status'] && !$keyInfo['warning'];
-                $apiKey = $testApiKey;
+                return;
             }
+
+            $this->configuration->updateValue(Config::MOLLIE_ENVIRONMENT, $environmentValue);
 
             $this->ajaxRender(json_encode([
                 'success' => true,

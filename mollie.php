@@ -16,6 +16,7 @@ use Mollie\Adapter\ProductAttributeAdapter;
 use Mollie\Adapter\ToolsAdapter;
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
+use Mollie\Builder\PaymentHistoryBuilder;
 use Mollie\Config\Config;
 use Mollie\Exception\ShipmentCannotBeSentException;
 use Mollie\Factory\ModuleFactory;
@@ -27,9 +28,11 @@ use Mollie\Logger\PrestaLoggerInterface;
 use Mollie\Provider\ProfileIdProviderInterface;
 use Mollie\Repository\MolOrderPaymentFeeRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
+use Mollie\Service\ApplePayCartLinesAddressService;
 use Mollie\Service\CancelService;
 use Mollie\Service\CaptureService;
 use Mollie\Service\ExceptionService;
+use Mollie\Service\ExpressComponent\ExpressComponentAvailabilityService;
 use Mollie\Service\MollieOrderService;
 use Mollie\Service\RefundService;
 use Mollie\Service\SegmentOrderStatusHandler;
@@ -47,6 +50,9 @@ use Mollie\Subscription\Repository\LanguageRepository as LanguageAdapter;
 use Mollie\Subscription\Repository\RecurringOrderRepositoryInterface;
 use Mollie\Subscription\Validator\CanProductBeAddedToCartValidator;
 use Mollie\Utility\ExceptionUtility;
+use Mollie\Utility\LocaleUtility;
+use Mollie\Utility\TabTranslationUtility;
+use Mollie\Utility\TextFormatUtility;
 use Mollie\Utility\TransactionUtility;
 use Mollie\Utility\VersionUtility;
 use Mollie\Verification\IsPaymentInformationAvailable;
@@ -54,7 +60,9 @@ use PrestaShop\PrestaShop\Core\Localization\Locale\Repository;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpFoundation\Response;
 
-require_once __DIR__ . '/vendor/autoload.php';
+if (file_exists(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -94,6 +102,10 @@ class Mollie extends PaymentModule
 
     const ADMIN_MOLLIE_LOGS_PARENT_CONTROLLER = 'AdminMollieLogsParent';
 
+    const ADMIN_MOLLIE_PAYMENT_OVERVIEW_CONTROLLER = 'AdminMolliePaymentOverview';
+
+    const ADMIN_MOLLIE_PAYMENT_OVERVIEW_PARENT_CONTROLLER = 'AdminMolliePaymentOverviewParent';
+
     /** @var LeagueServiceContainerProvider */
     private $containerProvider;
 
@@ -109,10 +121,10 @@ class Mollie extends PaymentModule
         $this->need_instance = 1;
         $this->bootstrap = true;
         $this->module_key = 'a48b2f8918358bcbe6436414f48d8915';
+        $this->ps_versions_compliancy = ['min' => '1.7.6', 'max' => '9.99.99'];
 
         parent::__construct();
 
-        $this->ps_versions_compliancy = ['min' => '1.7.6', 'max' => _PS_VERSION_];
         $this->displayName = $this->l('Mollie');
         $this->description = $this->l('Mollie Payments');
 
@@ -134,7 +146,7 @@ class Mollie extends PaymentModule
         return $this->containerProvider->getService($serviceName);
     }
 
-    public function getApiClient(int $shopId = null, bool $subscriptionOrder = false): ?MollieApiClient
+    public function getApiClient(?int $shopId = null, bool $subscriptionOrder = false): ?MollieApiClient
     {
         if (!$this->api) {
             $this->setApiKey($shopId, $subscriptionOrder);
@@ -412,7 +424,7 @@ class Mollie extends PaymentModule
 
         Media::addJsDef([
             'profileId' => $profileIdProvider->getProfileId($apiClient),
-            'isoCode' => str_replace('-', '_', $this->context->language->locale),
+            'isoCode' => LocaleUtility::getWebShopLocale(),
             'isTestMode' => \Mollie\Config\Config::isTestMode(),
         ]);
         $this->context->controller->registerJavascript(
@@ -441,7 +453,79 @@ class Mollie extends PaymentModule
 
         $this->context->controller->addJS("{$this->_path}views/js/front/payment_fee.js");
 
+        /** @var ExpressComponentAvailabilityService $expressAvailability */
+        $expressAvailability = $this->getService(ExpressComponentAvailabilityService::class);
+
+        // Enabled, not available: a one page checkout completes the cart without reloading, so
+        // the script has to be on the page before the carrier is chosen and ask again later.
+        if ($expressAvailability->isEnabled()) {
+            $this->registerExpressComponentAssets($expressAvailability);
+        }
+
         return $this->display(__FILE__, 'views/templates/front/custom_css.tpl');
+    }
+
+    /**
+     * Mollie.js v2 is loaded in compatibility mode (`Mollie2`) because the card iframe above
+     * already owns the v1 `Mollie` global on this page.
+     */
+    private function registerExpressComponentAssets(ExpressComponentAvailabilityService $expressAvailability): void
+    {
+        $this->context->controller->registerJavascript(
+            'mollie_js_v2',
+            Config::MOLLIE_JS_V2_URL,
+            ['server' => 'remote', 'position' => 'bottom', 'priority' => 151]
+        );
+        $this->registerVersionedScript('mollie-express-component', 'views/js/front/expressComponent/expressComponent.js', 160);
+        $this->context->controller->addCSS($this->getPathUri() . 'views/css/front/express_component.css');
+
+        Media::addJsDef([
+            'mollieExpressComponent' => [
+                'ajaxUrl' => $this->context->link->getModuleLink('mollie', 'expressComponentAjax', [], true),
+                'createSessionAction' => MollieExpressComponentAjaxModuleFrontController::ACTION_CREATE_SESSION,
+                'validateCartAction' => MollieExpressComponentAjaxModuleFrontController::ACTION_VALIDATE_CART,
+                'locale' => $this->context->language->locale,
+                'amount' => TextFormatUtility::formatNumber($this->context->cart->getOrderTotal(true, Cart::BOTH), Config::API_ROUNDING_PRECISION),
+                'currency' => $this->context->currency->iso_code,
+                'buttons' => $expressAvailability->getButtonVisibility(),
+                'tokenTtlSeconds' => Config::EXPRESS_SESSION_REUSE_MAX_AGE_SECONDS,
+                'debug' => (bool) Configuration::get(Config::MOLLIE_DISPLAY_ERRORS),
+                'i18n' => [
+                    'acceptTerms' => $this->l('Please accept the terms and conditions before paying.'),
+                    'cartChanged' => $this->l('Your cart total changed. Please try the express payment again.'),
+                    'retryPayment' => $this->l('The previous payment was not completed. Please choose an express button again.'),
+                ],
+            ],
+        ]);
+    }
+
+    public function hookDisplayPaymentTop(array $params)
+    {
+        if ($this->context->controller->php_self !== 'order') {
+            return '';
+        }
+
+        /** @var ExpressComponentAvailabilityService $expressAvailability */
+        $expressAvailability = $this->getService(ExpressComponentAvailabilityService::class);
+
+        // The mount point is rendered hidden whenever the component is enabled; the script decides
+        // when the cart is ready. A one page checkout never reloads between the steps.
+        if (!$expressAvailability->isEnabled()) {
+            return '';
+        }
+
+        $this->context->smarty->assign([
+            'mollieExpressAmount' => TextFormatUtility::formatNumber($this->context->cart->getOrderTotal(true, Cart::BOTH), Config::API_ROUNDING_PRECISION),
+            'mollieExpressCurrency' => $this->context->currency->iso_code,
+            // A cart that can already have a session gets the block with a placeholder from the
+            // first paint, so the buttons replace it in place instead of pushing the list down.
+            'mollieExpressExpected' => $expressAvailability->isAvailable($this->context->cart),
+            // Shown from the first paint when the shop asks for its terms; the script hides it
+            // once they are ticked, so the strip does not grow when the script starts.
+            'mollieExpressTermsRequired' => (bool) Configuration::get('PS_CONDITIONS'),
+        ]);
+
+        return $this->display(__FILE__, 'views/templates/hook/express_component.tpl');
     }
 
     /**
@@ -494,6 +578,13 @@ class Mollie extends PaymentModule
 
         $canDisplayInProductPage = $controller instanceof ProductControllerCore && $isApplePayDirectProductEnabled;
         $canDisplayInCartPage = $controller instanceof CartControllerCore && $isApplePayDirectCartEnabled;
+        if ($canDisplayInProductPage || $canDisplayInCartPage) {
+            $this->context->controller->registerJavascript(
+                'mollie-apple-pay-sdk',
+                'https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js',
+                ['server' => 'remote', 'position' => 'head', 'priority' => 10, 'attributes' => 'defer']
+            );
+        }
 
         if (!$canDisplayInProductPage && !$canDisplayInCartPage) {
             return;
@@ -507,17 +598,31 @@ class Mollie extends PaymentModule
             'ajaxUrl' => $this->context->link->getModuleLink('mollie', 'applePayDirectAjax'),
             'cartId' => $this->context->cart->id,
             'applePayButtonStyle' => (int) $configuration->get(Config::MOLLIE_APPLE_PAY_DIRECT_STYLE),
+            'applePayLocale' => LocaleUtility::getApplePayLocale(),
         ]);
 
         $this->context->controller->addCSS($this->getPathUri() . 'views/css/front/apple_pay_direct.css');
 
         if ($controller instanceof ProductControllerCore) {
-            $this->context->controller->addJS($this->getPathUri() . 'views/js/front/applePayDirect/applePayDirectProduct.js');
+            $this->registerVersionedScript('mollie-apple-pay-direct-product', 'views/js/front/applePayDirect/applePayDirectProduct.js');
         }
 
         if ($controller instanceof CartControllerCore) {
-            $this->context->controller->addJS($this->getPathUri() . 'views/js/front/applePayDirect/applePayDirectCart.js');
+            $this->registerVersionedScript('mollie-apple-pay-direct-cart', 'views/js/front/applePayDirect/applePayDirectCart.js');
         }
+    }
+
+    /**
+     * Registered as a remote URI so a cache buster can be appended, otherwise CDN and browser
+     * caches keep serving the previous script against an upgraded ajax contract.
+     */
+    private function registerVersionedScript(string $id, string $relativePath, int $priority = 80): void
+    {
+        $this->context->controller->registerJavascript(
+            $id,
+            $this->getPathUri() . $relativePath . '?v=' . (int) filemtime($this->getLocalPath() . $relativePath),
+            ['server' => 'remote', 'position' => 'bottom', 'priority' => $priority]
+        );
     }
 
     /**
@@ -684,15 +789,45 @@ class Mollie extends PaymentModule
             $order = new Order($params['id_order']);
 
             $bankStatus = isset($transaction['bank_status']) ? $transaction['bank_status'] : null;
-            if (in_array($bankStatus, ['created', 'pending', 'expired', 'failed', 'open'], true)) {
+            $isUnpaid = in_array($bankStatus, ['created', 'pending', 'expired', 'failed', 'open'], true);
+            if ($isUnpaid && $mollieApiType !== 'payments') {
                 return false;
             }
+            $historyOnly = $isUnpaid;
 
             if (TransactionUtility::isOrderTransaction($mollieTransactionId)) {
-                $products = $this->getApiClient()->orders->get($mollieTransactionId, ['embed' => 'payments'])->lines;
+                $mollieApiResource = $this->getApiClient()->orders->get($mollieTransactionId, ['embed' => 'payments']);
             } else {
-                $products = $this->getApiClient()->payments->get($mollieTransactionId, ['embed' => 'payments'])->lines; // @phpstan-ignore-line
+                $mollieApiResource = $this->getApiClient()->payments->get($mollieTransactionId, ['embed' => 'refunds,captures,chargebacks']); // @phpstan-ignore-line
             }
+            $products = $mollieApiResource->lines;
+
+            $paymentHistory = [];
+            $paymentStatus = null;
+            if ($mollieApiType === 'payments') {
+                /** @var PaymentHistoryBuilder $paymentHistoryBuilder */
+                $paymentHistoryBuilder = $this->getService(PaymentHistoryBuilder::class);
+                // Mollie drops authorizedAt after capture, fall back to the oldest authorized order state
+                $authorizedAtFallback = null;
+                $authorizedStateId = (int) Configuration::get(Config::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED);
+                foreach ($order->getHistory($this->context->language->id) as $historyRow) {
+                    if ((int) $historyRow['id_order_state'] === $authorizedStateId) {
+                        $authorizedAtFallback = $historyRow['date_add'];
+                    }
+                }
+                $paymentHistory = $paymentHistoryBuilder->build($mollieApiResource, $authorizedAtFallback);
+                $paymentStatus = isset($mollieApiResource->status) ? (string) $mollieApiResource->status : null;
+                // The DB bank_status lags behind until the webhook lands, the API status is the truth
+                if ($paymentStatus !== null) {
+                    $historyOnly = in_array($paymentStatus, ['open', 'pending', 'expired', 'failed'], true);
+                }
+            }
+
+            // Deep link to this exact payment/order in the Mollie dashboard, taken straight from the
+            // API response so it always points at the correct organization and environment.
+            $mollieDashboardUrl = isset($mollieApiResource->_links->dashboard->href)
+                ? $mollieApiResource->_links->dashboard->href
+                : null;
 
             $mollieLogoPath = $this->getMollieLogoPath();
 
@@ -772,10 +907,14 @@ class Mollie extends PaymentModule
 
             $shippingAmount = 0.0;
             $shippingRefunded = false;
+            $discounts = [];
             if ($mollieApiType === 'payments') {
-                $paymentApi = $this->getApiClient()->payments->get($mollieTransactionId, ['embed' => 'refunds']);
+                // Refunds were embedded in the payment fetched above, no second round trip
+                $embeddedRefunds = isset($mollieApiResource->_embedded->refunds) && is_array($mollieApiResource->_embedded->refunds)
+                    ? $mollieApiResource->_embedded->refunds
+                    : [];
                 $refundedByDetail = [];
-                foreach ($paymentApi->refunds() as $refund) {
+                foreach ($embeddedRefunds as $refund) {
                     $meta = $refund->metadata;
                     if (is_string($meta)) {
                         $meta = json_decode($meta);
@@ -814,6 +953,17 @@ class Mollie extends PaymentModule
                         'unitPrice' => $unitPrice,
                     ];
                 }
+
+                foreach ($order->getCartRules() as $orderCartRule) {
+                    if ((float) $orderCartRule['value'] <= 0) {
+                        continue;
+                    }
+
+                    $discounts[] = [
+                        'name' => (string) $orderCartRule['name'],
+                        'amount' => number_format(-(float) $orderCartRule['value'], 2, '.', ''),
+                    ];
+                }
             }
 
             $canShipAny = false;
@@ -837,6 +987,42 @@ class Mollie extends PaymentModule
                 }
             }
 
+            $historyLabels = [
+                'created' => $this->l('Created'),
+                'authorized' => $this->l('Authorized'),
+                'paid' => $this->l('Paid'),
+                'captured' => $this->l('Captured'),
+                'released' => $this->l('Released'),
+                'refunded' => $this->l('Refund'),
+                'chargeback' => $this->l('Chargeback'),
+                'chargeback_reversed' => $this->l('Chargeback reversed'),
+                'canceled' => $this->l('Canceled'),
+                'expired' => $this->l('Expired'),
+                'failed' => $this->l('Failed'),
+            ];
+            $historyDetailLabels = [
+                'method' => $this->l('Payment method'),
+                'expires_at' => $this->l('Expires at'),
+                'due_date' => $this->l('Due date'),
+                'capture_before' => $this->l('Capture before'),
+                'capture_mode' => $this->l('Capture mode'),
+                'settlement_amount' => $this->l('Settlement amount'),
+                'reason' => $this->l('Reason'),
+            ];
+            $statusLabels = [
+                'open' => $this->l('Open'),
+                'pending' => $this->l('Pending'),
+                'authorized' => $this->l('Authorized'),
+                'paid' => $this->l('Paid'),
+                'canceled' => $this->l('Canceled'),
+                'expired' => $this->l('Expired'),
+                'failed' => $this->l('Failed'),
+                'refunded' => $this->l('Refunded'),
+                'queued' => $this->l('Queued'),
+                'processing' => $this->l('Processing'),
+                'succeeded' => $this->l('Paid'),
+            ];
+
             $this->context->smarty->assign([
                 'order_reference' => $order->reference,
                 'refundable_amount' => $refundableAmount,
@@ -846,6 +1032,7 @@ class Mollie extends PaymentModule
                 'mollie_logo_path' => $mollieLogoPath,
                 'mollie_transaction_id' => $mollieTransactionId,
                 'mollie_api_type' => $mollieApiType,
+                'mollie_dashboard_url' => $mollieDashboardUrl,
                 'isRefunded' => $isRefunded,
                 'isCaptured' => $isCaptured,
                 'isShipped' => $isShipped,
@@ -853,10 +1040,17 @@ class Mollie extends PaymentModule
                 'isAuthorizablePayment' => $isAuthorizablePayment,
                 'hasAnyShipment' => $hasAnyShipment,
                 'shipping_amount' => number_format($shippingAmount, 2, '.', ''),
+                'discounts' => $discounts,
                 'shipping_refunded' => $shippingRefunded,
                 'canShipAny' => $canShipAny,
                 'canCancelAny' => $canCancelAny,
                 'canRefundAny' => $canRefundAny,
+                'payment_history' => $paymentHistory,
+                'payment_status' => $paymentStatus,
+                'history_only' => $historyOnly,
+                'history_labels' => $historyLabels,
+                'history_detail_labels' => $historyDetailLabels,
+                'status_labels' => $statusLabels,
             ]);
 
             return $this->display($this->getPathUri(), 'views/templates/hook/order_info.tpl');
@@ -922,12 +1116,14 @@ class Mollie extends PaymentModule
     }
 
     /**
+     * @param array{order?: Order} $params
+     *
      * @return string
      *
      * @throws PrestaShopDatabaseException
      * @throws PrestaShopException
      */
-    public function hookDisplayOrderConfirmation()
+    public function hookDisplayOrderConfirmation(array $params = [])
     {
         /** @var PaymentMethodRepositoryInterface $paymentMethodRepo */
         $paymentMethodRepo = $this->getService(PaymentMethodRepositoryInterface::class);
@@ -943,11 +1139,19 @@ class Mollie extends PaymentModule
         ) {
             /** @var \Mollie\Service\PayByBankCancellationService $payByBankService */
             $payByBankService = $this->getService(\Mollie\Service\PayByBankCancellationService::class);
+
+            $order = $params['order'] ?? null;
+
+            if (!$order instanceof Order || !$payByBankService->belongsToOrder($payment, $order)) {
+                return '';
+            }
+
             $mollieStatus = $payByBankService->getActualMollieStatus($payment['transaction_id']);
 
             if ($payByBankService->shouldCancelPayment($mollieStatus)) {
                 $payByBankService->cancelOrderAndRestoreCart(
                     (int) $payment['cart_id'],
+                    $order,
                     $payment['transaction_id'],
                     $payByBankService->resolveCancelStatus($mollieStatus)
                 );
@@ -1344,6 +1548,20 @@ class Mollie extends PaymentModule
                 'parent_class_name' => self::ADMIN_MOLLIE_TAB_CONTROLLER,
                 'module_tab' => true,
             ],
+            // Payment overview - sidebar entry (parent)
+            [
+                'name' => $this->getTabTranslations('Payment overview'),
+                'class_name' => self::ADMIN_MOLLIE_PAYMENT_OVERVIEW_PARENT_CONTROLLER,
+                'parent_class_name' => self::ADMIN_MOLLIE_CONTROLLER,
+                'module_tab' => true,
+            ],
+            // Payment overview - horizontal tab (child)
+            [
+                'name' => $this->getTabTranslations('Payment overview'),
+                'class_name' => self::ADMIN_MOLLIE_PAYMENT_OVERVIEW_CONTROLLER,
+                'parent_class_name' => self::ADMIN_MOLLIE_TAB_CONTROLLER,
+                'module_tab' => true,
+            ],
         ];
     }
 
@@ -1357,20 +1575,7 @@ class Mollie extends PaymentModule
      */
     private function getTabTranslations($englishName)
     {
-        $translations = [];
-
-        foreach (Language::getLanguages(false) as $language) {
-            $translations[$language['iso_code']] = Translate::getModuleTranslation(
-                $this,
-                $englishName,
-                $this->name,
-                null,
-                false,
-                $language['locale']
-            );
-        }
-
-        return $translations;
+        return TabTranslationUtility::getTabNames($this, $englishName);
     }
 
     public function hookActionAdminOrdersListingFieldsModifier($params)
@@ -1511,7 +1716,11 @@ class Mollie extends PaymentModule
             return;
         }
 
-        $orderPayment->payment_method = Config::$methods[$mollieOrder['method']];
+        /** @var \Mollie\Service\PaymentMethodService $paymentMethodService */
+        $paymentMethodService = $this->getService(\Mollie\Service\PaymentMethodService::class);
+
+        // The order label is already resolved, including the wallet a card payment was settled with.
+        $orderPayment->payment_method = $order->payment ?: $paymentMethodService->getMethodName($mollieOrder['method']);
         $orderPayment->update();
     }
 
@@ -1557,6 +1766,37 @@ class Mollie extends PaymentModule
             $product = $this->makeProductNotOrderable($params['product']);
 
             $params['product'] = $product;
+        }
+    }
+
+    public function hookActionCartSave(array $params): void
+    {
+        $cart = $params['cart'] ?? null;
+
+        // PS 1.7.6 fires this hook without parameters, and the context cart in memory can be older than its saved row
+        if (!$cart instanceof Cart && !empty($this->context->cart->id)) {
+            $cart = new Cart((int) $this->context->cart->id);
+        }
+
+        // runs on every cart save and getService() builds the whole container, so most carts stop here
+        if (!$cart instanceof Cart || !(int) $cart->id || !(int) $cart->id_address_delivery) {
+            return;
+        }
+
+        try {
+            /** @var ApplePayCartLinesAddressService $applePayCartLinesAddressService */
+            $applePayCartLinesAddressService = $this->getService(ApplePayCartLinesAddressService::class);
+            $applePayCartLinesAddressService->moveLinesOffTemporaryAddresses($cart);
+        } catch (\Throwable $exception) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->getService(LoggerInterface::class);
+
+            $logger->error('Failed to move cart lines off the temporary Apple Pay address.', [
+                'context' => [
+                    'cartId' => (int) $cart->id,
+                ],
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
         }
     }
 
@@ -1626,7 +1866,7 @@ class Mollie extends PaymentModule
         return $orderListActionBuilder->buildOrderPaymentResendButton($orderId);
     }
 
-    public function updateApiKey(int $shopId = null): void
+    public function updateApiKey(?int $shopId = null): void
     {
         /** @var LoggerInterface $logger */
         $logger = $this->getService(LoggerInterface::class);
@@ -1685,7 +1925,7 @@ class Mollie extends PaymentModule
         ));
     }
 
-    private function setApiKey(int $shopId = null, bool $subscriptionOrder = false): void
+    private function setApiKey(?int $shopId = null, bool $subscriptionOrder = false): void
     {
         /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
         $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
@@ -1940,7 +2180,7 @@ class Mollie extends PaymentModule
         return $recurringOrderRepository
             ->findAll()
             ->where('id_customer', '=', $customerId)
-            ->sqlWhere('id_address_delivery = ' . $oldAddressId . ' OR id_address_invoice = ' . $oldAddressId)
+            ->sqlWhere('id_address_delivery = ' . (int) $oldAddressId . ' OR id_address_invoice = ' . (int) $oldAddressId)
             ->sqlWhere('status = "' . pSQL('active') . '"')
             ->getResults();
     }

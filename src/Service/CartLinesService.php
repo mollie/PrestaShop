@@ -60,7 +60,6 @@ class CartLinesService
      * @param PaymentFeeData $paymentFeeData
      * @param string $currencyIsoCode
      * @param array $cartSummary
-     * @param float $shippingCost
      * @param array $cartItems
      * @param bool $psGiftWrapping
      * @param string $selectedVoucherCategory
@@ -75,7 +74,6 @@ class CartLinesService
         $paymentFeeData,
         $currencyIsoCode,
         $cartSummary,
-        $shippingCost,
         $cartItems,
         $psGiftWrapping,
         $selectedVoucherCategory,
@@ -87,12 +85,8 @@ class CartLinesService
         $vatRatePrecision = Config::VAT_RATE_ROUNDING_PRECISION;
 
         $totalPrice = round($amount, $apiRoundingPrecision);
-        $roundedShippingCost = round($shippingCost, $apiRoundingPrecision);
-        foreach ($cartSummary['discounts'] as $discount) {
-            if ($discount['free_shipping']) {
-                $roundedShippingCost = 0;
-            }
-        }
+        // A free shipping rule without a code zeroes the summary shipping but not the carrier cost.
+        $roundedShippingCost = round($cartSummary['total_shipping'], $apiRoundingPrecision);
 
         $wrappingPrice = $psGiftWrapping ? round($cartSummary['total_wrapping'], $apiRoundingPrecision) : 0;
         $totalDiscounts = isset($cartSummary['total_discounts']) ? $cartSummary['total_discounts'] : 0;
@@ -397,16 +391,21 @@ class CartLinesService
     private function addShippingLine($roundedShippingCost, $cartSummary, $apiRoundingPrecision, array $orderLines)
     {
         if (round($roundedShippingCost, 2) > 0) {
-            $shippingVatRate = round(($cartSummary['total_shipping'] - $cartSummary['total_shipping_tax_exc']) / $cartSummary['total_shipping_tax_exc'] * 100, $apiRoundingPrecision);
+            $shippingTaxExcl = (float) $cartSummary['total_shipping_tax_exc'];
+            $shippingVatRate = 0.0;
+
+            if ($shippingTaxExcl > 0) {
+                $shippingVatRate = round(CalculationUtility::getActualVatRate($cartSummary['total_shipping'], $shippingTaxExcl), $apiRoundingPrecision);
+            }
 
             $orderLines['shipping'] = [
                 [
                     'name' => $this->languageService->lang('Shipping'),
                     'type' => 'shipping_fee',
                     'quantity' => 1,
-                    'unitPrice' => round($roundedShippingCost, $apiRoundingPrecision),
-                    'totalAmount' => round($roundedShippingCost, $apiRoundingPrecision),
-                    'vatAmount' => round($roundedShippingCost * $shippingVatRate / ($shippingVatRate + 100), $apiRoundingPrecision),
+                    'unitPrice' => $roundedShippingCost,
+                    'totalAmount' => $roundedShippingCost,
+                    'vatAmount' => CalculationUtility::getVatAmount($roundedShippingCost, $shippingVatRate, $apiRoundingPrecision),
                     'vatRate' => $shippingVatRate,
                 ],
             ];
@@ -567,13 +566,13 @@ class CartLinesService
 
             if (isset($item['product_url'])) {
                 $line->setProductUrl(
-                    TextFormatUtility::replaceAccentedChars((string) $item['product_url']) ?: ''
+                    TextFormatUtility::encodeUrl((string) $item['product_url'])
                 );
             }
 
             if (isset($item['image_url'])) {
                 $line->setImageUrl(
-                    TextFormatUtility::replaceAccentedChars((string) $item['image_url']) ?: ''
+                    TextFormatUtility::encodeUrl((string) $item['image_url'])
                 );
             }
 

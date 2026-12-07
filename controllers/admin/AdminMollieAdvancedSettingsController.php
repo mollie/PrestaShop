@@ -16,7 +16,11 @@ use Mollie\Adapter\ConfigurationAdapter;
 use Mollie\Adapter\Language;
 use Mollie\Adapter\ToolsAdapter;
 use Mollie\Config\Config;
+use Mollie\Handler\Certificate\ApplePayDirectCertificateHandler;
+use Mollie\Logger\LoggerInterface;
 use Mollie\Service\MolCarrierInformationService;
+use Mollie\Service\MultistoreSettingsContextGuard;
+use Mollie\Utility\ExceptionUtility;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -41,6 +45,9 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
     /** @var MolCarrierInformationService */
     private $carrierInformationService;
 
+    /** @var MultistoreSettingsContextGuard */
+    private $multistoreSettingsContextGuard;
+
     public function __construct()
     {
         parent::__construct();
@@ -50,6 +57,7 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
         $this->configuration = $this->module->getService(ConfigurationAdapter::class);
         $this->language = $this->module->getService(Language::class);
         $this->carrierInformationService = $this->module->getService(MolCarrierInformationService::class);
+        $this->multistoreSettingsContextGuard = $this->module->getService(MultistoreSettingsContextGuard::class);
     }
 
     public function init(): void
@@ -58,22 +66,29 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
 
         $version = time();
 
-        $this->context->controller->addCSS(
-            $this->module->getPathUri() . 'views/js/admin/library/dist/assets/globals.css?v=' . $version,
-            'all',
-            null,
-            false
-        );
+        $jsPath = 'views/js/admin/library/dist/assets/mollie-advanced-settings.js';
+        $isBuilt = file_exists($this->module->getLocalPath() . $jsPath);
+        $this->context->smarty->assign('mollieAdvancedSettingsJsUrl', $isBuilt ? $this->module->getPathUri() . $jsPath . '?v=' . $version : '');
 
-        $this->context->controller->addCSS(
-            $this->module->getPathUri() . 'views/js/admin/library/dist/assets/mollie-advanced-settings.css?v=' . $version,
-            'all',
-            null,
-            false
-        );
+        if (!$isBuilt) {
+            $this->errors[] = $this->module->l('This page cannot be displayed because its compiled files are missing. Reinstall the module from the official release ZIP, or build the files as described in README_DEV.md.', self::FILE_NAME);
+        }
 
-        $jsUrl = $this->module->getPathUri() . 'views/js/admin/library/dist/assets/mollie-advanced-settings.js?v=' . $version;
-        $this->context->smarty->assign('mollieAdvancedSettingsJsUrl', $jsUrl);
+        if ($isBuilt) {
+            $this->context->controller->addCSS(
+                $this->module->getPathUri() . 'views/css/admin/library/globals.css?v=' . $version,
+                'all',
+                null,
+                false
+            );
+
+            $this->context->controller->addCSS(
+                $this->module->getPathUri() . 'views/css/admin/library/mollie-advanced-settings.css?v=' . $version,
+                'all',
+                null,
+                false
+            );
+        }
 
         Media::addJsDef([
             'mollieAdvancedSettingsAjaxUrl' => $this->context->link->getAdminLink('AdminMollieAdvancedSettings'),
@@ -81,6 +96,12 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
 
         Media::addJsDef([
             'mollieAdvancedSettingsTranslations' => $this->getTranslations(),
+        ]);
+
+        Media::addJsDef([
+            'mollieAdvancedSettingsConfig' => [
+                'multistoreRestricted' => !$this->multistoreSettingsContextGuard->canEditSettings(),
+            ],
         ]);
 
         $this->content = $this->context->smarty->fetch(
@@ -97,8 +118,14 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             'shippingSettings' => $this->module->l('Shipping Settings', self::FILE_NAME),
             'errorDebugging' => $this->module->l('Error Debugging', self::FILE_NAME),
             'visualSettings' => $this->module->l('Visual Settings', self::FILE_NAME),
+            'expressCheckout' => $this->module->l('Express checkout (beta)', self::FILE_NAME),
+            'expressCheckoutEnable' => $this->module->l('Mollie Express Component', self::FILE_NAME),
+            'expressCheckoutInfo' => $this->module->l('Show Apple Pay, Google Pay and PayPal as quick-pay buttons at the top of checkout, so customers can pay in one tap. Choose which buttons appear on the Payment Methods page.', self::FILE_NAME),
+            'expressCheckoutLiveOnly' => $this->module->l('The Express Component is in beta. Mollie activates it per account, so contact Mollie before you switch it on. It works only with a live API key in live mode and stays hidden in test mode.', self::FILE_NAME),
             'orderStatusMapping' => $this->module->l('Order Status Mapping', self::FILE_NAME),
             'orderStatusEmails' => $this->module->l('Order Status Emails', self::FILE_NAME),
+            'statusMappingSummary' => $this->module->l('%s of %s statuses mapped', self::FILE_NAME),
+            'emailStatusSummary' => $this->module->l('%s of %s emails on', self::FILE_NAME),
             'invoiceOption' => $this->module->l('Select when to create the order invoice', self::FILE_NAME),
             'confirmationEmail' => $this->module->l('Send order confirmation email', self::FILE_NAME),
             'autoShip' => $this->module->l('Automatically ship on marked statuses', self::FILE_NAME),
@@ -137,6 +164,9 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             'module' => $this->module->l('Module', self::FILE_NAME),
             'debugModeLabel' => $this->module->l('Debug Mode', self::FILE_NAME),
             'debugModeDescription' => $this->module->l('Enable detailed error logging', self::FILE_NAME),
+            'psAccountsOnboardingTitle' => $this->module->l('PrestaShop Account and CloudSync', self::FILE_NAME),
+            'psAccountsOnboardingLabel' => $this->module->l('Show PrestaShop Account and CloudSync', self::FILE_NAME),
+            'psAccountsOnboardingDescription' => $this->module->l('Shows the PrestaShop Account and CloudSync setup on the API configuration page.', self::FILE_NAME),
             'logLevelLabel' => $this->module->l('Log Level', self::FILE_NAME),
             'checkoutPreview' => $this->module->l('Checkout preview:', self::FILE_NAME),
             'customCssPath' => $this->module->l('Custom CSS File Path', self::FILE_NAME),
@@ -149,6 +179,8 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             'saving' => $this->module->l('Saving...', self::FILE_NAME),
             'saveSettings' => $this->module->l('Save Settings', self::FILE_NAME),
             'loadError' => $this->module->l('Failed to load settings', self::FILE_NAME),
+            'multistoreRestrictedTitle' => $this->module->l('Select a specific shop', self::FILE_NAME),
+            'multistoreRestrictedMessage' => $this->module->l('Mollie advanced settings are saved per shop. To manage them, switch from "All stores" to a single shop using the shop selector at the top of the page.', self::FILE_NAME),
         ];
     }
 
@@ -159,6 +191,15 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
         }
 
         $action = $this->tools->getValue('action');
+
+        if ('saveSettings' === $action && !$this->multistoreSettingsContextGuard->canEditSettings()) {
+            $this->ajaxRender(json_encode([
+                'success' => false,
+                'message' => $this->module->l('Select a specific shop before changing Mollie settings. Advanced settings are saved per shop and cannot be edited for "All stores" or a shop group.', self::FILE_NAME),
+            ]));
+
+            return;
+        }
 
         switch ($action) {
             case 'getSettings':
@@ -218,7 +259,12 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
                 'autoShipStatuses' => array_map('strval', json_decode($this->configuration->get(Config::MOLLIE_AUTO_SHIP_STATUSES) ?: '[]', true)),
                 'carriers' => $this->getCarriersData(),
 
+                'expressComponent' => (bool) (int) $this->configuration->get(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED),
+                'expressLiveReady' => Config::ENVIRONMENT_LIVE === (int) $this->configuration->get(Config::MOLLIE_ENVIRONMENT)
+                    && 0 === strpos((string) $this->configuration->get(Config::MOLLIE_API_KEY), 'live'),
+
                 'debugMode' => (bool) $this->configuration->get(Config::MOLLIE_DISPLAY_ERRORS),
+                'psAccountsOnboarding' => (bool) $this->configuration->get(Config::MOLLIE_PS_ACCOUNTS_ONBOARDING_ENABLED),
                 'logLevel' => ($logLevelRaw !== false && $logLevelRaw !== '' && $logLevelRaw !== null)
                     ? (string) $logLevelRaw
                     : (string) Config::DEBUG_LOG_ERRORS,
@@ -258,6 +304,32 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
         }
     }
 
+    /**
+     * Shops from the 6.4.7 beta can have the Apple Pay express flag on while the component is off,
+     * and the domain file is only written when the Apple Pay card is saved. Placing it here covers
+     * those shops and a file removed in between, so Apple Pay shows once the component is on.
+     */
+    private function placeApplePayDomainFile(): void
+    {
+        if (!(bool) $this->configuration->get(Config::MOLLIE_EXPRESS_COMPONENT_APPLEPAY)) {
+            return;
+        }
+
+        try {
+            /** @var ApplePayDirectCertificateHandler $certificateHandler */
+            $certificateHandler = $this->module->getService(ApplePayDirectCertificateHandler::class);
+            $certificateHandler->handle();
+            $certificateHandler->refresh();
+        } catch (\Throwable $exception) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->module->getService(LoggerInterface::class);
+
+            $logger->warning('Apple Pay domain association file could not be placed when the express component was switched on', [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
+        }
+    }
+
     private function ajaxSaveSettings(): void
     {
         try {
@@ -265,6 +337,17 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
 
             if (!$data) {
                 throw new Exception('Invalid data');
+            }
+
+            $rejected = isset($data['statusMappings']) ? $this->unknownStatusMappings($data['statusMappings']) : [];
+            if (!empty($rejected)) {
+                $this->ajaxRender(json_encode([
+                    'success' => false,
+                    'message' => $this->module->l('One of the selected order statuses no longer exists in this shop. Pick another status and save again.', self::FILE_NAME),
+                    'fieldErrors' => $rejected,
+                ]));
+
+                return;
             }
 
             if (isset($data['invoiceOption'])) {
@@ -284,8 +367,21 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
                 $this->saveCarriersData($data['carriers']);
             }
 
+            if (isset($data['expressComponent'])) {
+                $wasExpressEnabled = (bool) $this->configuration->get(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED);
+                $this->configuration->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED, (bool) $data['expressComponent']);
+
+                if (!$wasExpressEnabled && (bool) $data['expressComponent']) {
+                    $this->placeApplePayDomainFile();
+                }
+            }
+
             if (isset($data['debugMode'])) {
                 $this->configuration->updateValue(Config::MOLLIE_DISPLAY_ERRORS, (bool) $data['debugMode']);
+            }
+
+            if (isset($data['psAccountsOnboarding'])) {
+                $this->configuration->updateValue(Config::MOLLIE_PS_ACCOUNTS_ONBOARDING_ENABLED, (bool) $data['psAccountsOnboarding']);
             }
             if (isset($data['logLevel'])) {
                 $this->configuration->updateValue(Config::MOLLIE_DEBUG_LOG, $data['logLevel']);
@@ -384,6 +480,31 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
         }
 
         return $statuses;
+    }
+
+    private function unknownStatusMappings(array $mappings): array
+    {
+        $validStatusIds = array_map('intval', array_column($this->getOrderStatuses(), 'id'));
+        $unknown = [];
+
+        foreach ($mappings as $mapping) {
+            if (!isset($mapping['configKey'], $mapping['prestashopStatus'])) {
+                continue;
+            }
+
+            $statusId = (int) $mapping['prestashopStatus'];
+
+            // Unmapped and already stored values are accepted as before, so an old mapping to a deleted state does not block every save.
+            if ($statusId === 0 || $statusId === (int) $this->configuration->get($mapping['configKey'])) {
+                continue;
+            }
+
+            if (!in_array($statusId, $validStatusIds, true)) {
+                $unknown[] = $mapping['configKey'];
+            }
+        }
+
+        return $unknown;
     }
 
     private function saveStatusMappings(array $mappings): void

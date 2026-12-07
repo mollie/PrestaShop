@@ -48,6 +48,7 @@ use Mollie\Config\Config;
 use Mollie\DTO\OrderData;
 use Mollie\DTO\OrderLine;
 use Mollie\DTO\PaymentData;
+use Mollie\DTO\PaymentFeeData;
 use Mollie\Exception\FailedToProvidePaymentFeeException;
 use Mollie\Exception\OrderCreationException;
 use Mollie\Factory\ModuleFactory;
@@ -55,15 +56,18 @@ use Mollie\Logger\PrestaLoggerInterface;
 use Mollie\Provider\PaymentFeeProviderInterface;
 use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
+use Mollie\Service\ExpressComponent\ExpressCartCarrierService;
 use Mollie\Service\MollieOrderCreationService;
+use Mollie\Service\MollieOrderNumberService;
 use Mollie\Service\OrderStatusService;
 use Mollie\Service\PaymentFeeTextService;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Subscription\Handler\SubscriptionCreationHandler;
 use Mollie\Subscription\Validator\SubscriptionOrderValidator;
 use Mollie\Utility\ExceptionUtility;
-use Mollie\Utility\NumberUtility;
+use Mollie\Utility\ExpressPaymentUtility;
 use Mollie\Utility\TextGeneratorUtility;
+use Mollie\Validator\PaymentAmountValidator;
 use MolPaymentMethod;
 use Order;
 use PrestaShop\Decimal\Number;
@@ -104,6 +108,12 @@ class OrderCreationHandler
     private $orderRepository;
     /** @var MollieOrderCreationService */
     private $mollieOrderCreationService;
+    /** @var PaymentAmountValidator */
+    private $paymentAmountValidator;
+    /** @var MollieOrderNumberService */
+    private $mollieOrderNumberService;
+    /** @var ExpressCartCarrierService */
+    private $expressCartCarrierService;
 
     public function __construct(
         ModuleFactory $module,
@@ -116,7 +126,10 @@ class OrderCreationHandler
         PaymentFeeProviderInterface $paymentFeeProvider,
         PrestaLoggerInterface $logger,
         OrderRepositoryInterface $orderRepository,
-        MollieOrderCreationService $mollieOrderCreationService
+        MollieOrderCreationService $mollieOrderCreationService,
+        PaymentAmountValidator $paymentAmountValidator,
+        MollieOrderNumberService $mollieOrderNumberService,
+        ExpressCartCarrierService $expressCartCarrierService
     ) {
         $this->module = $module->getModule();
         $this->paymentMethodRepository = $paymentMethodRepository;
@@ -129,6 +142,9 @@ class OrderCreationHandler
         $this->logger = $logger;
         $this->orderRepository = $orderRepository;
         $this->mollieOrderCreationService = $mollieOrderCreationService;
+        $this->paymentAmountValidator = $paymentAmountValidator;
+        $this->mollieOrderNumberService = $mollieOrderNumberService;
+        $this->expressCartCarrierService = $expressCartCarrierService;
     }
 
     /**
@@ -151,6 +167,14 @@ class OrderCreationHandler
 
         $cart = new Cart($cartId);
 
+        $isExpressPayment = ExpressPaymentUtility::isExpressPayment($apiPayment);
+
+        // A one page checkout save can land between the session and this webhook and leave the
+        // shopper's carrier choice under its temporary address again.
+        if ($isExpressPayment) {
+            $this->expressCartCarrierService->restoreCarrierChoice($cart);
+        }
+
         $originalAmount = $cart->getOrderTotal(
             true,
             Cart::BOTH
@@ -158,7 +182,11 @@ class OrderCreationHandler
 
         $paymentMethod = $this->paymentMethodService->getPaymentMethod($apiPayment);
 
-        $paymentFeeData = $this->paymentFeeProvider->getPaymentFee($paymentMethod, (float) $originalAmount);
+        // The Express Component picks the method inside Mollie's sheet, so no per-method fee was
+        // quoted to the shopper and none may be charged, even when the matching method row has one.
+        $paymentFeeData = $isExpressPayment
+            ? new PaymentFeeData(0.00, 0.00, 0.00, false)
+            : $this->paymentFeeProvider->getPaymentFee($paymentMethod, (float) $originalAmount);
 
         $existingOrderId = (int) Order::getIdByCartId((int) $cartId);
         if ($existingOrderId) {
@@ -172,27 +200,22 @@ class OrderCreationHandler
             return 0;
         }
 
-        $paymentMethodName = $paymentMethod->method_name;
+        $paymentMethodName = $this->paymentMethodService->getPaymentMethodName($paymentMethod, $apiPayment);
 
-        if (empty($paymentMethodName)) {
-            $actualMethod = $apiPayment->details->wallet ?? $apiPayment->method;
+        $currency = new Currency($cart->id_currency);
 
-            if (
-                isset(Config::$methods[$actualMethod]) &&
-                Config::$methods[$actualMethod] === 'Apple Pay'
-            ) {
-                $paymentMethodName = $this->module->l('Credit Card (Apple Pay)');
-            } else {
-                $paymentMethodName =
-                    Config::$methods[$actualMethod]
-                    ?? $this->module->l('Credit Card');
-            }
+        if (!$this->paymentAmountValidator->validate((float) $originalAmount, (string) $currency->iso_code, $paymentFeeData, $apiPayment)) {
+            return $this->createPaymentErrorOrder($apiPayment, $cart, $paymentMethodName, (float) $originalAmount, $paymentFeeData);
         }
 
         if (!$paymentFeeData->isActive()) {
+            // Paid orders are created in the "awaiting" state and then moved to paid through the
+            // status service, so a stock-0 backorder is transformed to "On backorder (paid)".
+            // Authorizable payments keep their integer status: an authorized (uncaptured) order
+            // must not be turned into a paid status.
             $this->module->validateOrder(
                 (int) $cartId,
-                $orderStatus,
+                $isAuthorizablePayment ? $orderStatus : (int) Configuration::get(Config::MOLLIE_STATUS_AWAITING),
                 (float) $apiPayment->amount->value,
                 $paymentMethodName,
                 null,
@@ -204,36 +227,13 @@ class OrderCreationHandler
 
             $orderId = $this->orderRepository->getOrderIdByCartId((int) $cartId);
 
+            if (!$isAuthorizablePayment) {
+                $this->orderStatusService->setOrderStatus($orderId, PaymentStatus::STATUS_PAID);
+            }
+
             $this->createRecurringOrderEntity(new Order($orderId), $paymentMethod->id_method ?: $apiPayment->method);
 
             return $orderId;
-        }
-
-        $cartPrice = NumberUtility::plus($originalAmount, $paymentFeeData->getPaymentFeeTaxIncl());
-        $priceDifference = NumberUtility::minus($cartPrice, $apiPayment->amount->value);
-
-        if (abs($priceDifference) !== 0.00) {
-            if ($apiPayment->resource === Config::MOLLIE_API_STATUS_ORDER) {
-                $apiPayment->refundAll();
-            } else {
-                $apiPayment->refund([
-                    'amount' => [
-                        'currency' => (string) $apiPayment->amount->currency,
-                        'value' => $apiPayment->amount->value,
-                    ],
-                ]);
-            }
-
-            $this->paymentMethodRepository->updatePaymentReason($apiPayment->id, Config::WRONG_AMOUNT_REASON);
-
-            $this->logger->error(sprintf('%s - Wrong cart amount while creating order', self::FILE_NAME), [
-                'cart_id' => $cartId,
-                'cart_amount' => $cartPrice,
-                'api_payment_amount' => $apiPayment->amount->value,
-                'price_diff' => $priceDifference,
-            ]);
-
-            throw new \Exception('Wrong cart amount');
         }
 
         /** @var PaymentFeeTextService $paymentFeeTextService */
@@ -261,9 +261,50 @@ class OrderCreationHandler
 
         $this->orderPaymentFeeHandler->addOrderPaymentFee($orderId, $apiPayment);
 
-        $this->orderStatusService->setOrderStatus($orderId, $orderStatus);
+        // Same backorder-aware transition as the no-fee branch: pass the paid status as a string so
+        // the status service can move a stock-0 backorder to "On backorder (paid)".
+        $this->orderStatusService->setOrderStatus(
+            $orderId,
+            $isAuthorizablePayment ? $orderStatus : PaymentStatus::STATUS_PAID
+        );
 
         $this->createRecurringOrderEntity(new Order($orderId), $paymentMethod->id_method ?: $apiPayment->method);
+
+        return $orderId;
+    }
+
+    /**
+     * @param MollieOrderAlias|MolliePaymentAlias $apiPayment
+     */
+    private function createPaymentErrorOrder($apiPayment, Cart $cart, string $paymentMethodName, float $cartTotal, PaymentFeeData $paymentFeeData): int
+    {
+        $this->logger->error(sprintf('%s - Wrong cart amount while creating order', self::FILE_NAME), [
+            'transaction_id' => $apiPayment->id,
+            'cart_id' => $cart->id,
+            'cart_amount' => $cartTotal,
+            'payment_fee' => $paymentFeeData->isActive() ? $paymentFeeData->getPaymentFeeTaxIncl() : 0,
+            'api_payment_amount' => $apiPayment->amount->value,
+            'api_payment_currency' => $apiPayment->amount->currency,
+        ]);
+
+        $this->paymentMethodRepository->updatePaymentReason($apiPayment->id, Config::WRONG_AMOUNT_REASON);
+
+        $this->module->validateOrder(
+            (int) $cart->id,
+            (int) Configuration::get('PS_OS_ERROR'),
+            (float) $apiPayment->amount->value,
+            $paymentMethodName,
+            null,
+            ['transaction_id' => $apiPayment->id],
+            null,
+            false,
+            $cart->secure_key
+        );
+
+        $orderId = $this->orderRepository->getOrderIdByCartId((int) $cart->id);
+
+        $order = new Order($orderId);
+        $order->addOrderPayment((float) $apiPayment->amount->value, $paymentMethodName, $apiPayment->id);
 
         return $orderId;
     }
@@ -282,7 +323,8 @@ class OrderCreationHandler
         $paymentMethodId = $this->paymentMethodRepository->getPaymentMethodIdByMethodId($paymentData->getMethod(), $environment);
         $paymentMethodObj = new MolPaymentMethod((int) $paymentMethodId);
 
-        $paymentMethodName = isset(Config::$methods[$paymentData->getMethod()]) ? Config::$methods[$paymentData->getMethod()] : $this->module->name;
+        $paymentMethodName = $paymentMethodObj->method_name
+            ?: (Config::$methods[$paymentData->getMethod()] ?? $this->module->name);
 
         $paymentFeeData = $this->paymentFeeProvider->getPaymentFee($paymentMethodObj, $cart->getOrderTotal());
 
@@ -375,7 +417,7 @@ class OrderCreationHandler
             $cartId,
             (int) Configuration::get(Config::MOLLIE_STATUS_AWAITING),
             (float) $apiPayment->amount->value,
-            $paymentMethod->method_name,
+            $this->paymentMethodService->getPaymentMethodName($paymentMethod, $apiPayment),
             null,
             ['transaction_id' => $apiPayment->id],
             null,
@@ -398,13 +440,7 @@ class OrderCreationHandler
             $apiPayment->update();
         } else {
             $orderNumber = TextGeneratorUtility::generateDescriptionFromCart($paymentMethodObj->description, $orderId);
-            $apiPayment->orderNumber = $orderNumber;
-            $payments = $apiPayment->payments();
-            foreach ($payments as $payment) {
-                $payment->description = 'Order ' . $orderNumber;
-                $payment->update();
-            }
-            $apiPayment->update();
+            $this->mollieOrderNumberService->assign($this->module->getApiClient(), $apiPayment, $orderNumber);
         }
 
         $this->paymentMethodRepository->savePaymentStatus(

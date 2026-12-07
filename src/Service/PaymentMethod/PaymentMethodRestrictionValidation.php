@@ -36,10 +36,9 @@
 
 namespace Mollie\Service\PaymentMethod;
 
-use Mollie\Config\Config;
+use Mollie\Logger\LoggerInterface;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\PaymentMethodRestrictionValidatorInterface;
 use MolPaymentMethod;
-use PrestaShopLogger;
 use Throwable;
 
 if (!defined('_PS_VERSION_')) {
@@ -55,15 +54,23 @@ class PaymentMethodRestrictionValidation implements PaymentMethodRestrictionVali
      */
     private $paymentRestrictionValidators;
 
-    public function __construct(array $paymentRestrictionValidators)
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    public function __construct(array $paymentRestrictionValidators, LoggerInterface $logger)
     {
         $this->paymentRestrictionValidators = $paymentRestrictionValidators;
+        $this->logger = $logger;
     }
 
     /**
      * At least one payment restriction validator is present at all times (BasePaymentRestrictionValidation)
+     *
+     * @param string[] $skippedValidators validator class names that do not apply to this caller
      */
-    public function isPaymentMethodValid(MolPaymentMethod $paymentMethod): bool
+    public function isPaymentMethodValid(MolPaymentMethod $paymentMethod, array $skippedValidators = []): bool
     {
         $success = false;
 
@@ -71,36 +78,30 @@ class PaymentMethodRestrictionValidation implements PaymentMethodRestrictionVali
          * @var PaymentMethodRestrictionValidatorInterface $paymentRestrictionValidator
          */
         foreach ($this->paymentRestrictionValidators as $paymentRestrictionValidator) {
+            if ($this->isSkipped($paymentRestrictionValidator, $skippedValidators)) {
+                continue;
+            }
+
             try {
                 if ($paymentRestrictionValidator->supports($paymentMethod)) {
                     $success = $paymentRestrictionValidator->isValid($paymentMethod);
 
                     if (!$success) {
-                        PrestaShopLogger::addLog(
+                        $this->logger->debug(
                             sprintf(
                                 '%s: payment method "%s" was hidden by %s',
                                 self::FILE_NAME,
                                 $paymentMethod->getPaymentMethodName(),
                                 get_class($paymentRestrictionValidator)
-                            ),
-                            Config::WARNING,
-                            null,
-                            null,
-                            null,
-                            true
+                            )
                         );
 
                         return false;
                     }
                 }
             } catch (Throwable $exception) {
-                PrestaShopLogger::addLog(
-                    sprintf('%s has caught error: %s', self::FILE_NAME, $exception->getMessage()),
-                    Config::ERROR,
-                    null,
-                    null,
-                    null,
-                    true
+                $this->logger->error(
+                    sprintf('%s has caught error: %s', self::FILE_NAME, $exception->getMessage())
                 );
 
                 return false;
@@ -108,5 +109,19 @@ class PaymentMethodRestrictionValidation implements PaymentMethodRestrictionVali
         }
 
         return $success;
+    }
+
+    /**
+     * @param string[] $skippedValidators
+     */
+    private function isSkipped(PaymentMethodRestrictionValidatorInterface $validator, array $skippedValidators): bool
+    {
+        foreach ($skippedValidators as $skippedValidator) {
+            if ($validator instanceof $skippedValidator) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

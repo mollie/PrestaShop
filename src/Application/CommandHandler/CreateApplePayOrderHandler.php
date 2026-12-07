@@ -27,6 +27,7 @@ use Mollie\Exception\RetryOverException;
 use Mollie\Factory\ModuleFactory;
 use Mollie\Handler\RetryHandlerInterface;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
+use Mollie\Service\MinimumPurchaseService;
 use Mollie\Service\MollieOrderCreationService;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Utility\OrderNumberUtility;
@@ -64,6 +65,8 @@ final class CreateApplePayOrderHandler
     private $module;
     /** @var RetryHandlerInterface */
     private $retryHandler;
+    /** @var MinimumPurchaseService */
+    private $minimumPurchaseService;
 
     public function __construct(
         PaymentMethodRepositoryInterface $paymentMethodRepository,
@@ -71,7 +74,8 @@ final class CreateApplePayOrderHandler
         MollieOrderCreationService $mollieOrderCreationService,
         Link $link,
         ModuleFactory $module,
-        RetryHandlerInterface $retryHandler
+        RetryHandlerInterface $retryHandler,
+        MinimumPurchaseService $minimumPurchaseService
     ) {
         $this->paymentMethodRepository = $paymentMethodRepository;
         $this->paymentMethodService = $paymentMethodService;
@@ -79,11 +83,26 @@ final class CreateApplePayOrderHandler
         $this->link = $link;
         $this->module = $module->getModule();
         $this->retryHandler = $retryHandler;
+        $this->minimumPurchaseService = $minimumPurchaseService;
     }
 
     public function handle(CreateApplePayOrder $command): array
     {
         $cart = new Cart($command->getCartId());
+
+        // Core wipes soft-deleted address ids off the session cart on request init; the ajax
+        // controller restores them from the session, so hitting zero here means the sheet's
+        // addresses are unrecoverable and duplicating address 0 would throw a validation error.
+        if (!(int) $cart->id_address_delivery || !(int) $cart->id_address_invoice) {
+            return $this->failure('shippingContactInvalid', 'postalAddress', $this->module->l('Failed to load the delivery address. Please close the payment window and try again.', self::FILE_NAME));
+        }
+
+        // The cart may have changed in another tab after the sheet opened; checked before any customer or address write
+        $minimumNotReached = $this->minimumPurchaseService->getNotReachedMessage($cart);
+
+        if ($minimumNotReached) {
+            return $this->failure('addressUnserviceable', 'postalAddress', $minimumNotReached);
+        }
 
         if ($cart->id_address_delivery == $cart->id_address_invoice) {
             $invoiceAddress = $this->duplicateAddress($cart->id_address_invoice);
@@ -91,41 +110,31 @@ final class CreateApplePayOrderHandler
             $cart->update();
         }
 
-        $this->updateCardInfo($cart->id_address_delivery, $command->getOrder()->getShippingContent());
-        $this->updateCardInfo($cart->id_address_invoice, $command->getOrder()->getBillingContent());
+        // Apple Pay returns the phone number on the shipping contact only
+        $phoneNumber = $command->getOrder()->getShippingContent()->getPhoneNumber();
+
+        $this->updateCardInfo($cart->id_address_delivery, $command->getOrder()->getShippingContent(), $phoneNumber);
+        $this->updateCardInfo($cart->id_address_invoice, $command->getOrder()->getBillingContent(), $phoneNumber);
         $this->updateCustomer($cart->id_customer, $command->getOrder()->getShippingContent());
 
         $shippingCountryId = Country::getByIso($command->getOrder()->getShippingContent()->getCountryCode());
         $shippingCountry = new Country($shippingCountryId);
 
         if (!$shippingCountryId || !$shippingCountry->active) {
-            return [
-                'success' => false,
-                'status' => 'STATUS_FAILURE',
-                'errors' => [
-                    [
-                        'code' => 'shippingContactInvalid',
-                        'contactField' => 'countryCode',
-                        'message' => $this->module->l('Delivery to this country is not available.', self::FILE_NAME),
-                    ],
-                ],
-            ];
+            return $this->failure('shippingContactInvalid', 'countryCode', $this->module->l('Delivery to this country is not available.', self::FILE_NAME));
+        }
+
+        // The carrier is only written when the sheet fires shippingmethodselected, which never
+        // happens for an address with no shipping methods, so an unset carrier here means the
+        // shopper authorized an unshippable address.
+        if (!(int) $cart->id_carrier) {
+            return $this->failure('addressUnserviceable', 'postalAddress', $this->module->l('Delivery to this address is not available. Please select a different delivery address.', self::FILE_NAME));
         }
 
         try {
             $apiPayment = $this->createMollieTransaction($cart, $command->getCardToken());
         } catch (\Exception $e) {
-            return [
-                'success' => false,
-                'status' => 'STATUS_FAILURE',
-                'errors' => [
-                    [
-                        'code' => 'unknown',
-                        'contactField' => null,
-                        'message' => $this->module->l('Failed to create mollie transaction.', self::FILE_NAME),
-                    ],
-                ],
-            ];
+            return $this->failure('unknown', null, $this->module->l('Failed to create mollie transaction.', self::FILE_NAME));
         }
 
         // we need to wait for webhook to create the order. That's why we wait here for few seconds and check if order is created
@@ -148,17 +157,7 @@ final class CreateApplePayOrderHandler
                 ]
             );
         } catch (RetryOverException $e) {
-            return [
-                'success' => false,
-                'status' => 'STATUS_FAILURE',
-                'errors' => [
-                    [
-                        'code' => 'unknown',
-                        'contactField' => null,
-                        'message' => $this->module->l('Couldn\'t find order by cart.', self::FILE_NAME),
-                    ],
-                ],
-            ];
+            return $this->failure('unknown', null, $this->module->l('Couldn\'t find order by cart.', self::FILE_NAME));
         }
 
         $this->deleteAddress($order->id_address_delivery);
@@ -183,7 +182,23 @@ final class CreateApplePayOrderHandler
         ];
     }
 
-    private function updateCardInfo(int $addressId, ShippingContent $shippingContent)
+    /** The JS error mapper only renders messages that carry a contactField. */
+    private function failure(string $code, ?string $contactField, string $message): array
+    {
+        return [
+            'success' => false,
+            'status' => 'STATUS_FAILURE',
+            'errors' => [
+                [
+                    'code' => $code,
+                    'contactField' => $contactField,
+                    'message' => $message,
+                ],
+            ],
+        ];
+    }
+
+    private function updateCardInfo(int $addressId, ShippingContent $shippingContent, string $phoneNumber)
     {
         $address = new Address($addressId);
         $address->firstname = $shippingContent->getGivenName();
@@ -198,6 +213,12 @@ final class CreateApplePayOrderHandler
         if (isset($shippingContent->getAddressLines()[1])) {
             $address->address2 = $shippingContent->getAddressLines()[1];
         }
+        if ($phoneNumber !== '' && $address->validateField('phone', $phoneNumber) === true) {
+            $address->phone = $phoneNumber;
+        }
+        if ($phoneNumber !== '' && $address->validateField('phone_mobile', $phoneNumber) === true) {
+            $address->phone_mobile = $phoneNumber;
+        }
 
         $address->update();
     }
@@ -205,10 +226,16 @@ final class CreateApplePayOrderHandler
     private function updateCustomer(int $customerId, ShippingContent $shippingContent)
     {
         $customer = new \Customer($customerId);
+
+        // Never overwrite a registered customer's account details with the Apple Pay contact; only the throwaway guest created for this flow is filled in and restored from its temporary soft-deleted state.
+        if (!$customer->is_guest) {
+            return;
+        }
+
         $customer->firstname = $shippingContent->getGivenName();
         $customer->lastname = $shippingContent->getFamilyName();
         $customer->email = $shippingContent->getEmailAddress();
-
+        $customer->deleted = false;
         $customer->update();
     }
 
@@ -220,7 +247,7 @@ final class CreateApplePayOrderHandler
         $paymentMethodObj = new MolPaymentMethod((int) $paymentMethodId);
 
         $paymentData = $this->paymentMethodService->getPaymentData(
-            $cart->getOrderTotal(true, Cart::BOTH, null, $cart->id_carrier),
+            $cart->getOrderTotal(true, Cart::BOTH),
             Tools::strtoupper($currency->iso_code),
             Config::APPLEPAY,
             (int) $cart->id,
@@ -250,6 +277,7 @@ final class CreateApplePayOrderHandler
         $copy->postcode = $original->postcode;
         $copy->id_country = $original->id_country;
         $copy->country = $original->country;
+        $copy->deleted = $original->deleted;
         $copy->add();
 
         return $copy;

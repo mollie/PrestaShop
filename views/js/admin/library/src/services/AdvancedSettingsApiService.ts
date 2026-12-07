@@ -36,10 +36,13 @@ export interface AdvancedSettingsData {
   autoShipStatuses: string[];
   carriers: CarrierData[];
   debugMode: boolean;
+  psAccountsOnboarding: boolean;
   logLevel: string;
   logoDisplay: string;
   cssPath: string;
   translateMollie: string;
+  expressComponent: boolean;
+  expressLiveReady: boolean;
   statusMappings: StatusMapping[];
   emailStatuses: EmailStatus[];
   options: {
@@ -65,10 +68,12 @@ export interface SaveAdvancedSettingsData {
   autoShipStatuses?: string[];
   carriers?: SaveCarrierData[];
   debugMode?: boolean;
+  psAccountsOnboarding?: boolean;
   logLevel?: string;
   logoDisplay?: string;
   cssPath?: string;
   translateMollie?: string;
+  expressComponent?: boolean;
   statusMappings?: StatusMapping[];
   emailStatuses?: EmailStatus[];
 }
@@ -77,6 +82,7 @@ export interface AdvancedSettingsResponse {
   success: boolean;
   message?: string;
   error?: string;
+  fieldErrors?: string[];
   not_configured?: boolean;
   data?: AdvancedSettingsData;
 }

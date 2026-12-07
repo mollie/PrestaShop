@@ -2,6 +2,96 @@
 
 # Changelog #
 
+## Changes in release 6.4.8
++ Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
++ Fixed a duplicate Apple Pay Direct element on product pages, which left an empty gap below the product buttons
++ Fixed payments failing to start for products whose friendly URL contains characters such as °, º, € or Chinese and Arabic text, when accented URLs are enabled
++ The module now declares support for PrestaShop 1.7.6 up to the last 9.x version, as PrestaShop's technical standards require, instead of accepting any future PrestaShop version
++ Fixed the Apple Pay Direct sheet offering carriers the product may not ship with, or that are not available to the shopper's customer group, so the sheet now rejects addresses the normal checkout cannot deliver to
++ Fixed Apple Pay Direct accepting payments below the shop's minimum purchase total, the sheet now shows the same minimum amount message as the cart page
++ Fixed the Apple Pay Direct sheet showing a 0.00 total for products that cannot be ordered (out of stock, not available for order, below their minimum quantity or catalog mode), the sheet now says why the product cannot be ordered
++ The Order Status Mapping and Order Status Emails sections in Advanced Settings now start collapsed with a summary in the header, so the rest of the page and the Save button are easier to reach
++ Fixed checkout showing no carriers after the shopper closed the Apple Pay Direct sheet on the cart page and continued with the normal checkout
++ Fixed the Apple Pay Direct sheet on the cart page adding an extra plain copy of each customized product to the cart
++ Added a switch in Advanced Settings to show or hide the PrestaShop Account and CloudSync setup on the API configuration page. New installs have it off, shops that upgrade keep it on
+
+## Changes in release 6.4.7
++ Fixed the payment email checkbox missing when creating an order in the back office, on shops that upgraded from an older version
++ Fixed switching between Test and Live modes changing the mode even when the stored API key was rejected, which removed Mollie from the checkout while the back office still showed the previous mode
++ Apple Pay Direct now assigns each order to the shopper completing the payment
++ Fixed Apple Pay Direct orders being created without a phone number, the phone from the customer's Apple Wallet is now saved on the delivery and invoice address
++ Fixed the Apple Pay Direct sheet keeping the previous country's VAT and shipping tax after the shopper changed the delivery address to another country
++ The Apple Pay Direct sheet now lists products, discount, VAT, shipping, gift wrapping and payment fee above the total, so the amount no longer looks different from the product page
++ Fixed Apple Pay Direct on the cart page removing the shopper's voucher code and charging the full price
++ Fixed Mollie payment methods not showing at checkout when the shop language is Norwegian, Chinese, Serbian or another language Mollie does not support
++ Credit card field messages and the Apple Pay Direct button now follow the shop language for Norwegian shops instead of falling back to English
++ Apple Pay Direct session validation failures are now recorded in the Mollie log with the reason, for example a missing or invalid live API key, and the browser only shows the reason when Debug mode is on
++ Fixed discounts being added to the order a second time, and voucher stock used twice, when the order confirmation email is sent after payment
++ The Mollie panel on the order page now lists the order's discounts for Payments API orders
++ Fixed card payments made with Apple Pay on the Mollie payment page being refunded automatically when Apple Pay and Card have different payment fees
++ The module can now be installed with Composer, and the settings pages explain when module files are missing instead of staying blank
++ Fixed the subscription details page not opening for products without an image
++ Fixed the payment fee not being shown at checkout on the Hummingbird theme and the one page checkout, the fee now appears next to the method and in the order total
++ Added a Mollie payment history timeline to the order page for Payments API orders, including pending, open, expired and failed payments, and the amount Mollie releases or still holds for capture after a partial manual capture
++ The order page now fetches a Payments API payment from Mollie once instead of up to three times
++ Fixed checkout failing when an automatic free shipping cart rule applies to a paid carrier
++ Fixed PHP deprecation notices filling the error log on every page load on PHP 8.4 and 8.5, and made the module ready to load on PHP 9
++ Fixed the API Configuration page showing an empty API key field after an upgrade, when a stored key fails the current format check
++ New: Mollie Express Component, one-tap Apple Pay, Google Pay and PayPal buttons on the checkout payment step, switched on under Advanced Settings with a button switch per wallet on the Payment Methods page (live mode only, Mollie activates it per account)
++ Updated the Apple Pay domain verification file, shops that serve the previous Mollie file get the new one when the module is upgraded from the back office or the Apple Pay settings are saved
++ Fixed an order paid with another payment method being cancelled when the same cart had an abandoned Pay by Bank payment
+
+## Changes in release 6.4.6.1
++ Improved payment validation when creating orders
+
+## Changes in release 6.4.6
++ Apple Pay now works on desktop in Chrome, Edge and Firefox through Apple's QR code flow, and Apple Pay Direct prices shipping per delivery zone
++ Apple Pay Direct now works in test mode, with a warning when the live API key it needs is missing
++ Added a Payment overview page for failed, cancelled and expired payments, and customers whose payment fails now return to the shop immediately
++ Test payment method settings can now be copied to Live when switching the API key
++ Added an {order.id} placeholder to the payment description for the numeric PrestaShop order ID
++ The payment methods list now scrolls automatically while a method is being dragged
++ Fixed credit card fields not loading at checkout on the Hummingbird theme
++ Translated the order page Mollie panel into Latvian and Romanian
++ Fixed back office menu and settings tab names appearing in the wrong language after an upgrade
++ Fixed the back office Payment Methods and Logs tab names staying in English for Greek, Estonian, Icelandic, Latvian, Romanian and Slovak
++ Fixed the order confirmation email subject being sent in English instead of the order's language
++ Fixed the Mollie order confirmation email appending a wrong attribute to product names
++ Fixed granting a profile View access to the Mollie menu not being saved
++ Fixed the module's back office styles conflicting with other modules' styles
++ Fixed PHP deprecation notices on PHP 8.1 and newer when creating a payment
++ Fixed a fatal error when upgrading the module from a version older than 5.3.0
++ The cart page's "Shipping" and "Total (tax incl.)" lines now follow the Apple Pay Direct sheet as the shopper switches delivery option
++ Fixed the Apple Pay Direct sheet closing with no message when a payment was refused, shoppers now see the reason and can pick another address
++ Apple Pay Direct refusals are now recorded in the Mollie log with the delivery country and the reason
++ Fixed Apple Pay Direct accepting delivery addresses no carrier can ship to, the payment sheet now rejects the address instead of showing "No carriers" with a 0.00 total
++ Fixed Apple Pay Direct sheet naming the merchant "mollie" instead of the shop name once a shipping method was selected
+
+## Changes in release 6.4.5
++ New payment method: Wero, available on the Payments API
++ New payment method: Billink, available on the Payments API for consumer purchases up to 2,500.00 EUR
++ Payment methods the module does not support are now flagged as unsupported in the back office and can no longer be enabled or reach checkout
++ Fixed inconsistent payment method label on orders, card payments showed the internal method id instead of the payment method name
++ Fixed the payment method name stored on order payment records for Bancomat Pay, Przelewy24 and Swish
++ Wallet payments are now labelled with the method that settled them and the wallet used, for example "Card (Apple Pay)"
++ Added shipping method exclusion list for Apple Pay Direct
++ Blocked Mollie settings edits while the back office is set to "All stores" or a shop group, the settings are stored per shop and now require a single shop to be selected
++ Fixed "On backorder (paid)" status not being set when a product is ordered at exactly 0 stock, including instant-payment methods such as iDEAL and cards
++ Fixed payment method restriction diagnostics filling up the PrestaShop log table on every checkout page render
++ Fixed total_paid_real staying 0 on bank transfer orders after the payment is completed
++ Fixed free shipping vouchers causing a Mollie API 422 amount error at checkout, and wrong order line amounts when no payment fee is configured
++ Fixed credit card payments failing with a Mollie API 422 amount error when a payment surcharge is active and prices are rounded per line
++ Fixed Apple Pay Direct failing to complete guest payments, the shipping address selected in the Apple Pay sheet was dropped from the cart before the order was created
++ Fixed Apple Pay Direct creating fictitious "ApplePay" placeholder addresses and guest records on customer accounts
++ Prevented Apple Pay Direct from overwriting a registered customer's saved name and email
++ Fixed Apple Pay Direct authorization so cart operations only affect the caller's own session cart
++ Fixed subscription authorization so customers can only cancel or change the payment method of their own subscriptions
++ Hardened the module against the PrestaShop security requirements
++ Redesigned the refund and capture panel on the back office order page
++ Added a "View in Mollie" link on the order page and in the Orders list to open a payment directly in the Mollie dashboard
++ Translated the "View in Mollie" link into all supported back office languages
++ Added the missing back office and checkout translations across all supported languages
+
 ## Changes in release 6.4.4
 + Added bank transfer due date configuration
 + Added Segment analytics tracking for module and payment events

@@ -25,8 +25,13 @@ class CarrierRepository extends AbstractRepository implements CarrierRepositoryI
         parent::__construct(\Carrier::class);
     }
 
-    public function getCarriersForOrder(int $id_zone, array $groups = null, \Cart $cart = null, &$error = []): array
+    public function getCarriersForOrder(int $id_zone, ?array $groups = null, ?\Cart $cart = null, &$error = []): array
     {
         return \Carrier::getCarriersForOrder($id_zone, $groups, $cart, $error);
+    }
+
+    public function getActiveCarriers(int $langId): array
+    {
+        return \Carrier::getCarriers($langId, true, false, false, null, \Carrier::ALL_CARRIERS);
     }
 }

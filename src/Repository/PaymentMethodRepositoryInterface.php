@@ -26,6 +26,8 @@ interface PaymentMethodRepositoryInterface extends ReadOnlyRepositoryInterface
 
     public function getPaymentBy($column, $value);
 
+    public function getPaymentByTransactionIdForCart($transactionId, $cartId);
+
     public function getMethodsForCheckout($environment, $shopId);
 
     public function getMaxPosition($environment, $shopId): int;
@@ -37,6 +39,8 @@ interface PaymentMethodRepositoryInterface extends ReadOnlyRepositoryInterface
     public function addOpenStatusPayment($cartId, $orderPayment, $transactionId, $orderId, $orderReference, $apiKeyRef = null);
 
     public function updatePaymentReason($transactionId, $reason);
+
+    public function updateAttemptStatus(string $transactionId, string $status, string $reason = ''): bool;
 
     public function getCustomerGroupsForPaymentMethod(int $paymentMethodId): array;
 

@@ -4,24 +4,30 @@ import type React from "react"
 
 import { Card } from "../../../shared/components/ui/card"
 import { Badge } from "../../../shared/components/ui/badge"
-import { ChevronDown, ChevronUp, GripVertical, CreditCard } from "lucide-react"
+import { ChevronDown, ChevronUp, GripVertical, CreditCard, Sparkles } from "lucide-react"
 import { cn } from "../../../shared/lib/utils"
 import { PaymentMethodSettings } from "./payment-method-settings"
-import type { PaymentMethod, Country, CustomerGroup, Language } from "../../../services/PaymentMethodsApiService"
+import type { PaymentMethod, Country, Carrier, CustomerGroup, Language } from "../../../services/PaymentMethodsApiService"
 import { usePaymentMethodsTranslations } from "../../../shared/hooks/use-payment-methods-translations"
 
 interface PaymentMethodCardProps {
   method: PaymentMethod
   index: number
   countries: Country[]
+  carriers: Carrier[]
+  showApplePayLiveKeyWarning?: boolean
+  expressComponentEnabled?: boolean
+  showExpressBadges?: boolean
+  isTestMode?: boolean
   customerGroups: CustomerGroup[]
   languages: Language[]
+  onlyPaymentsMethods: string[]
+  onlyOrderMethods: string[]
   onToggleExpanded: () => void
   onUpdateSettings: (settings: Partial<PaymentMethod["settings"]>) => void
   onSaveSettings: () => void
   onDragStart: (e: React.DragEvent) => void
   onDragOver: (e: React.DragEvent) => void
-  onDragLeave: () => void
   onDrop: (e: React.DragEvent) => void
   onDragEnd: () => void
   isDragging: boolean
@@ -34,14 +40,20 @@ export function PaymentMethodCard({
   method,
   index,
   countries,
+  carriers,
+  showApplePayLiveKeyWarning = false,
+  expressComponentEnabled = false,
+  showExpressBadges = false,
+  isTestMode = false,
   customerGroups,
   languages,
+  onlyPaymentsMethods,
+  onlyOrderMethods,
   onToggleExpanded,
   onUpdateSettings,
   onSaveSettings,
   onDragStart,
   onDragOver,
-  onDragLeave,
   onDrop,
   onDragEnd,
   isDragging,
@@ -50,8 +62,13 @@ export function PaymentMethodCard({
   isDragEnabled = true,
 }: PaymentMethodCardProps) {
   const { t } = usePaymentMethodsTranslations()
+  const showExpressBadge = showExpressBadges
+    && method.status === "active"
+    && typeof method.settings.expressButton === "boolean"
+    && !(expressComponentEnabled && method.settings.expressButton)
   return (
     <Card
+      data-testid={`payment-method-${method.id}`}
       className={cn(
         "border border-gray-200 transition-all duration-300 ease-in-out transform-gpu",
         "hover:shadow-md hover:-translate-y-0.5",
@@ -63,7 +80,6 @@ export function PaymentMethodCard({
       draggable={isDragEnabled && !method.isExpanded}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
     >
@@ -107,39 +123,65 @@ export function PaymentMethodCard({
                 </div>
               </div>
               <span className="font-medium">{method.name}</span>
-              <Badge
-                variant={method.status === "active" ? "default" : "destructive"}
-                className={cn(
-                  "text-xs transition-all duration-200",
-                  method.status === "active"
-                    ? "bg-green-100 text-green-800 hover:bg-green-100"
-                    : "bg-red-100 text-red-800 hover:bg-red-100",
-                )}
-              >
-                {method.status === "active" ? t('active') : t('inactive')}
-              </Badge>
+              {method.supported ? (
+                <Badge
+                  data-testid={`payment-method-${method.id}-status`}
+                  variant={method.status === "active" ? "default" : "destructive"}
+                  className={cn(
+                    "text-xs transition-all duration-200",
+                    method.status === "active"
+                      ? "bg-green-100 text-green-800 hover:bg-green-100"
+                      : "bg-red-100 text-red-800 hover:bg-red-100",
+                  )}
+                >
+                  {method.status === "active" ? t('active') : t('inactive')}
+                </Badge>
+              ) : (
+                <Badge
+                  data-testid={`payment-method-${method.id}-status`}
+                  variant="secondary"
+                  className="text-xs bg-amber-100 text-amber-800 hover:bg-amber-100"
+                >
+                  {t('notYetSupported')}
+                </Badge>
+              )}
+              {showExpressBadge && (
+                <Badge
+                  data-testid={`payment-method-${method.id}-express-badge`}
+                  variant="secondary"
+                  className="text-xs gap-1 bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-50"
+                >
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  {method.id === "creditcard" ? t('expressBadgeGooglePay') : t('expressBadge')}
+                </Badge>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={onToggleExpanded}
-              className={cn(
-                "flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 cursor-pointer",
-                "transition-all duration-200 hover:scale-105 active:scale-95",
-              )}
-            >
-              {method.isExpanded ? (
-                <>
-                  <ChevronUp className="h-4 w-4 transition-transform duration-200" />
-                  {t('hideSettings')}
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="h-4 w-4 transition-transform duration-200" />
-                  {t('showSettings')}
-                </>
-              )}
-            </button>
+            {/* Unsupported methods have no settings to configure, so no toggle is shown. */}
+            {method.supported && (
+              <button
+                data-testid={`payment-method-${method.id}-toggle`}
+                onClick={onToggleExpanded}
+                className={cn(
+                  "flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 cursor-pointer",
+                  // scaled glyphs blur, so the hover cue is a background tint instead
+                  "rounded-md px-2 py-1 transition duration-200 hover:bg-blue-50",
+                )}
+              >
+                {method.isExpanded ? (
+                  <>
+                    <ChevronUp className="h-4 w-4 transition-transform duration-200" />
+                    {t('hideSettings')}
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-4 w-4 transition-transform duration-200" />
+                    {t('showSettings')}
+                  </>
+                )}
+              </button>
+            )}
             {isDragEnabled && !method.isExpanded && (
               <GripVertical
                 className={cn(
@@ -150,6 +192,8 @@ export function PaymentMethodCard({
                 )}
               />
             )}
+            {/* holds the drag handle's width while expanded so the toggle stays put */}
+            {isDragEnabled && method.isExpanded && <div className="h-5 w-5" aria-hidden="true" />}
           </div>
         </div>
 
@@ -175,8 +219,14 @@ export function PaymentMethodCard({
               <PaymentMethodSettings
                 method={method}
                 countries={countries}
+                carriers={carriers}
+                showApplePayLiveKeyWarning={showApplePayLiveKeyWarning}
+                expressComponentEnabled={expressComponentEnabled}
+                isTestMode={isTestMode}
                 customerGroups={customerGroups}
                 languages={languages}
+                onlyPaymentsMethods={onlyPaymentsMethods}
+                onlyOrderMethods={onlyOrderMethods}
                 onUpdateSettings={onUpdateSettings}
                 onSaveSettings={onSaveSettings}
                 isSaving={isSaving}

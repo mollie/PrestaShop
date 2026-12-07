@@ -19,12 +19,14 @@ use Mollie\Exception\MollieException;
 use Mollie\Handler\Certificate\ApplePayDirectCertificateHandler;
 use Mollie\Handler\PaymentMethod\PaymentMethodSettingsHandler;
 use Mollie\Logger\LoggerInterface;
+use Mollie\Repository\CarrierRepositoryInterface;
 use Mollie\Repository\CountryRepository;
 use Mollie\Repository\CustomerRepository;
 use Mollie\Repository\PaymentMethodLangRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
 use Mollie\Service\ApiService;
 use Mollie\Service\CountryService;
+use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Utility\ExceptionUtility;
 
@@ -75,6 +77,9 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
     /** @var ApplePayDirectCertificateHandler */
     private $applePayDirectCertificateHandler;
 
+    /** @var MultistoreSettingsContextGuard */
+    private $multistoreSettingsContextGuard;
+
     public function __construct()
     {
         parent::__construct();
@@ -92,6 +97,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
         $this->logger = $this->module->getService(LoggerInterface::class);
         $this->paymentMethodSettingsHandler = $this->module->getService(PaymentMethodSettingsHandler::class);
         $this->applePayDirectCertificateHandler = $this->module->getService(ApplePayDirectCertificateHandler::class);
+        $this->multistoreSettingsContextGuard = $this->module->getService(MultistoreSettingsContextGuard::class);
     }
 
     public function init(): void
@@ -100,19 +106,27 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
 
         $version = time();
 
-        $this->context->controller->addCSS(
-            $this->module->getPathUri() . 'views/js/admin/library/dist/assets/globals.css?v=' . $version,
-            'all',
-            null,
-            false
-        );
+        $jsPath = 'views/js/admin/library/dist/assets/mollie-payment-methods.js';
+        $isBuilt = file_exists($this->module->getLocalPath() . $jsPath);
+        $this->context->smarty->assign('molliePaymentMethodsJsUrl', $isBuilt ? $this->module->getPathUri() . $jsPath . '?v=' . $version : '');
 
-        $jsUrl = $this->module->getPathUri() . 'views/js/admin/library/dist/assets/mollie-payment-methods.js?v=' . $version;
-        $this->context->smarty->assign('molliePaymentMethodsJsUrl', $jsUrl);
+        if (!$isBuilt) {
+            $this->errors[] = $this->module->l('This page cannot be displayed because its compiled files are missing. Reinstall the module from the official release ZIP, or build the files as described in README_DEV.md.', self::FILE_NAME);
+        }
+
+        if ($isBuilt) {
+            $this->context->controller->addCSS(
+                $this->module->getPathUri() . 'views/css/admin/library/globals.css?v=' . $version,
+                'all',
+                null,
+                false
+            );
+        }
 
         Media::addJsDef([
             'molliePaymentMethodsAjaxUrl' => $this->context->link->getAdminLink('AdminMolliePaymentMethods'),
             'mollieAjaxUrl' => $this->context->link->getAdminLink('AdminMollieAjax'),
+            'mollieAdvancedSettingsUrl' => $this->context->link->getAdminLink('AdminMollieAdvancedSettings'),
         ]);
 
         Media::addJsDef([
@@ -128,6 +142,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'hideSettings' => $this->module->l('Hide settings', self::FILE_NAME),
                 'active' => $this->module->l('Active', self::FILE_NAME),
                 'inactive' => $this->module->l('Inactive', self::FILE_NAME),
+                'notYetSupported' => $this->module->l('Not yet supported', self::FILE_NAME),
 
                 'basicSettings' => $this->module->l('Basic settings', self::FILE_NAME),
                 'activateDeactivate' => $this->module->l('Activate/Deactivate', self::FILE_NAME),
@@ -154,6 +169,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'logoUploadHelp' => $this->module->l('Upload a JPG or PNG image. Maximum dimensions: 256x64 pixels. Maximum file size: 2MB.', self::FILE_NAME),
 
                 'applePayDirectSettings' => $this->module->l('Apple Pay Direct settings', self::FILE_NAME),
+                'applePayTestModeLiveKeyMissing' => $this->module->l('Apple Pay requires a live API key even in test mode. Add it in the Configuration tab, test payments are never charged.', self::FILE_NAME),
                 'applePayDirectProductPage' => $this->module->l('Apple Pay Direct product page', self::FILE_NAME),
                 'enableApplePayProductPages' => $this->module->l('Enable Apple Pay on product pages', self::FILE_NAME),
                 'applePayDirectProductPageInfo' => $this->module->l('When enabled, an Apple Pay button will appear on individual product pages. Customers can use it to buy that specific product instantly with Apple Pay, without going through the cart or checkout. Only the product currently being viewed will be purchased.', self::FILE_NAME),
@@ -164,6 +180,10 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'applePayButtonBlack' => $this->module->l('Black', self::FILE_NAME),
                 'applePayButtonOutline' => $this->module->l('Outline', self::FILE_NAME),
                 'applePayButtonWhite' => $this->module->l('White', self::FILE_NAME),
+                'applePayExcludedCarriers' => $this->module->l('Exclude shipping methods from Apple Pay', self::FILE_NAME),
+                'selectCarriersToExclude' => $this->module->l('Select shipping methods', self::FILE_NAME),
+                'applePayExcludedCarriersHelp' => $this->module->l('Selected shipping methods will not be offered inside the Apple Pay payment sheet. Use this for carriers that require extra steps, like relay point selection. They stay available in the regular checkout.', self::FILE_NAME),
+                'applePayAllCarriersExcludedWarning' => $this->module->l('All shipping methods are excluded. Customers will not be able to complete Apple Pay Direct orders that require shipping.', self::FILE_NAME),
 
                 'paymentRestrictions' => $this->module->l('Payment restrictions', self::FILE_NAME),
                 'acceptPaymentsFrom' => $this->module->l('Accept payments from', self::FILE_NAME),
@@ -207,7 +227,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'saveSettings' => $this->module->l('Save Settings', self::FILE_NAME),
 
                 'transactionDescriptionHelp' => $this->module->l('Use any of the following variables to create a transaction description for payments that use this method:', self::FILE_NAME),
-                'transactionDescriptionVariables' => $this->module->l('{orderNumber}, {storeName}, {countryCode}, {cart.id}, {order.reference}, {customer.firstname}, {customer.lastname}, {customer.company}', self::FILE_NAME),
+                'transactionDescriptionVariables' => $this->module->l('{orderNumber}, {storeName}, {countryCode}, {cart.id}, {order.id}, {order.reference}, {customer.firstname}, {customer.lastname}, {customer.company}', self::FILE_NAME),
 
                 'paymentMethodNotFound' => $this->module->l('Payment method not found', self::FILE_NAME),
                 'settingsSavedSuccessfully' => $this->module->l('Settings saved successfully!', self::FILE_NAME),
@@ -232,6 +252,19 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'applePayButtonBlackDesc' => $this->module->l('Black Apple Pay button', self::FILE_NAME),
                 'applePayButtonOutlineDesc' => $this->module->l('White with outline', self::FILE_NAME),
                 'applePayButtonWhiteDesc' => $this->module->l('White Apple Pay button', self::FILE_NAME),
+
+                'expressButtonMasterOff' => $this->module->l('The Mollie Express Component is switched off. Turn it on under [1]Advanced Settings[/1] for this button to show.', self::FILE_NAME),
+                'expressButtonTestMode' => $this->module->l('Express buttons show only in live mode. Your shop is in test mode.', self::FILE_NAME),
+                'expressButtonCheckout' => $this->module->l('Express button on the checkout payment step', self::FILE_NAME),
+                'expressButtonCheckoutInfo' => $this->module->l('Shows this wallet as a one-tap button at the top of checkout. Turn on the Mollie Express Component under [1]Advanced Settings[/1] first.', self::FILE_NAME),
+                'expressButtonCheckoutGooglePay' => $this->module->l('Google Pay express button on the checkout payment step', self::FILE_NAME),
+                'expressPromoTitle' => $this->module->l('New: Express checkout (beta).', self::FILE_NAME),
+                'expressPromoText' => $this->module->l('One-tap Apple Pay, Google Pay and PayPal at the top of checkout. Ask Mollie to activate it, then switch it on.', self::FILE_NAME),
+                'expressPromoButton' => $this->module->l('Turn it on', self::FILE_NAME),
+                'expressPromoDismiss' => $this->module->l('Dismiss', self::FILE_NAME),
+                'expressBadge' => $this->module->l('New: Express checkout', self::FILE_NAME),
+                'expressBadgeGooglePay' => $this->module->l('New: Google Pay express', self::FILE_NAME),
+                'expressButtonCheckoutGooglePayInfo' => $this->module->l('Shows Google Pay as a one-tap button at the top of checkout. Turn on the Mollie Express Component under [1]Advanced Settings[/1] first. Google Pay runs on card payments, so keep this method enabled.', self::FILE_NAME),
 
                 'selectOption' => $this->module->l('Select option', self::FILE_NAME),
                 'selectOptions' => $this->module->l('Select options', self::FILE_NAME),
@@ -264,6 +297,9 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'autoCaptureStatuses' => $this->module->l('Trigger on statuses', self::FILE_NAME),
                 'autoCaptureInfo' => $this->module->l('When the order reaches one of these statuses, the authorized payment will be captured automatically. You can always capture manually from the order page.', self::FILE_NAME),
                 'selectStatuses' => $this->module->l('Select statuses', self::FILE_NAME),
+
+                'multistoreRestrictedTitle' => $this->module->l('Select a specific shop', self::FILE_NAME),
+                'multistoreRestrictedMessage' => $this->module->l('Mollie payment methods are saved per shop. To manage them, switch from "All stores" to a single shop using the shop selector at the top of the page.', self::FILE_NAME),
             ],
         ]);
 
@@ -276,6 +312,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'onlyPaymentsMethods' => Config::PAYMENT_API_ONLY_METHODS,
                 'orderStatuses' => $this->getOrderStatuses(),
                 'manualCaptureEligibleMethods' => Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS,
+                'multistoreRestricted' => !$this->multistoreSettingsContextGuard->canEditSettings(),
             ],
         ]);
 
@@ -291,6 +328,24 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
         }
 
         $action = $this->tools->getValue('action');
+
+        $settingsMutatingActions = [
+            'togglePaymentMethod',
+            'savePaymentMethodSettings',
+            'updateMethodsOrder',
+            'refreshMethods',
+            'uploadCustomLogo',
+            'dismissExpressPromo',
+        ];
+
+        if (in_array($action, $settingsMutatingActions, true) && !$this->multistoreSettingsContextGuard->canEditSettings()) {
+            $this->ajaxRender(json_encode([
+                'success' => false,
+                'message' => $this->module->l('Select a specific shop before changing Mollie settings. Payment methods are saved per shop and cannot be edited for "All stores" or a shop group.', self::FILE_NAME),
+            ]));
+
+            return;
+        }
 
         switch ($action) {
             case 'getPaymentMethods':
@@ -313,6 +368,9 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 break;
             case 'checkApplePayCertificate':
                 $this->ajaxCheckApplePayCertificate();
+                break;
+            case 'dismissExpressPromo':
+                $this->ajaxDismissExpressPromo();
                 break;
             default:
                 $this->ajaxRender(json_encode([
@@ -365,6 +423,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                         'onlyOrderMethods' => Config::ORDER_API_ONLY_METHODS,
                         'onlyPaymentsMethods' => Config::PAYMENT_API_ONLY_METHODS,
                         'environment' => $environment ? 'live' : 'test',
+                        'hasLiveApiKey' => !empty($liveApiKey),
                         'is_connected' => false,
                     ],
                 ]));
@@ -377,6 +436,9 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 try {
                     $methodId = $method['id'];
                     $methodObj = $method['obj'];
+                    // A method Mollie returns that this module has no handler for yet.
+                    // It is shown but locked ("Not yet supported") and can never be active.
+                    $isSupported = isset($method['supported']) ? (bool) $method['supported'] : Config::isMethodSupported($methodId);
 
                     if (!$methodObj) {
                         $this->logger->warning('Method object is null for method: ' . $methodId);
@@ -391,13 +453,14 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                     $formattedMethods[] = [
                         'id' => $methodId,
                         'name' => $method['name'],
+                        'supported' => $isSupported,
                         'type' => $methodId === 'creditcard' ? 'card' : 'other',
-                        'status' => (isset($methodObj->enabled) && $methodObj->enabled) ? 'active' : 'inactive',
+                        'status' => ($isSupported && isset($methodObj->enabled) && $methodObj->enabled) ? 'active' : 'inactive',
                         'isExpanded' => false,
                         'position' => (int) (isset($methodObj->position) ? $methodObj->position : 0),
                         'image' => $method['image'] ?? null,
                         'settings' => [
-                            'enabled' => (bool) (isset($methodObj->enabled) ? $methodObj->enabled : false),
+                            'enabled' => $isSupported && (bool) (isset($methodObj->enabled) ? $methodObj->enabled : false),
                             'title' => $this->getPaymentMethodTitles($methodId, $method['name'] ?? ''),
                             'mollieComponents' => $methodId === 'creditcard' ? $this->getCreditCardMollieComponentsSetting($methodObj) : true,
                             'oneClickPayments' => $methodId === 'creditcard' ? $this->getCreditCardOneClickSetting($methodObj) : false,
@@ -436,7 +499,11 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                                 'directProduct' => (bool) ($this->configuration->get(Config::MOLLIE_APPLE_PAY_DIRECT_PRODUCT) ?: 0),
                                 'directCart' => (bool) ($this->configuration->get(Config::MOLLIE_APPLE_PAY_DIRECT_CART) ?: 0),
                                 'buttonStyle' => (int) ($this->configuration->get(Config::MOLLIE_APPLE_PAY_DIRECT_STYLE) ?: 0),
+                                'excludedCarriers' => $this->getExcludedCarriersForResponse(),
                             ] : null,
+                            'expressButton' => isset(Config::EXPRESS_BUTTON_FLAGS[$methodId])
+                                ? (bool) (int) $this->configuration->get(Config::EXPRESS_BUTTON_FLAGS[$methodId])
+                                : null,
                             'bankTransferDueDays' => $methodId === 'banktransfer'
                                 ? (string) ($this->configuration->get(Config::MOLLIE_BANKTRANSFER_DUE_DAYS) ?: Config::MOLLIE_BANKTRANSFER_DUE_DAYS_DEFAULT)
                                 : null,
@@ -466,12 +533,17 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'data' => [
                     'methods' => $formattedMethods,
                     'countries' => $this->countryService->getActiveCountriesList(),
+                    'carriers' => $this->getCarriersForResponse(),
                     'taxRulesGroups' => $this->getTaxRulesGroups(),
                     'customerGroups' => $this->getCustomerGroups(),
                     'languages' => $this->getLanguages(),
                     'onlyOrderMethods' => Config::ORDER_API_ONLY_METHODS,
                     'onlyPaymentsMethods' => Config::PAYMENT_API_ONLY_METHODS,
                     'environment' => $environment ? 'live' : 'test',
+                    'hasLiveApiKey' => !empty($liveApiKey),
+                    'expressLiveReady' => Config::ENVIRONMENT_LIVE === $environment && 0 === strpos((string) $liveApiKey, 'live'),
+                    'expressComponentEnabled' => (bool) (int) $this->configuration->get(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED),
+                    'expressPromoDismissed' => (bool) (int) $this->configuration->get(Config::MOLLIE_EXPRESS_PROMO_DISMISSED),
                     'is_connected' => !empty($formattedMethods),
                 ],
             ];
@@ -497,6 +569,11 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
 
             if (!$methodId) {
                 throw new MollieException($this->module->l('Missing method ID', self::FILE_NAME));
+            }
+
+            // Never let an unsupported method be enabled; disabling one is always allowed.
+            if ($enabled && !Config::isMethodSupported($methodId)) {
+                throw new MollieException($this->module->l('This payment method is not yet supported and cannot be enabled.', self::FILE_NAME));
             }
 
             $environment = (int) $this->configuration->get(Config::MOLLIE_ENVIRONMENT);
@@ -838,6 +915,43 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
         return $customerGroups;
     }
 
+    private function getCarriersForResponse(): array
+    {
+        $carriers = [];
+
+        try {
+            /** @var CarrierRepositoryInterface $carrierRepository */
+            $carrierRepository = $this->module->getService(CarrierRepositoryInterface::class);
+
+            foreach ($carrierRepository->getActiveCarriers($this->context->language->id) as $carrier) {
+                $carriers[] = [
+                    'value' => (string) $carrier['id_reference'],
+                    'label' => $carrier['name'],
+                ];
+            }
+        } catch (Exception $e) {
+            $this->logger->error('Failed to get carriers', [
+                'exception' => ExceptionUtility::getExceptions($e),
+            ]);
+        }
+
+        return $carriers;
+    }
+
+    private function getExcludedCarriersForResponse(): array
+    {
+        $excludedCarriers = json_decode(
+            $this->configuration->get(Config::MOLLIE_APPLE_PAY_DIRECT_EXCLUDED_CARRIERS) ?: '[]',
+            true
+        );
+
+        if (!is_array($excludedCarriers)) {
+            return [];
+        }
+
+        return array_map('strval', $excludedCarriers);
+    }
+
     public function getLanguages(): array
     {
         $languages = [];
@@ -1049,5 +1163,12 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
         }
 
         $this->ajaxRender(json_encode($result));
+    }
+
+    private function ajaxDismissExpressPromo(): void
+    {
+        $this->configuration->updateValue(Config::MOLLIE_EXPRESS_PROMO_DISMISSED, 1);
+
+        $this->ajaxRender(json_encode(['success' => true]));
     }
 }

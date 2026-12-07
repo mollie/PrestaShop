@@ -16,11 +16,15 @@ namespace Mollie\ServiceProvider;
 
 use League\Container\Container;
 use Mollie;
+use Mollie\Adapter\API\MollieSessionApiAdapter;
+use Mollie\Adapter\API\MollieSessionApiAdapterInterface;
 use Mollie\Adapter\ConfigurationAdapter;
 use Mollie\Adapter\Context;
 use Mollie\Adapter\Link;
 use Mollie\Adapter\Shop;
+use Mollie\Adapter\ToolsAdapter;
 use Mollie\Builder\ApiTestFeedbackBuilder;
+use Mollie\Builder\PaymentHistoryBuilder;
 use Mollie\Calculator\PaymentFeeCalculator;
 use Mollie\Factory\ModuleFactory;
 use Mollie\Handler\Api\OrderEndpointPaymentTypeHandler;
@@ -85,6 +89,8 @@ use Mollie\Repository\GenderRepository;
 use Mollie\Repository\GenderRepositoryInterface;
 use Mollie\Repository\MolCustomerRepository;
 use Mollie\Repository\MolCustomerRepositoryInterface;
+use Mollie\Repository\MolExpressSessionRepository;
+use Mollie\Repository\MolExpressSessionRepositoryInterface;
 use Mollie\Repository\MolLogRepository;
 use Mollie\Repository\MolLogRepositoryInterface;
 use Mollie\Repository\MolOrderPaymentFeeRepository;
@@ -119,12 +125,15 @@ use Mollie\Service\CountryService;
 use Mollie\Service\EntityManager\EntityManagerInterface;
 use Mollie\Service\EntityManager\ObjectModelEntityManager;
 use Mollie\Service\EntityManager\ObjectModelUnitOfWork;
+use Mollie\Service\MultistoreSettingsContextGuard;
+use Mollie\Service\PaymentMethod\EnvironmentSettingsCopyService;
 use Mollie\Service\PaymentMethod\PaymentMethodFormatterService;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\AmountPaymentMethodRestrictionValidator;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\ApplePayPaymentMethodRestrictionValidator;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\B2bPaymentMethodRestrictionValidator;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\BasePaymentMethodRestrictionValidator;
+use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\BillinkPaymentMethodRestrictionValidator;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\CustomerGroupPaymentMethodRestrictionValidator;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\EnvironmentVersionSpecificPaymentMethodRestrictionValidator;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\VoucherPaymentMethodRestrictionValidator;
@@ -159,6 +168,7 @@ use Mollie\Subscription\Utility\ClockInterface;
 use Mollie\Utility\Decoder\DecoderInterface;
 use Mollie\Utility\Decoder\JsonDecoder;
 use Mollie\Utility\NumberIdempotencyProvider;
+use Mollie\Validator\PaymentAmountValidator;
 use Mollie\Validator\PaymentFeeValidator;
 use Mollie\Verification\PaymentType\CanBeRegularPaymentType;
 use Mollie\Verification\PaymentType\PaymentTypeVerificationInterface;
@@ -203,6 +213,10 @@ final class BaseServiceProvider
 
         $service = $this->addService($container, MolCustomerRepository::class, MolCustomerRepository::class);
         $this->addServiceArgument($service, 'MolCustomer');
+
+        $this->addService($container, MolExpressSessionRepository::class, MolExpressSessionRepository::class);
+        $this->addService($container, MolExpressSessionRepositoryInterface::class, $container->get(MolExpressSessionRepository::class));
+        $this->addService($container, MollieSessionApiAdapterInterface::class, $container->get(MollieSessionApiAdapter::class));
 
         $this->addService($container, UninstallerInterface::class, $container->get(Mollie\Install\DatabaseTableUninstaller::class));
 
@@ -268,6 +282,10 @@ final class BaseServiceProvider
         $this->addService($container, PaymentMethodSortProviderInterface::class, PaymentMethodSortProvider::class);
         $this->addService($container, PhoneNumberProviderInterface::class, PhoneNumberProvider::class);
 
+        $service = $this->addService($container, ApplePayPaymentMethodRestrictionValidator::class, ApplePayPaymentMethodRestrictionValidator::class);
+        $this->addServiceArgument($service, ConfigurationAdapter::class);
+        $this->addServiceArgument($service, LoggerInterface::class);
+
         $this->addService($container, PaymentMethodRestrictionValidationInterface::class, function () use ($container) {
             return new PaymentMethodRestrictionValidation([
                 $container->get(BasePaymentMethodRestrictionValidator::class),
@@ -276,11 +294,15 @@ final class BaseServiceProvider
                 $container->get(ApplePayPaymentMethodRestrictionValidator::class),
                 $container->get(AmountPaymentMethodRestrictionValidator::class),
                 $container->get(B2bPaymentMethodRestrictionValidator::class),
+                $container->get(BillinkPaymentMethodRestrictionValidator::class),
                 $container->get(CustomerGroupPaymentMethodRestrictionValidator::class),
-            ]);
+            ], $container->get(LoggerInterface::class));
         });
 
         $this->addService($container, CustomLogoProviderInterface::class, $container->get(CreditCardLogoProvider::class));
+
+        $service = $this->addService($container, MultistoreSettingsContextGuard::class, MultistoreSettingsContextGuard::class);
+        $this->addServiceArgument($service, Shop::class);
 
         // Payment Method Services
         $service = $this->addService($container, PaymentMethodConfigProvider::class, PaymentMethodConfigProvider::class);
@@ -307,6 +329,15 @@ final class BaseServiceProvider
         $this->addServiceArgument($service, ApiService::class);
         $this->addServiceArgument($service, Mollie::class);
         $this->addServiceArgument($service, ApplePayDirectCertificateHandler::class);
+
+        $service = $this->addService($container, EnvironmentSettingsCopyService::class, EnvironmentSettingsCopyService::class);
+        $this->addServiceArgument($service, PaymentMethodRepositoryInterface::class);
+        $this->addServiceArgument($service, CustomerRepositoryInterface::class);
+        $this->addServiceArgument($service, CountryRepositoryInterface::class);
+        $this->addServiceArgument($service, ApiKeyService::class);
+        $this->addServiceArgument($service, ConfigurationAdapter::class);
+        $this->addServiceArgument($service, Mollie::class);
+        $this->addServiceArgument($service, LoggerInterface::class);
 
         $service = $this->addService($container, AutoCaptureService::class, AutoCaptureService::class);
         $this->addServiceArgument($service, CaptureService::class);
@@ -375,6 +406,8 @@ final class BaseServiceProvider
         // Register PaymentFeeValidator - required by PaymentFeeProvider
         $this->addService($container, PaymentFeeValidator::class, PaymentFeeValidator::class);
 
+        $this->addService($container, PaymentAmountValidator::class, PaymentAmountValidator::class);
+
         $this->addService($container, PaymentFeeProviderInterface::class, $container->get(PaymentFeeProvider::class));
 
         $this->addService($container, PaymentOptionHandlerInterface::class, $container->get(PaymentOptionHandler::class));
@@ -382,6 +415,9 @@ final class BaseServiceProvider
         $service = $this->addService($container, ApiTestFeedbackBuilder::class, ApiTestFeedbackBuilder::class);
         $this->addServiceArgument($service, $container->get(ModuleFactory::class)->getModuleVersion() ?? '');
         $this->addServiceArgument($service, ApiKeyService::class);
+
+        $service = $this->addService($container, PaymentHistoryBuilder::class, PaymentHistoryBuilder::class);
+        $this->addServiceArgument($service, ToolsAdapter::class);
 
         $service = $this->addService($container, ApiServiceInterface::class, ApiService::class);
         $this->addServiceArgument($service, PaymentMethodRepository::class);
