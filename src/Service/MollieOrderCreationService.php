@@ -142,20 +142,11 @@ class MollieOrderCreationService
         Db::getInstance()->insert('mollie_payments', $data);
     }
 
-    /**
-     * Reference of the key configured on the cart's shop, for payments this shop
-     * just created with that key.
-     */
     private function resolveApiKeyRefForCart(int $cartId): ?string
     {
-        $shopId = null;
-
         $cart = new Cart($cartId);
-        if (Validate::isLoadedObject($cart)) {
-            $shopId = (int) $cart->id_shop;
-        }
 
-        return $this->apiClientProvider->resolveApiKeyRefForShop($shopId);
+        return $this->apiClientProvider->resolveApiKeyRefForShop(Validate::isLoadedObject($cart) ? (int) $cart->id_shop : null);
     }
 
     public function updateMolliePaymentReference(string $transactionId, string $orderReference)

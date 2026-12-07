@@ -32,18 +32,10 @@ class MolApiKeyHistoryRepository extends AbstractRepository implements MolApiKey
 
     public function findByShop(int $shopId): array
     {
-        return $this->newestFirst(['id_shop' => $shopId])->getResults();
-    }
-
-    private function newestFirst(array $criteria): \PrestaShopCollection
-    {
-        $collection = new \PrestaShopCollection(\MolApiKeyHistory::class);
-
-        foreach ($criteria as $field => $value) {
-            $collection->where($field, '=', $value);
-        }
-
-        return $collection->orderBy('id_mol_api_key_history', 'desc');
+        return (new \PrestaShopCollection(\MolApiKeyHistory::class))
+            ->where('id_shop', '=', $shopId)
+            ->orderBy('id_mol_api_key_history', 'desc')
+            ->getResults();
     }
 
     public function persist(\MolApiKeyHistory $entry): void

@@ -83,6 +83,12 @@ class Mollie extends PaymentModule
     /** @var array<string, string> */
     private $transactionApiKeyRefs = [];
 
+    /** @var array<string, MollieApiClient> */
+    private $transactionClients = [];
+
+    /** @var bool|null */
+    private $needsUpgrade;
+
     /** @var string */
     public static $selectedApi;
 
@@ -167,6 +173,15 @@ class Mollie extends PaymentModule
      */
     public function setApiClientForTransaction(string $transactionId, bool $subscriptionOrder = false): void
     {
+        $cacheKey = $transactionId . ($subscriptionOrder ? ':sub' : '');
+
+        if (isset($this->transactionClients[$cacheKey])) {
+            $this->api = $this->transactionClients[$cacheKey];
+            $this->apiForSubscription = $subscriptionOrder;
+
+            return;
+        }
+
         if ($this->needsUpgrade()) {
             return;
         }
@@ -186,14 +201,11 @@ class Mollie extends PaymentModule
         if ($client) {
             $this->api = $client;
             $this->apiForSubscription = $subscriptionOrder;
-            $this->transactionApiKeyRefs[$transactionId] = $clientProvider->getApiKeyReference((string) $apiKey);
+            $this->transactionClients[$cacheKey] = $client;
+            $this->transactionApiKeyRefs[$transactionId] = \Mollie\Utility\ApiKeyReferenceUtility::fromApiKey((string) $apiKey);
         }
     }
 
-    /**
-     * The reference of the key setApiClientForTransaction() picked for a transaction
-     * in this request, or null when it did not run for it.
-     */
     public function getApiKeyRefForTransaction(string $transactionId): ?string
     {
         return $this->transactionApiKeyRefs[$transactionId] ?? null;
@@ -201,10 +213,14 @@ class Mollie extends PaymentModule
 
     private function needsUpgrade(): bool
     {
-        /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
-        $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
+        if (null === $this->needsUpgrade) {
+            /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
+            $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
 
-        return (bool) Tools::version_compare($this->version, $moduleRepository->getModuleDatabaseVersion($this->name), '>');
+            $this->needsUpgrade = (bool) Tools::version_compare($this->version, $moduleRepository->getModuleDatabaseVersion($this->name), '>');
+        }
+
+        return $this->needsUpgrade;
     }
 
     private function loadEnv()
@@ -1898,16 +1914,6 @@ class Mollie extends PaymentModule
         return $orderListActionBuilder->buildOrderPaymentResendButton($orderId);
     }
 
-    public function updateApiKey(?int $shopId = null): void
-    {
-        /** @var LoggerInterface $logger */
-        $logger = $this->getService(LoggerInterface::class);
-
-        $logger->debug('Updating API key');
-
-        $this->setApiKey($shopId);
-    }
-
     public function hookActionAjaxDieCartControllerDisplayAjaxUpdateBefore(array $params): void
     {
         if (VersionUtility::isPsVersionGreaterOrEqualTo('1.7.7.0')) {
@@ -1971,8 +1977,6 @@ class Mollie extends PaymentModule
         /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
         $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
 
-        $environment = (int) Configuration::get(Mollie\Config\Config::MOLLIE_ENVIRONMENT);
-
         try {
             $this->api = $clientProvider->getForShop($shopId, $subscriptionOrder);
             $this->apiForSubscription = $subscriptionOrder;
@@ -1997,7 +2001,7 @@ class Mollie extends PaymentModule
 
             $logger->error(sprintf('%s - General exception', self::FILE_NAME), [
                 'exceptions' => ExceptionUtility::getExceptions($e),
-                'mode' => $environment === Mollie\Config\Config::ENVIRONMENT_TEST ? 'test' : 'live',
+                'mode' => (int) Configuration::get(Mollie\Config\Config::MOLLIE_ENVIRONMENT) === Mollie\Config\Config::ENVIRONMENT_TEST ? 'test' : 'live',
             ]);
         }
     }

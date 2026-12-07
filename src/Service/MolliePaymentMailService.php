@@ -205,9 +205,14 @@ class MolliePaymentMailService
 
         // A new payment belongs to the shop's current key, not the key of the old payment.
         $shopApi = $this->apiClientProvider->getForShop((int) $cart->id_shop);
-        $apiKeyRef = $shopApi ? $this->apiClientProvider->resolveApiKeyRefForShop((int) $cart->id_shop) : null;
+        $apiKeyRef = null;
 
-        $newPayment = ($shopApi ?: $api)->payments->create($paymentData);
+        if ($shopApi) {
+            $api = $shopApi;
+            $apiKeyRef = $this->apiClientProvider->resolveApiKeyRefForShop((int) $cart->id_shop);
+        }
+
+        $newPayment = $api->payments->create($paymentData);
         $updateTransactionId = $this->paymentMethodRepository->updateTransactionId($transactionId, $newPayment->id, $apiKeyRef);
 
         if ($updateTransactionId) {

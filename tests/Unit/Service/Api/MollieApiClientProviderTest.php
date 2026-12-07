@@ -13,6 +13,7 @@
 namespace Mollie\Tests\Unit\Service\Api;
 
 use Mollie\Adapter\ConfigurationAdapter;
+use Mollie\Adapter\Context;
 use Mollie\Api\Endpoints\PaymentEndpoint;
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
@@ -84,36 +85,32 @@ class MollieApiClientProviderTest extends TestCase
         $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::CURRENT_KEY));
         $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::CURRENT_KEY), $client);
+        self::assertSame(self::CURRENT_KEY, $this->resolve());
         self::assertSame([], $this->probedKeys);
     }
 
-    public function testOrderMadeWithAKeyRotatedInTheSameProfileAndDeletedInMollieUsesTheCurrentKey(): void
+    public function testOrderMadeWithAKeyRotatedInTheSameProfileAndDeletedInMollieMovesToTheCurrentKey(): void
     {
         $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::OLD_KEY));
         $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
         $this->keysWithAccess = [self::CURRENT_KEY];
-        $this->paymentMethodRepository->expects($this->never())->method('updateApiKeyRef');
+        $this->paymentMethodRepository->expects($this->once())
+            ->method('updateApiKeyRef')
+            ->with(self::TRANSACTION_ID, ApiKeyReferenceUtility::fromApiKey(self::CURRENT_KEY));
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::CURRENT_KEY), $client);
-        self::assertSame([self::CURRENT_KEY], $this->probedKeys);
+        self::assertSame(self::CURRENT_KEY, $this->resolve());
+        self::assertSame([self::OLD_KEY, self::CURRENT_KEY], $this->probedKeys);
     }
 
-    public function testOrderMadeWithAKeyOfAnotherProfileUsesTheKeyFromHistory(): void
+    public function testOrderMadeWithAKeyOfAnotherProfileTriesItsOwnKeyFirst(): void
     {
         $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::OLD_KEY));
         $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
         $this->keysWithAccess = [self::OLD_KEY];
         $this->paymentMethodRepository->expects($this->never())->method('updateApiKeyRef');
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::OLD_KEY), $client);
-        self::assertSame([self::CURRENT_KEY, self::OLD_KEY], $this->probedKeys);
+        self::assertSame(self::OLD_KEY, $this->resolve());
+        self::assertSame([self::OLD_KEY], $this->probedKeys);
     }
 
     public function testOldLiveKeyFromHistoryIsUsedWhileTheShopIsInTestMode(): void
@@ -122,9 +119,7 @@ class MollieApiClientProviderTest extends TestCase
         $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_LIVE_KEY]);
         $this->keysWithAccess = [self::OLD_LIVE_KEY];
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::OLD_LIVE_KEY), $client);
+        self::assertSame(self::OLD_LIVE_KEY, $this->resolve());
         self::assertSame(Config::ENVIRONMENT_LIVE, $this->builtEnvironments[self::OLD_LIVE_KEY]);
     }
 
@@ -138,9 +133,7 @@ class MollieApiClientProviderTest extends TestCase
             ->method('updateApiKeyRef')
             ->with(self::TRANSACTION_ID, ApiKeyReferenceUtility::fromApiKey(self::OLD_KEY));
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::OLD_KEY), $client);
+        self::assertSame(self::OLD_KEY, $this->resolve());
         self::assertSame([self::CURRENT_KEY, self::OLD_KEY], $this->probedKeys);
     }
 
@@ -154,9 +147,7 @@ class MollieApiClientProviderTest extends TestCase
             ->method('updateApiKeyRef')
             ->with(self::TRANSACTION_ID, ApiKeyReferenceUtility::fromApiKey(self::CURRENT_KEY));
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::CURRENT_KEY), $client);
+        self::assertSame(self::CURRENT_KEY, $this->resolve());
         self::assertSame([self::CURRENT_KEY], $this->probedKeys);
     }
 
@@ -166,9 +157,7 @@ class MollieApiClientProviderTest extends TestCase
         $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
         $this->paymentMethodRepository->expects($this->never())->method('updateApiKeyRef');
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::CURRENT_KEY), $client);
+        self::assertSame(self::CURRENT_KEY, $this->resolve());
     }
 
     public function testShopWithoutHistoryUsesItsKeyWithoutAnApiCall(): void
@@ -176,9 +165,7 @@ class MollieApiClientProviderTest extends TestCase
         $this->givenPayment(null);
         $this->apiKeyHistoryService->method('findForShop')->willReturn([]);
 
-        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
-
-        self::assertSame($this->clientFor(self::CURRENT_KEY), $client);
+        self::assertSame(self::CURRENT_KEY, $this->resolve());
         self::assertSame([], $this->probedKeys);
     }
 
@@ -198,13 +185,9 @@ class MollieApiClientProviderTest extends TestCase
         self::assertSame(Config::ENVIRONMENT_LIVE, $this->builtEnvironments[self::CURRENT_KEY]);
     }
 
-    public function testResolvedKeyIsTheOneThatCanReadTheTransaction(): void
+    private function resolve(): ?string
     {
-        $this->givenPayment(null);
-        $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
-        $this->keysWithAccess = [self::OLD_KEY];
-
-        self::assertSame(self::OLD_KEY, $this->createProvider()->resolveApiKeyForTransaction(self::TRANSACTION_ID));
+        return $this->createProvider()->resolveApiKeyForTransaction(self::TRANSACTION_ID);
     }
 
     private function givenPayment(?string $apiKeyRef): void
@@ -227,7 +210,8 @@ class MollieApiClientProviderTest extends TestCase
             $this->apiKeyService,
             $moduleFactory,
             $this->paymentMethodRepository,
-            $this->apiKeyHistoryService
+            $this->apiKeyHistoryService,
+            $this->createMock(Context::class)
         );
     }
 

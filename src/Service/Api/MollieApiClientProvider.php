@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Mollie\Service\Api;
 
 use Mollie\Adapter\ConfigurationAdapter;
+use Mollie\Adapter\Context;
 use Mollie\Api\MollieApiClient;
 use Mollie\Config\Config;
 use Mollie\Factory\ModuleFactory;
@@ -48,7 +49,10 @@ class MollieApiClientProvider
     /** @var ApiKeyHistoryService */
     private $apiKeyHistoryService;
 
-    /** @var array<string, MollieApiClient|null> clients cached per API key */
+    /** @var Context */
+    private $context;
+
+    /** @var array<string, MollieApiClient|null> */
     private $clientCache = [];
 
     public function __construct(
@@ -56,37 +60,25 @@ class MollieApiClientProvider
         ApiKeyService $apiKeyService,
         ModuleFactory $moduleFactory,
         PaymentMethodRepositoryInterface $paymentMethodRepository,
-        ApiKeyHistoryService $apiKeyHistoryService
+        ApiKeyHistoryService $apiKeyHistoryService,
+        Context $context
     ) {
         $this->configuration = $configuration;
         $this->apiKeyService = $apiKeyService;
         $this->moduleFactory = $moduleFactory;
         $this->paymentMethodRepository = $paymentMethodRepository;
         $this->apiKeyHistoryService = $apiKeyHistoryService;
-    }
-
-    /**
-     * Build the API client for an existing transaction, using the key that created it.
-     */
-    public function getForTransaction(string $transactionId, bool $subscriptionOrder = false): ?MollieApiClient
-    {
-        $apiKey = $this->resolveApiKeyForTransaction($transactionId, $subscriptionOrder);
-
-        if (!$apiKey) {
-            return null;
-        }
-
-        return $this->getForApiKey($apiKey, $subscriptionOrder);
+        $this->context = $context;
     }
 
     /**
      * The key that owns an existing transaction. An order whose stored key reference
      * matches a key configured in the shop gets that key straight away. Any other
-     * order gets the first candidate that can read the transaction: the current key
-     * first, so an order made with a key that was rotated within the same profile
-     * (and may since be deleted in Mollie) uses the new key, then the keys kept in
-     * the key history. An order without a reference then gets the reference of the
-     * key that worked, so the next lookup is direct.
+     * order gets the first candidate that can read the transaction: its own key from
+     * the history first, then the current key, so an order made with a key that was
+     * rotated within the same profile (and may since be deleted in Mollie) uses the
+     * new key, then the rest of the history. The order then stores the reference of
+     * the key that worked, so the next lookup is direct.
      */
     public function resolveApiKeyForTransaction(string $transactionId, bool $subscriptionOrder = false): ?string
     {
@@ -96,13 +88,13 @@ class MollieApiClientProvider
         $shopId = $this->resolveShopIdFromPayment($payment);
         $storedRef = !empty($payment['api_key_ref']) ? (string) $payment['api_key_ref'] : null;
 
-        $ownerKey = $storedRef ? $this->findConfiguredApiKeyByReference($shopId, $storedRef) : null;
+        $ownerKey = $storedRef ? $this->findApiKeyByReference($this->getConfiguredApiKeys($shopId), $storedRef) : null;
 
         if ($ownerKey) {
             return $ownerKey;
         }
 
-        $candidateKeys = $this->buildCandidateKeys($shopId);
+        $candidateKeys = $this->buildCandidateKeys($shopId, $storedRef);
 
         if (count($candidateKeys) < 2) {
             return $candidateKeys[0] ?? null;
@@ -124,8 +116,10 @@ class MollieApiClientProvider
                 continue;
             }
 
-            if (!empty($payment) && null === $storedRef) {
-                $this->paymentMethodRepository->updateApiKeyRef($transactionId, $this->getApiKeyReference($apiKey));
+            $apiKeyRef = ApiKeyReferenceUtility::fromApiKey($apiKey);
+
+            if (!empty($payment) && $apiKeyRef !== $storedRef) {
+                $this->paymentMethodRepository->updateApiKeyRef($transactionId, $apiKeyRef);
             }
 
             return $apiKey;
@@ -134,10 +128,13 @@ class MollieApiClientProvider
         return $firstUsableKey;
     }
 
-    private function findConfiguredApiKeyByReference(?int $shopId, string $apiKeyRef): ?string
+    /**
+     * @param string[] $apiKeys
+     */
+    private function findApiKeyByReference(array $apiKeys, string $apiKeyRef): ?string
     {
-        foreach ($this->getConfiguredApiKeys($shopId) as $apiKey) {
-            if ($this->getApiKeyReference($apiKey) === $apiKeyRef) {
+        foreach ($apiKeys as $apiKey) {
+            if (ApiKeyReferenceUtility::fromApiKey($apiKey) === $apiKeyRef) {
                 return $apiKey;
             }
         }
@@ -146,21 +143,22 @@ class MollieApiClientProvider
     }
 
     /**
-     * Keys to try for a transaction whose key is unknown, most likely first: the
-     * shop's key for the current mode, the keys the shop used before (newest
-     * first), then the shop's key for the other mode (orders from before a switch
-     * between test and live).
+     * Keys to try for a transaction whose key is not configured, most likely first:
+     * the history key the order stored, the shop's key for the current mode, the
+     * other keys the shop used before (newest first), then the shop's key for the
+     * other mode (orders from before a switch between test and live).
      *
      * @return string[]
      */
-    private function buildCandidateKeys(?int $shopId): array
+    private function buildCandidateKeys(?int $shopId, ?string $storedRef): array
     {
         $configuredKeys = $this->getConfiguredApiKeys($shopId);
-        $historyKeys = $this->apiKeyHistoryService->findForShop($this->resolveShopId($shopId));
+        $historyKeys = $this->apiKeyHistoryService->findForShop($shopId ?: $this->context->getShopId());
+        $storedKey = $storedRef ? $this->findApiKeyByReference($historyKeys, $storedRef) : null;
 
         $keys = [];
 
-        foreach (array_merge(array_slice($configuredKeys, 0, 1), $historyKeys, array_slice($configuredKeys, 1)) as $key) {
+        foreach (array_merge([$storedKey], array_slice($configuredKeys, 0, 1), $historyKeys, array_slice($configuredKeys, 1)) as $key) {
             if ($key && !in_array($key, $keys, true)) {
                 $keys[] = $key;
             }
@@ -170,9 +168,7 @@ class MollieApiClientProvider
     }
 
     /**
-     * The shop's configured keys, the one for the current mode first.
-     *
-     * @return string[]
+     * @return string[] the key for the current mode first
      */
     private function getConfiguredApiKeys(?int $shopId): array
     {
@@ -185,9 +181,6 @@ class MollieApiClientProvider
         return array_values(array_filter([$currentKey, $otherKey]));
     }
 
-    /**
-     * Whether a client can fetch the given transaction (i.e. its key owns it).
-     */
     private function clientCanAccessTransaction(MollieApiClient $client, string $transactionId, bool $isOrderTransaction): bool
     {
         $endpoint = $isOrderTransaction ? $client->orders : $client->payments;
@@ -201,20 +194,8 @@ class MollieApiClientProvider
         return true;
     }
 
-    private function resolveShopId(?int $shopId): int
-    {
-        return $shopId ?: (int) \Context::getContext()->shop->id;
-    }
-
-    /**
-     * Find which shop created a transaction, from its stored payment row.
-     */
     private function resolveShopIdFromPayment(array $payment): ?int
     {
-        if (empty($payment)) {
-            return null;
-        }
-
         if (!empty($payment['order_id'])) {
             $order = new \Order((int) $payment['order_id']);
             if (\Validate::isLoadedObject($order)) {
@@ -233,7 +214,6 @@ class MollieApiClientProvider
     }
 
     /**
-     * Resolve the API key configured for a given shop (multistore aware).
      * When $shopId is null the current shop context is used.
      */
     public function resolveApiKeyForShop(?int $shopId = null): ?string
@@ -245,9 +225,6 @@ class MollieApiClientProvider
         return $this->configuration->get($keyConfig, $shopId);
     }
 
-    /**
-     * Build (and cache) an API client for the key configured on the given shop.
-     */
     public function getForShop(?int $shopId = null, bool $subscriptionOrder = false): ?MollieApiClient
     {
         $apiKey = $this->resolveApiKeyForShop($shopId);
@@ -259,11 +236,6 @@ class MollieApiClientProvider
         return $this->getForApiKey($apiKey, $subscriptionOrder, $this->getEnvironment());
     }
 
-    /**
-     * Build (and cache) an API client for an explicit API key. This is the single
-     * point of client creation; key-selection strategies (per shop, per order,
-     * key history) resolve to a key and then call through here.
-     */
     public function getForApiKey(string $apiKey, bool $subscriptionOrder = false, ?int $environment = null): ?MollieApiClient
     {
         $environment = $environment ?? $this->getEnvironmentOfApiKey($apiKey);
@@ -283,29 +255,11 @@ class MollieApiClientProvider
         );
     }
 
-    /**
-     * A stable, non-reversible reference for an API key. Stored against an order
-     * so we can later tell which of the known keys (order shop, current shop,
-     * key history) created it, without storing the key on the order.
-     */
-    public function getApiKeyReference(string $apiKey): string
-    {
-        return ApiKeyReferenceUtility::fromApiKey($apiKey);
-    }
-
-    /**
-     * The reference of the key currently configured on the given shop, or null
-     * when no key is configured.
-     */
     public function resolveApiKeyRefForShop(?int $shopId = null): ?string
     {
         $apiKey = $this->resolveApiKeyForShop($shopId);
 
-        if (!$apiKey) {
-            return null;
-        }
-
-        return $this->getApiKeyReference($apiKey);
+        return $apiKey ? ApiKeyReferenceUtility::fromApiKey($apiKey) : null;
     }
 
     /**

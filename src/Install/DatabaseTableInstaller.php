@@ -151,8 +151,7 @@ final class DatabaseTableInstaller implements InstallerInterface
                 `api_key` TEXT NOT NULL,
                 `api_key_ref` VARCHAR(32) NOT NULL,
                 `created_at` DATETIME NOT NULL,
-                UNIQUE KEY `uniq_mol_api_key_history_shop_ref` (`id_shop`, `api_key_ref`),
-                INDEX `idx_mol_api_key_history_ref` (`api_key_ref`)
+                UNIQUE KEY `uniq_mol_api_key_history_shop_ref` (`id_shop`, `api_key_ref`)
             ) ENGINE=' . _MYSQL_ENGINE_ . ' DEFAULT CHARSET=utf8;
         ';
 
