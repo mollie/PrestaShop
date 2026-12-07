@@ -4,6 +4,7 @@
 
 ## Changes in release 6.4.9
 + Fixed "Resend payment link" in the Orders list showing an error page on PrestaShop 9 instead of emailing the customer a new payment link
++ Fixed "Resend payment link" still being offered on orders cancelled in the back office, which emailed the customer a link to pay a cancelled order. Orders cancelled because the payment expired or failed keep the option
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5

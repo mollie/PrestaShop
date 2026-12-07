@@ -36,4 +36,11 @@ interface OrderRepositoryInterface extends ReadOnlyRepositoryInterface
      * @return int
      */
     public function getOrderIdByCartId(int $cartId): int;
+
+    /**
+     * True when the order is in the Canceled status and a back-office employee set it.
+     * Webhook status changes have no employee, so a Canceled status from an expired
+     * or failed payment returns false.
+     */
+    public function isCancelledByEmployee(int $orderId): bool;
 }
