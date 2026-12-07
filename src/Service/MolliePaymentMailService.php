@@ -77,7 +77,7 @@ class MolliePaymentMailService
 
         $customer = new Customer($order->id_customer);
 
-        $this->module->updateApiKey((int) $order->id_shop);
+        $this->module->setApiClientForTransaction($transactionId);
         /** @var MollieApiClient $api */
         $api = $this->module->getApiClient();
 

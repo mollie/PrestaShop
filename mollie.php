@@ -788,6 +788,10 @@ class Mollie extends PaymentModule
 
             $order = new Order($params['id_order']);
 
+            if ($mollieTransactionId) {
+                $this->setApiClientForTransaction($mollieTransactionId);
+            }
+
             $bankStatus = isset($transaction['bank_status']) ? $transaction['bank_status'] : null;
             $isUnpaid = in_array($bankStatus, ['created', 'pending', 'expired', 'failed', 'open'], true);
             if ($isUnpaid && $mollieApiType !== 'payments') {
@@ -1234,6 +1238,14 @@ class Mollie extends PaymentModule
             ]);
 
             return;
+        }
+
+        /** @var PaymentMethodRepositoryInterface $paymentMethodRepository */
+        $paymentMethodRepository = $this->getService(PaymentMethodRepositoryInterface::class);
+        $payment = $paymentMethodRepository->getPaymentBy('order_id', (string) $order->id);
+
+        if (!empty($payment['transaction_id'])) {
+            $this->setApiClientForTransaction((string) $payment['transaction_id']);
         }
 
         if (!$this->getApiClient()) {

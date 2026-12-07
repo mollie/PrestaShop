@@ -435,7 +435,7 @@ class AdminMollieAjaxController extends ModuleAdminController
             }
 
             $transactionId = $transaction['transaction_id'];
-            $this->module->updateApiKey((int) $order->id_shop);
+            $this->module->setApiClientForTransaction($transactionId);
 
             if (!$this->module->getApiClient()) {
                 $this->ajaxRender(
