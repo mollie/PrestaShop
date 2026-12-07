@@ -67,17 +67,15 @@ final class OrderRepository extends AbstractRepository implements OrderRepositor
     {
         $canceledStateId = (int) Configuration::get('PS_OS_CANCELED');
 
-        $sql = 'SELECT oh.`id_order_state`, oh.`id_employee`
+        $sql = 'SELECT oh.`id_employee`
             FROM `' . _DB_PREFIX_ . 'orders` o
-            INNER JOIN `' . _DB_PREFIX_ . 'order_history` oh ON oh.`id_order` = o.`id_order`
+            INNER JOIN `' . _DB_PREFIX_ . 'order_history` oh
+                ON oh.`id_order` = o.`id_order`
+                AND oh.`id_order_state` = o.`current_state`
             WHERE o.`id_order` = ' . (int) $orderId . '
                 AND o.`current_state` = ' . $canceledStateId . '
-            ORDER BY oh.`date_add` DESC, oh.`id_order_history` DESC';
+            ORDER BY oh.`id_order_history` DESC';
 
-        $latest = Db::getInstance()->getRow($sql, false);
-
-        return !empty($latest)
-            && (int) $latest['id_order_state'] === $canceledStateId
-            && (int) $latest['id_employee'] > 0;
+        return (int) Db::getInstance()->getValue($sql, false) > 0;
     }
 }

@@ -52,10 +52,7 @@ final class SecondChanceAccessibilityChecker implements AccessibilityCheckerInte
             return false;
         }
 
-        if (empty($record['transaction_id'])) {
-            return false;
-        }
-
-        return !$this->orderRepository->isCancelledByEmployee((int) $record['id_order']);
+        return !empty($record['transaction_id'])
+            && !$this->orderRepository->isCancelledByEmployee((int) $record['id_order']);
     }
 }
