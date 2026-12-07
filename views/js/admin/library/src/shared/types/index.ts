@@ -20,11 +20,6 @@ export interface MollieAuthTranslations {
   liveApiKey: string;
   apiKeyPlaceholder: string;
   apiKeyDescription: string;
-  previousApiKeyToggle: string;
-  previousApiKeyDescription: string;
-  previousApiKeyPlaceholder: string;
-  addPreviousApiKey: string;
-  previousApiKeyAdded: string;
   connect: string;
   connecting: string;
   connected: string;

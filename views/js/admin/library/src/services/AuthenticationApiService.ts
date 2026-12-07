@@ -59,24 +59,6 @@ export class AuthenticationApiService {
   }
 
   /**
-   * Add a key the shop used before, so orders paid with it keep working
-   */
-  async addPreviousApiKey(apiKey: string) {
-    const url = new URL(this.baseUrl, window.location.origin);
-
-    const formData = new FormData();
-    formData.append('ajax', '1');
-    formData.append('action', 'addPreviousApiKey');
-    formData.append('api_key', apiKey);
-
-    const response = await fetch(url.toString(), {
-      method: 'POST',
-      body: formData
-    });
-    return response.json();
-  }
-
-  /**
    * Switch environment between test and live
    */
   async switchEnvironment(environment: string) {

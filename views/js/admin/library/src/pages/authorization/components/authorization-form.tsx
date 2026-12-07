@@ -85,11 +85,6 @@ export default function AuthorizationForm() {
   const [initialLoading, setInitialLoading] = useState(true)
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [pendingMode, setPendingMode] = useState<"live" | "test" | null>(null)
-  const [showPreviousKeyForm, setShowPreviousKeyForm] = useState(false)
-  const [previousApiKey, setPreviousApiKey] = useState("")
-  const [isSavingPreviousKey, setIsSavingPreviousKey] = useState(false)
-  const [previousKeyMessage, setPreviousKeyMessage] = useState("")
-  const [previousKeyError, setPreviousKeyError] = useState("")
   const [copyTestSettings, setCopyTestSettings] = useState(false)
   const [copyOnNextConnect, setCopyOnNextConnect] = useState(false)
   const [copySuccessMessage, setCopySuccessMessage] = useState("")
@@ -161,27 +156,6 @@ export default function AuthorizationForm() {
       setErrorMessage(t('connectionFailed'))
     } finally {
       setIsLoading(false)
-    }
-  }
-
-  const handleAddPreviousKey = async () => {
-    setIsSavingPreviousKey(true)
-    setPreviousKeyMessage("")
-    setPreviousKeyError("")
-
-    try {
-      const response = await authApiService.addPreviousApiKey(previousApiKey.trim())
-      if (response.success) {
-        setPreviousApiKey("")
-        setPreviousKeyMessage(t('previousApiKeyAdded'))
-      } else {
-        setPreviousKeyError(response.message || t('connectionFailed'))
-      }
-    } catch (error) {
-      console.error('Failed to add previous API key:', error)
-      setPreviousKeyError(t('connectionFailed'))
-    } finally {
-      setIsSavingPreviousKey(false)
     }
   }
 
@@ -505,53 +479,6 @@ export default function AuthorizationForm() {
                   <a href="https://my.mollie.com/dashboard" target="_blank" rel="noopener noreferrer" style={{color: 'rgba(0, 64, 255, 1)'}} className="hover:opacity-80 underline text-sm font-medium">
                     {t('whereApiKey')}
                   </a>
-                </div>
-
-                {/* Previous API key: only for keys replaced before key history existed */}
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    data-testid="mollie-previous-key-toggle"
-                    onClick={() => setShowPreviousKeyForm(!showPreviousKeyForm)}
-                    className="text-sm text-gray-600 hover:text-gray-800 underline"
-                  >
-                    {t('previousApiKeyToggle')}
-                  </button>
-
-                  {showPreviousKeyForm && (
-                    <div className="mt-3">
-                      <p className="text-sm text-gray-600 mb-2">{t('previousApiKeyDescription')}</p>
-                      <Input
-                        type="password"
-                        autoComplete="off"
-                        value={previousApiKey}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPreviousApiKey(e.target.value)}
-                        placeholder={t('previousApiKeyPlaceholder')}
-                        className="h-10 text-sm border-gray-300"
-                      />
-                      <Button
-                        onClick={handleAddPreviousKey}
-                        disabled={!previousApiKey.trim() || isSavingPreviousKey}
-                        variant="outline"
-                        className="mt-2 h-9 text-sm"
-                      >
-                        {isSavingPreviousKey ? t('connecting') : t('addPreviousApiKey')}
-                      </Button>
-
-                      {previousKeyMessage && (
-                        <div className="mt-2 flex items-center gap-2 text-green-700">
-                          <CheckCircle className="h-4 w-4" />
-                          <span className="text-sm font-medium">{previousKeyMessage}</span>
-                        </div>
-                      )}
-
-                      {previousKeyError && (
-                        <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md">
-                          <span className="text-red-800 text-sm">{previousKeyError}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
               </>
             )}

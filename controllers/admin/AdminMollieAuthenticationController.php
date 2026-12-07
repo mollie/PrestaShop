@@ -91,11 +91,6 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 'liveApiKey' => $this->module->l('Live API Key', self::FILE_NAME),
                 'apiKeyPlaceholder' => $this->module->l('Enter your API key here', self::FILE_NAME),
                 'apiKeyDescription' => $this->module->l('Required for connecting to the %s mode.', self::FILE_NAME),
-                'previousApiKeyToggle' => $this->module->l('Changed your API key before this update? Add the previous key', self::FILE_NAME),
-                'previousApiKeyDescription' => $this->module->l('Only needed if you replaced your API key with a key from another Mollie profile before updating the module. Orders paid with the old key can then still be refunded, captured and updated. The key is stored encrypted and never shown again.', self::FILE_NAME),
-                'previousApiKeyPlaceholder' => $this->module->l('Enter the previous API key', self::FILE_NAME),
-                'addPreviousApiKey' => $this->module->l('Add previous key', self::FILE_NAME),
-                'previousApiKeyAdded' => $this->module->l('Previous key added', self::FILE_NAME),
                 'connect' => $this->module->l('Connect', self::FILE_NAME),
                 'connecting' => $this->module->l('Connecting...', self::FILE_NAME),
                 'connected' => $this->module->l('Connected', self::FILE_NAME),
@@ -238,7 +233,7 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
         $action = $this->tools->getValue('action');
 
-        $settingsMutatingActions = ['saveApiKey', 'addPreviousApiKey', 'switchEnvironment', 'copyTestSettingsToLive'];
+        $settingsMutatingActions = ['saveApiKey', 'switchEnvironment', 'copyTestSettingsToLive'];
 
         if (in_array($action, $settingsMutatingActions, true) && !$this->multistoreSettingsContextGuard->canEditSettings()) {
             $this->ajaxRender(json_encode([
@@ -258,9 +253,6 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 break;
             case 'saveApiKey':
                 $this->ajaxSaveApiKey();
-                break;
-            case 'addPreviousApiKey':
-                $this->ajaxAddPreviousApiKey();
                 break;
             case 'switchEnvironment':
                 $this->ajaxSwitchEnvironment();
@@ -450,47 +442,6 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                     'is_connected' => true,
                     'methods' => $keyInfo['methods'] ?? [],
                 ],
-            ]));
-        } catch (MollieException $e) {
-            $this->ajaxRender(json_encode([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ]));
-        } catch (Exception $e) {
-            $this->ajaxRender(json_encode([
-                'success' => false,
-                'message' => $this->module->l('Failed to save API key', self::FILE_NAME),
-            ]));
-        }
-    }
-
-    private function ajaxAddPreviousApiKey(): void
-    {
-        try {
-            $apiKey = trim((string) $this->tools->getValue('api_key'));
-
-            if ('' === $apiKey) {
-                throw new MollieException($this->module->l('Missing required parameters', self::FILE_NAME));
-            }
-
-            $isTestKey = 0 === strpos($apiKey, 'test_');
-            $apiTestFeedbackBuilder = $this->module->getService(ApiTestFeedbackBuilder::class);
-            $keyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($apiKey, $isTestKey);
-
-            if (empty($keyInfo['status']) || !empty($keyInfo['warning'])) {
-                $this->ajaxRender(json_encode([
-                    'success' => false,
-                    'message' => $this->module->l('API key validation failed: Key does not exist or is invalid', self::FILE_NAME),
-                ]));
-
-                return;
-            }
-
-            $this->getApiKeyHistoryService()->record((int) $this->context->shop->id, $apiKey);
-
-            $this->ajaxRender(json_encode([
-                'success' => true,
-                'message' => $this->module->l('Previous key added', self::FILE_NAME),
             ]));
         } catch (MollieException $e) {
             $this->ajaxRender(json_encode([
