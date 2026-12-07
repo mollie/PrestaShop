@@ -91,7 +91,7 @@ class ApiKeyHistoryService
     private function getEncryption(): \PhpEncryption
     {
         if (null === $this->encryption) {
-            $this->encryption = new \PhpEncryption(_NEW_COOKIE_KEY_);
+            $this->encryption = new \PhpEncryption((string) constant('_NEW_COOKIE_KEY_'));
         }
 
         return $this->encryption;
