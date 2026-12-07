@@ -133,7 +133,7 @@ class MollieWebhookModuleFrontController extends AbstractMollieController
         $logger = $this->module->getService(LoggerInterface::class);
 
         // Point the API client at the key that owns this transaction's order
-        // (its shop's key, with fallback) so webhooks keep working in multistore
+        // (its shop's key or a key it used before) so webhooks keep working in multistore
         // and after key migrations, regardless of which shop's context is current.
         $this->module->setApiClientForTransaction($transactionId);
 

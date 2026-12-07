@@ -59,14 +59,14 @@ export class AuthenticationApiService {
   }
 
   /**
-   * Save (or clear, when empty) the manually-entered fallback API key
+   * Add a key the shop used before, so orders paid with it keep working
    */
-  async saveFallbackApiKey(apiKey: string) {
+  async addPreviousApiKey(apiKey: string) {
     const url = new URL(this.baseUrl, window.location.origin);
 
     const formData = new FormData();
     formData.append('ajax', '1');
-    formData.append('action', 'saveFallbackApiKey');
+    formData.append('action', 'addPreviousApiKey');
     formData.append('api_key', apiKey);
 
     const response = await fetch(url.toString(), {

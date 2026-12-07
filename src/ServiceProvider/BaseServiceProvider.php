@@ -87,6 +87,8 @@ use Mollie\Repository\CustomerRepository;
 use Mollie\Repository\CustomerRepositoryInterface;
 use Mollie\Repository\GenderRepository;
 use Mollie\Repository\GenderRepositoryInterface;
+use Mollie\Repository\MolApiKeyHistoryRepository;
+use Mollie\Repository\MolApiKeyHistoryRepositoryInterface;
 use Mollie\Repository\MolCustomerRepository;
 use Mollie\Repository\MolCustomerRepositoryInterface;
 use Mollie\Repository\MolExpressSessionRepository;
@@ -216,6 +218,8 @@ final class BaseServiceProvider
 
         $this->addService($container, MolExpressSessionRepository::class, MolExpressSessionRepository::class);
         $this->addService($container, MolExpressSessionRepositoryInterface::class, $container->get(MolExpressSessionRepository::class));
+        $this->addService($container, MolApiKeyHistoryRepository::class, MolApiKeyHistoryRepository::class);
+        $this->addService($container, MolApiKeyHistoryRepositoryInterface::class, $container->get(MolApiKeyHistoryRepository::class));
         $this->addService($container, MollieSessionApiAdapterInterface::class, $container->get(MollieSessionApiAdapter::class));
 
         $this->addService($container, UninstallerInterface::class, $container->get(Mollie\Install\DatabaseTableUninstaller::class));

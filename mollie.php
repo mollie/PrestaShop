@@ -1949,7 +1949,7 @@ class Mollie extends PaymentModule
 
         try {
             // Key selection is centralised in the provider (multistore per-shop
-            // resolution today; per-order key + fallback added in later steps).
+            // resolution; per-order keys go through setApiClientForTransaction()).
             $this->api = $clientProvider->getForShop($shopId, $subscriptionOrder);
         } catch (\Mollie\Api\Exceptions\IncompatiblePlatform $e) {
             $errorHandler = \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance();

@@ -85,11 +85,11 @@ export default function AuthorizationForm() {
   const [initialLoading, setInitialLoading] = useState(true)
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [pendingMode, setPendingMode] = useState<"live" | "test" | null>(null)
-  const [fallbackApiKey, setFallbackApiKey] = useState("")
-  const [showFallbackKey, setShowFallbackKey] = useState(false)
-  const [isSavingFallback, setIsSavingFallback] = useState(false)
-  const [fallbackMessage, setFallbackMessage] = useState("")
-  const [fallbackError, setFallbackError] = useState("")
+  const [showPreviousKeyForm, setShowPreviousKeyForm] = useState(false)
+  const [previousApiKey, setPreviousApiKey] = useState("")
+  const [isSavingPreviousKey, setIsSavingPreviousKey] = useState(false)
+  const [previousKeyMessage, setPreviousKeyMessage] = useState("")
+  const [previousKeyError, setPreviousKeyError] = useState("")
   const [copyTestSettings, setCopyTestSettings] = useState(false)
   const [copyOnNextConnect, setCopyOnNextConnect] = useState(false)
   const [copySuccessMessage, setCopySuccessMessage] = useState("")
@@ -109,11 +109,8 @@ export default function AuthorizationForm() {
           setLiveApiKey(response.data.live_api_key || "")
           setMode(response.data.environment as "live" | "test")
           setApiKey(response.data.environment === "live" ? response.data.live_api_key : response.data.test_api_key)
-          setFallbackApiKey(response.data.fallback_api_key || "")
           setIsConnected(response.data.is_connected || false)
           setErrorMessage("")
-          setFallbackMessage("")
-          setFallbackError("")
           setJustConnected(false) // Reset the "just connected" state on load
         } else {
           // A failure body arrives as HTTP 200, so the catch below never sees it
@@ -167,24 +164,24 @@ export default function AuthorizationForm() {
     }
   }
 
-  const handleSaveFallback = async () => {
-    setIsSavingFallback(true)
-    setFallbackMessage("")
-    setFallbackError("")
+  const handleAddPreviousKey = async () => {
+    setIsSavingPreviousKey(true)
+    setPreviousKeyMessage("")
+    setPreviousKeyError("")
 
     try {
-      const response = await authApiService.saveFallbackApiKey(fallbackApiKey.trim())
+      const response = await authApiService.addPreviousApiKey(previousApiKey.trim())
       if (response.success) {
-        const savedKey = fallbackApiKey.trim()
-        setFallbackMessage(savedKey ? t('fallbackKeySaved') : t('fallbackKeyCleared'))
+        setPreviousApiKey("")
+        setPreviousKeyMessage(t('previousApiKeyAdded'))
       } else {
-        setFallbackError(response.message || t('connectionFailed'))
+        setPreviousKeyError(response.message || t('connectionFailed'))
       }
     } catch (error) {
-      console.error('Failed to save fallback key:', error)
-      setFallbackError(t('connectionFailed'))
+      console.error('Failed to add previous API key:', error)
+      setPreviousKeyError(t('connectionFailed'))
     } finally {
-      setIsSavingFallback(false)
+      setIsSavingPreviousKey(false)
     }
   }
 
@@ -218,9 +215,6 @@ export default function AuthorizationForm() {
         setMode(pendingMode)
         setIsConnected(switchResponse.data.is_connected || false)
         setApiKey(switchResponse.data.api_key || "")
-        // Fallback key is a single value independent of environment; leave it as-is.
-        setFallbackMessage("")
-        setFallbackError("")
 
         // Update the stored keys based on the response
         const switchedApiKey = switchResponse.data.api_key || ""
@@ -455,62 +449,6 @@ export default function AuthorizationForm() {
               </div>
             )}
 
-            {/* Fallback API Key Input */}
-            {initialLoading ? (
-              <SkeletonApiKeyInput />
-            ) : (
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <label className="text-sm font-medium text-black">
-                    {t('fallbackApiKey')}
-                  </label>
-                </div>
-
-                <div className="relative">
-                  <Input
-                    type={showFallbackKey ? "text" : "password"}
-                    value={fallbackApiKey}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFallbackApiKey(e.target.value)}
-                    placeholder={t('fallbackApiKeyPlaceholder')}
-                    className="pr-20 h-12 text-base border-gray-300"
-                  />
-                  {fallbackApiKey && (
-                    <button
-                      type="button"
-                      onClick={() => setShowFallbackKey(!showFallbackKey)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 hover:text-gray-700"
-                    >
-                      {showFallbackKey ? t('hide') : t('show')}
-                    </button>
-                  )}
-                </div>
-
-                <p className="text-sm text-black mt-2">{t('fallbackApiKeyDescription')}</p>
-
-                <Button
-                  onClick={handleSaveFallback}
-                  disabled={isSavingFallback}
-                  className="mt-3 h-10 text-sm font-medium text-white hover:opacity-90"
-                  style={{backgroundColor: 'rgba(0, 64, 255, 1)'}}
-                >
-                  {isSavingFallback ? t('connecting') : t('saveFallbackKey')}
-                </Button>
-
-                {fallbackMessage && (
-                  <div className="mt-3 flex items-center gap-2 text-green-700">
-                    <CheckCircle className="h-4 w-4" />
-                    <span className="text-sm font-medium">{fallbackMessage}</span>
-                  </div>
-                )}
-
-                {fallbackError && (
-                  <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-md">
-                    <span className="text-red-800 text-sm">{fallbackError}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Connect Button and Actions */}
             {initialLoading ? (
               <>
@@ -567,6 +505,53 @@ export default function AuthorizationForm() {
                   <a href="https://my.mollie.com/dashboard" target="_blank" rel="noopener noreferrer" style={{color: 'rgba(0, 64, 255, 1)'}} className="hover:opacity-80 underline text-sm font-medium">
                     {t('whereApiKey')}
                   </a>
+                </div>
+
+                {/* Previous API key: only for keys replaced before key history existed */}
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    data-testid="mollie-previous-key-toggle"
+                    onClick={() => setShowPreviousKeyForm(!showPreviousKeyForm)}
+                    className="text-sm text-gray-600 hover:text-gray-800 underline"
+                  >
+                    {t('previousApiKeyToggle')}
+                  </button>
+
+                  {showPreviousKeyForm && (
+                    <div className="mt-3">
+                      <p className="text-sm text-gray-600 mb-2">{t('previousApiKeyDescription')}</p>
+                      <Input
+                        type="password"
+                        autoComplete="off"
+                        value={previousApiKey}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPreviousApiKey(e.target.value)}
+                        placeholder={t('previousApiKeyPlaceholder')}
+                        className="h-10 text-sm border-gray-300"
+                      />
+                      <Button
+                        onClick={handleAddPreviousKey}
+                        disabled={!previousApiKey.trim() || isSavingPreviousKey}
+                        variant="outline"
+                        className="mt-2 h-9 text-sm"
+                      >
+                        {isSavingPreviousKey ? t('connecting') : t('addPreviousApiKey')}
+                      </Button>
+
+                      {previousKeyMessage && (
+                        <div className="mt-2 flex items-center gap-2 text-green-700">
+                          <CheckCircle className="h-4 w-4" />
+                          <span className="text-sm font-medium">{previousKeyMessage}</span>
+                        </div>
+                      )}
+
+                      {previousKeyError && (
+                        <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md">
+                          <span className="text-red-800 text-sm">{previousKeyError}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </>
             )}

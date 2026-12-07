@@ -40,6 +40,8 @@ interface PaymentMethodRepositoryInterface extends ReadOnlyRepositoryInterface
 
     public function updatePaymentReason($transactionId, $reason);
 
+    public function updateApiKeyRef(string $transactionId, string $apiKeyRef): void;
+
     public function updateAttemptStatus(string $transactionId, string $status, string $reason = ''): bool;
 
     public function getCustomerGroupsForPaymentMethod(int $paymentMethodId): array;

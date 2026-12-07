@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace Mollie\Service\Api;
 
 use Mollie\Adapter\ConfigurationAdapter;
-use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
 use Mollie\Config\Config;
 use Mollie\Factory\ModuleFactory;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
 use Mollie\Service\ApiKeyService;
+use Mollie\Utility\ApiKeyReferenceUtility;
 use Mollie\Utility\TransactionUtility;
 
 if (!defined('_PS_VERSION_')) {
@@ -51,6 +51,9 @@ class MollieApiClientProvider
     /** @var PaymentMethodRepositoryInterface */
     private $paymentMethodRepository;
 
+    /** @var ApiKeyHistoryService */
+    private $apiKeyHistoryService;
+
     /** @var array<string, MollieApiClient|null> clients cached per API key */
     private $clientCache = [];
 
@@ -58,34 +61,24 @@ class MollieApiClientProvider
         ConfigurationAdapter $configuration,
         ApiKeyService $apiKeyService,
         ModuleFactory $moduleFactory,
-        PaymentMethodRepositoryInterface $paymentMethodRepository
+        PaymentMethodRepositoryInterface $paymentMethodRepository,
+        ApiKeyHistoryService $apiKeyHistoryService
     ) {
         $this->configuration = $configuration;
         $this->apiKeyService = $apiKeyService;
         $this->moduleFactory = $moduleFactory;
         $this->paymentMethodRepository = $paymentMethodRepository;
+        $this->apiKeyHistoryService = $apiKeyHistoryService;
     }
 
     /**
-     * Build the API client to use for an existing transaction.
+     * Build the API client for an existing transaction, using the key that created it.
      *
-     * Considers the keys that are currently configured and could own the
-     * payment - the order shop's key and the manually-entered fallback key -
-     * and returns the first one that can actually access the transaction on
-     * Mollie. When the order carries a stored key reference, the configured key
-     * whose fingerprint matches it is tried first (it is the key that created
-     * the order, so it is the most likely to succeed and avoids a wasted probe).
-     *
-     * Note: the stored reference is a one-way fingerprint, so it cannot recover
-     * a key that is no longer configured anywhere. Recovering access to orders
-     * created with a rotated/removed key therefore requires that key to be
-     * present as the shop key or the fallback key. This keeps refunds/captures/
-     * webhooks working in multistore and after a key migration, as long as the
-     * owning key is still configured in one of those slots.
-     *
-     * When no candidate can be verified (e.g. transaction not found on any key),
-     * the first usable client is returned so behaviour degrades to the previous
-     * single-key attempt rather than failing to build a client at all.
+     * An order with a stored key reference gets the matching key straight away: the
+     * shop's current key, or a key the shop used before (kept in the key history).
+     * An order without one (created before references were stored) or whose key is
+     * no longer known gets the first candidate that can read the transaction, and
+     * the reference is then stored so the next lookup is direct.
      */
     public function getForTransaction(string $transactionId, bool $subscriptionOrder = false): ?MollieApiClient
     {
@@ -95,24 +88,19 @@ class MollieApiClientProvider
         $shopId = $this->resolveShopIdFromPayment($payment);
         $storedRef = !empty($payment['api_key_ref']) ? (string) $payment['api_key_ref'] : null;
 
-        $candidateKeys = $this->buildCandidateKeys($shopId, $storedRef);
+        $ownerKey = $storedRef ? $this->findApiKeyByReference($shopId, $storedRef) : null;
+
+        if ($ownerKey) {
+            return $this->getForApiKey($ownerKey, $subscriptionOrder);
+        }
+
+        $candidateKeys = $this->buildCandidateKeys($shopId);
 
         if (empty($candidateKeys)) {
-            return $this->getForShop($shopId, $subscriptionOrder);
+            return null;
         }
 
-        // With a single candidate there is no choice to make: return it directly
-        // and skip the verification round-trip (the common single-store case).
         if (1 === count($candidateKeys)) {
-            return $this->getForApiKey($candidateKeys[0], $subscriptionOrder);
-        }
-
-        // If the order carries a stored key reference and the top candidate's
-        // fingerprint matches it, that key created the order: trust it and skip
-        // the verification round-trip (buildCandidateKeys puts the matching key
-        // first). Only fall through to probing when the owning key is unknown
-        // (no stored ref, e.g. legacy orders) or no longer configured.
-        if (null !== $storedRef && $this->getApiKeyReference($candidateKeys[0]) === $storedRef) {
             return $this->getForApiKey($candidateKeys[0], $subscriptionOrder);
         }
 
@@ -131,6 +119,10 @@ class MollieApiClientProvider
             }
 
             if ($this->clientCanAccessTransaction($client, $transactionId, $isOrderTransaction)) {
+                if (!empty($payment) && null === $storedRef) {
+                    $this->paymentMethodRepository->updateApiKeyRef($transactionId, $this->getApiKeyReference($apiKey));
+                }
+
                 return $client;
             }
         }
@@ -138,41 +130,55 @@ class MollieApiClientProvider
         return $firstUsableClient;
     }
 
+    private function findApiKeyByReference(?int $shopId, string $apiKeyRef): ?string
+    {
+        foreach ($this->getConfiguredApiKeys($shopId) as $apiKey) {
+            if ($this->getApiKeyReference($apiKey) === $apiKeyRef) {
+                return $apiKey;
+            }
+        }
+
+        return $this->apiKeyHistoryService->findByReference($apiKeyRef);
+    }
+
     /**
-     * Ordered, de-duplicated list of API keys to try for a transaction: the key
-     * matching the order's stored reference first (its original key), then the
-     * order shop's current key, then the manually-entered fallback key.
+     * Keys to try for a transaction whose key is unknown, most likely first: the
+     * shop's key for the current mode, the keys the shop used before (newest
+     * first), then the shop's key for the other mode (orders from before a switch
+     * between test and live).
      *
      * @return string[]
      */
-    private function buildCandidateKeys(?int $shopId, ?string $storedRef): array
+    private function buildCandidateKeys(?int $shopId): array
     {
+        $configuredKeys = $this->getConfiguredApiKeys($shopId);
+        $historyKeys = $this->apiKeyHistoryService->findForShop($this->resolveShopId($shopId));
+
         $keys = [];
 
-        foreach ([$this->resolveApiKeyForShop($shopId), $this->getConfiguredFallbackApiKey($shopId)] as $key) {
+        foreach (array_merge(array_slice($configuredKeys, 0, 1), $historyKeys, array_slice($configuredKeys, 1)) as $key) {
             if ($key && !in_array($key, $keys, true)) {
                 $keys[] = $key;
             }
         }
 
-        // Put the key whose fingerprint matches the order's stored reference
-        // first. A partition (not usort) keeps this deterministic and preserves
-        // the shop-key-before-fallback order among the rest - PHP < 8.0 sort is
-        // not stable, so an equal-comparator usort could otherwise reorder them.
-        if (null !== $storedRef) {
-            $matching = [];
-            $rest = [];
-            foreach ($keys as $key) {
-                if ($this->getApiKeyReference($key) === $storedRef) {
-                    $matching[] = $key;
-                } else {
-                    $rest[] = $key;
-                }
-            }
-            $keys = array_merge($matching, $rest);
-        }
-
         return $keys;
+    }
+
+    /**
+     * The shop's configured keys, the one for the current mode first.
+     *
+     * @return string[]
+     */
+    private function getConfiguredApiKeys(?int $shopId): array
+    {
+        $currentKey = $this->resolveApiKeyForShop($shopId);
+        $otherKey = $this->configuration->get(
+            $this->isLiveEnvironment() ? Config::MOLLIE_API_KEY_TEST : Config::MOLLIE_API_KEY,
+            $shopId
+        );
+
+        return array_values(array_filter([$currentKey, $otherKey]));
     }
 
     /**
@@ -188,22 +194,14 @@ class MollieApiClientProvider
             }
 
             return true;
-        } catch (ApiException $e) {
-            return false;
         } catch (\Throwable $e) {
             return false;
         }
     }
 
-    /**
-     * The manually-entered fallback key, or null. A single key is used
-     * regardless of environment - whichever key is entered is used.
-     */
-    public function getConfiguredFallbackApiKey(?int $shopId = null): ?string
+    private function resolveShopId(?int $shopId): int
     {
-        $key = $this->configuration->get(Config::MOLLIE_API_KEY_FALLBACK, $shopId);
-
-        return $key ?: null;
+        return $shopId ?: (int) \Context::getContext()->shop->id;
     }
 
     /**
@@ -262,7 +260,7 @@ class MollieApiClientProvider
     /**
      * Build (and cache) an API client for an explicit API key. This is the single
      * point of client creation; key-selection strategies (per shop, per order,
-     * fallback) resolve to a key and then call through here.
+     * key history) resolve to a key and then call through here.
      */
     public function getForApiKey(string $apiKey, bool $subscriptionOrder = false): ?MollieApiClient
     {
@@ -278,18 +276,18 @@ class MollieApiClientProvider
             $apiKey,
             $moduleVersion,
             $subscriptionOrder,
-            $this->getEnvironment()
+            $this->getEnvironmentOfApiKey($apiKey)
         );
     }
 
     /**
      * A stable, non-reversible reference for an API key. Stored against an order
      * so we can later tell which of the known keys (order shop, current shop,
-     * configured fallback) created it, without ever persisting the secret itself.
+     * key history) created it, without storing the key on the order.
      */
     public function getApiKeyReference(string $apiKey): string
     {
-        return substr(hash('sha256', $apiKey), 0, 16);
+        return ApiKeyReferenceUtility::fromApiKey($apiKey);
     }
 
     /**
@@ -305,6 +303,15 @@ class MollieApiClientProvider
         }
 
         return $this->getApiKeyReference($apiKey);
+    }
+
+    /**
+     * Old keys can be of the other mode (orders from before a switch between test
+     * and live), so a key is checked against its own prefix, not the shop's mode.
+     */
+    private function getEnvironmentOfApiKey(string $apiKey): int
+    {
+        return 0 === strpos($apiKey, 'live_') ? Config::ENVIRONMENT_LIVE : Config::ENVIRONMENT_TEST;
     }
 
     private function getEnvironment(): int

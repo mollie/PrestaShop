@@ -95,8 +95,8 @@ class MollieSubscriptionWebhookModuleFrontController extends AbstractMollieContr
             ));
         }
 
-        // Point the client at the key that owns this transaction's order (with
-        // fallback) so subscription webhooks resolve correctly in multistore.
+        // Point the client at the key that owns this transaction's order (or a key
+        // the shop used before) so subscription webhooks resolve correctly in multistore.
         $this->module->setApiClientForTransaction($transactionId, true);
 
         /** @var RecurringOrderHandler $recurringOrderHandler */

@@ -18,6 +18,7 @@ use Mollie\Builder\ApiTestFeedbackBuilder;
 use Mollie\Config\Config;
 use Mollie\Exception\MollieException;
 use Mollie\Logger\LoggerInterface;
+use Mollie\Service\Api\ApiKeyHistoryService;
 use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Service\PaymentMethod\EnvironmentSettingsCopyService;
 use Mollie\Utility\ExceptionUtility;
@@ -90,12 +91,11 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 'liveApiKey' => $this->module->l('Live API Key', self::FILE_NAME),
                 'apiKeyPlaceholder' => $this->module->l('Enter your API key here', self::FILE_NAME),
                 'apiKeyDescription' => $this->module->l('Required for connecting to the %s mode.', self::FILE_NAME),
-                'fallbackApiKey' => $this->module->l('Fallback API Key (optional)', self::FILE_NAME),
-                'fallbackApiKeyPlaceholder' => $this->module->l('Enter a fallback API key', self::FILE_NAME),
-                'fallbackApiKeyDescription' => $this->module->l('Used for existing orders when neither the order\'s original key nor the current key can access them (e.g. after rotating keys or migrating to per-store keys). Leave empty to disable.', self::FILE_NAME),
-                'saveFallbackKey' => $this->module->l('Save fallback key', self::FILE_NAME),
-                'fallbackKeySaved' => $this->module->l('Fallback key saved', self::FILE_NAME),
-                'fallbackKeyCleared' => $this->module->l('Fallback key removed', self::FILE_NAME),
+                'previousApiKeyToggle' => $this->module->l('Changed your API key before this update? Add the previous key', self::FILE_NAME),
+                'previousApiKeyDescription' => $this->module->l('Only needed if you replaced your API key with a key from another Mollie profile before updating the module. Orders paid with the old key can then still be refunded, captured and updated. The key is stored encrypted and never shown again.', self::FILE_NAME),
+                'previousApiKeyPlaceholder' => $this->module->l('Enter the previous API key', self::FILE_NAME),
+                'addPreviousApiKey' => $this->module->l('Add previous key', self::FILE_NAME),
+                'previousApiKeyAdded' => $this->module->l('Previous key added', self::FILE_NAME),
                 'connect' => $this->module->l('Connect', self::FILE_NAME),
                 'connecting' => $this->module->l('Connecting...', self::FILE_NAME),
                 'connected' => $this->module->l('Connected', self::FILE_NAME),
@@ -238,7 +238,7 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
         $action = $this->tools->getValue('action');
 
-        $settingsMutatingActions = ['saveApiKey', 'switchEnvironment', 'copyTestSettingsToLive'];
+        $settingsMutatingActions = ['saveApiKey', 'addPreviousApiKey', 'switchEnvironment', 'copyTestSettingsToLive'];
 
         if (in_array($action, $settingsMutatingActions, true) && !$this->multistoreSettingsContextGuard->canEditSettings()) {
             $this->ajaxRender(json_encode([
@@ -259,8 +259,8 @@ class AdminMollieAuthenticationController extends ModuleAdminController
             case 'saveApiKey':
                 $this->ajaxSaveApiKey();
                 break;
-            case 'saveFallbackApiKey':
-                $this->ajaxSaveFallbackApiKey();
+            case 'addPreviousApiKey':
+                $this->ajaxAddPreviousApiKey();
                 break;
             case 'switchEnvironment':
                 $this->ajaxSwitchEnvironment();
@@ -346,7 +346,6 @@ class AdminMollieAuthenticationController extends ModuleAdminController
             'data' => [
                 'test_api_key' => $testApiKey ?: '',
                 'live_api_key' => $liveApiKey ?: '',
-                'fallback_api_key' => $this->configuration->get(Config::MOLLIE_API_KEY_FALLBACK) ?: '',
                 'environment' => $environment ? 'live' : 'test',
                 'is_configured' => !empty($testApiKey) || !empty($liveApiKey),
                 'is_connected' => $environment ? $liveKeyValid : $testKeyValid,
@@ -427,6 +426,11 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
             $configKey = ($environment === 'live') ? Config::MOLLIE_API_KEY : Config::MOLLIE_API_KEY_TEST;
 
+            $previousApiKey = (string) $this->configuration->get($configKey);
+            if ($previousApiKey && $previousApiKey !== $apiKey) {
+                $this->getApiKeyHistoryService()->record((int) $this->context->shop->id, $previousApiKey);
+            }
+
             $this->configuration->updateValue($configKey, $apiKey);
 
             $environmentValue = ($environment === 'live') ? Config::ENVIRONMENT_LIVE : Config::ENVIRONMENT_TEST;
@@ -460,31 +464,20 @@ class AdminMollieAuthenticationController extends ModuleAdminController
         }
     }
 
-    private function ajaxSaveFallbackApiKey(): void
+    private function ajaxAddPreviousApiKey(): void
     {
         try {
             $apiKey = trim((string) $this->tools->getValue('api_key'));
 
-            // A single fallback key is stored regardless of environment - whichever
-            // key is entered is used. Empty value clears it.
             if ('' === $apiKey) {
-                $this->configuration->updateValue(Config::MOLLIE_API_KEY_FALLBACK, '');
-
-                $this->ajaxRender(json_encode([
-                    'success' => true,
-                    'message' => $this->module->l('Fallback key removed', self::FILE_NAME),
-                    'data' => ['cleared' => true],
-                ]));
-
-                return;
+                throw new MollieException($this->module->l('Missing required parameters', self::FILE_NAME));
             }
 
-            // Validate the key against its own prefix (test_ / live_), not the shop environment.
             $isTestKey = 0 === strpos($apiKey, 'test_');
             $apiTestFeedbackBuilder = $this->module->getService(ApiTestFeedbackBuilder::class);
             $keyInfo = $apiTestFeedbackBuilder->getApiKeyInfo($apiKey, $isTestKey);
 
-            if (!$keyInfo['status']) {
+            if (empty($keyInfo['status']) || !empty($keyInfo['warning'])) {
                 $this->ajaxRender(json_encode([
                     'success' => false,
                     'message' => $this->module->l('API key validation failed: Key does not exist or is invalid', self::FILE_NAME),
@@ -493,25 +486,11 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 return;
             }
 
-            if ($keyInfo['warning']) {
-                $expectedPrefix = $isTestKey ? 'test_' : 'live_';
-                $this->ajaxRender(json_encode([
-                    'success' => false,
-                    'message' => sprintf(
-                        $this->module->l('API key validation failed: Key must start with \'%s\'', self::FILE_NAME),
-                        $expectedPrefix
-                    ),
-                ]));
-
-                return;
-            }
-
-            $this->configuration->updateValue(Config::MOLLIE_API_KEY_FALLBACK, $apiKey);
+            $this->getApiKeyHistoryService()->record((int) $this->context->shop->id, $apiKey);
 
             $this->ajaxRender(json_encode([
                 'success' => true,
-                'message' => $this->module->l('Fallback key saved', self::FILE_NAME),
-                'data' => ['cleared' => false],
+                'message' => $this->module->l('Previous key added', self::FILE_NAME),
             ]));
         } catch (MollieException $e) {
             $this->ajaxRender(json_encode([
@@ -524,6 +503,14 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 'message' => $this->module->l('Failed to save API key', self::FILE_NAME),
             ]));
         }
+    }
+
+    private function getApiKeyHistoryService(): ApiKeyHistoryService
+    {
+        /** @var ApiKeyHistoryService $apiKeyHistoryService */
+        $apiKeyHistoryService = $this->module->getService(ApiKeyHistoryService::class);
+
+        return $apiKeyHistoryService;
     }
 
     private function ajaxSwitchEnvironment(): void

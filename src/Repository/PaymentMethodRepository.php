@@ -225,6 +225,15 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
         }
     }
 
+    public function updateApiKeyRef(string $transactionId, string $apiKeyRef): void
+    {
+        Db::getInstance()->update(
+            'mollie_payments',
+            ['api_key_ref' => pSQL($apiKeyRef)],
+            '`transaction_id` = \'' . pSQL($transactionId) . '\' AND `api_key_ref` IS NULL'
+        );
+    }
+
     public function addOpenStatusPayment($cartId, $orderPayment, $transactionId, $orderId, $orderReference, $apiKeyRef = null)
     {
         $data = [
