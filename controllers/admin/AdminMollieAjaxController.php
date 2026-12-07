@@ -20,6 +20,7 @@ use Mollie\Service\ApiService;
 use Mollie\Service\CancelService;
 use Mollie\Service\CaptureService;
 use Mollie\Service\MolliePaymentMailService;
+use Mollie\Service\OrderTransactionGuard;
 use Mollie\Service\RefundService;
 use Mollie\Service\ShipmentServiceInterface;
 use Mollie\Service\ShipService;
@@ -265,6 +266,18 @@ class AdminMollieAjaxController extends ModuleAdminController
             $refundType = Tools::getValue('refundType') ?: null;
             if ($quantity !== null && $quantity < 1) {
                 $quantity = null;
+            }
+
+            /** @var OrderTransactionGuard $orderTransactionGuard */
+            $orderTransactionGuard = $this->module->getService(OrderTransactionGuard::class);
+
+            if (!$orderTransactionGuard->belongsToCart((string) $transactionId, (int) Cart::getCartIdByOrderId((int) $orderId))) {
+                $this->ajaxRender(json_encode([
+                    'success' => false,
+                    'message' => $this->module->l('This payment does not belong to the order.'),
+                ]));
+
+                return;
             }
 
             /** @var RefundService $refundService */
