@@ -349,8 +349,6 @@ class MollieReturnModuleFrontController extends AbstractMollieController
             $_GET['module'] = $this->module->name;
         }
 
-        // Use the key that owns this transaction's order (its shop's key or a key
-        // the shop used before) so the lookup succeeds in multistore and after key changes.
         $this->module->setApiClientForTransaction($transactionId);
 
         $isOrder = TransactionUtility::isOrderTransaction($transactionId);

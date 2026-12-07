@@ -107,8 +107,6 @@ class MollieSubscriptionUpdateWebhookModuleFrontController extends AbstractMolli
             ));
         }
 
-        // Point the client at the key that owns this transaction's order (or a key
-        // the shop used before) so subscription webhooks resolve correctly in multistore.
         $this->module->setApiClientForTransaction($transactionId, true);
 
         /** @var SubscriptionPaymentMethodUpdateHandler $subscriptionPaymentMethodUpdateHandler */

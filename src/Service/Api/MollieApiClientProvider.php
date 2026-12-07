@@ -28,14 +28,8 @@ if (!defined('_PS_VERSION_')) {
 }
 
 /**
- * Central place that builds Mollie API clients.
- *
- * All API key selection lives here so that, in multistore setups and after key
- * migrations, actions on an order can be pointed at the key that owns the
- * payment instead of whatever key happens to be configured on the current shop.
- * Previously every caller resolved the key itself and called
- * `$module->getApiClient()` directly (~60 call sites), which made that
- * impossible to do consistently.
+ * Builds Mollie API clients and picks the key: the shop's key for new payments,
+ * the key that owns the payment for existing transactions.
  */
 class MollieApiClientProvider
 {

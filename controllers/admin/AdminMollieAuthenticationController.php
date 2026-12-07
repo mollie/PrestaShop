@@ -420,7 +420,7 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
             $previousApiKey = (string) $this->configuration->get($configKey);
             if ($previousApiKey && $previousApiKey !== $apiKey) {
-                $this->getApiKeyHistoryService()->record((int) $this->context->shop->id, $previousApiKey);
+                $this->recordPreviousApiKey($previousApiKey);
             }
 
             $this->configuration->updateValue($configKey, $apiKey);
@@ -456,12 +456,20 @@ class AdminMollieAuthenticationController extends ModuleAdminController
         }
     }
 
-    private function getApiKeyHistoryService(): ApiKeyHistoryService
+    private function recordPreviousApiKey(string $previousApiKey): void
     {
         /** @var ApiKeyHistoryService $apiKeyHistoryService */
         $apiKeyHistoryService = $this->module->getService(ApiKeyHistoryService::class);
 
-        return $apiKeyHistoryService;
+        try {
+            $apiKeyHistoryService->record((int) $this->context->shop->id, $previousApiKey);
+        } catch (\Throwable $e) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->module->getService(LoggerInterface::class);
+            $logger->error(sprintf('%s - Failed to keep the previous API key', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($e),
+            ]);
+        }
     }
 
     private function ajaxSwitchEnvironment(): void
