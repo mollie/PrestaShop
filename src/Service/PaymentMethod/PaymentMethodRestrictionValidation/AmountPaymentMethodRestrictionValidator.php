@@ -37,6 +37,8 @@
 namespace Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation;
 
 use Mollie\Adapter\LegacyContext;
+use Mollie\Provider\PaymentFeeProviderInterface;
+use Mollie\Utility\NumberUtility;
 use MolPaymentMethod;
 use PrestaShop\Decimal\Number;
 
@@ -50,10 +52,15 @@ class AmountPaymentMethodRestrictionValidator implements PaymentMethodRestrictio
     /** @var LegacyContext */
     private $context;
 
+    /** @var PaymentFeeProviderInterface */
+    private $paymentFeeProvider;
+
     public function __construct(
-        LegacyContext $context
+        LegacyContext $context,
+        PaymentFeeProviderInterface $paymentFeeProvider
     ) {
         $this->context = $context;
+        $this->paymentFeeProvider = $paymentFeeProvider;
     }
 
     /**
@@ -76,6 +83,13 @@ class AmountPaymentMethodRestrictionValidator implements PaymentMethodRestrictio
 
         // Check maximum amount (if set by user)
         if ($paymentMethod->max_amount > 0 && $maxAllowedAmount->isLowerThan($orderTotalAmount)) {
+            return false;
+        }
+
+        // A negative fee (a discount) as large as the cart leaves nothing to pay, and Mollie refuses the payment
+        $paymentFee = $this->paymentFeeProvider->getPaymentFee($paymentMethod, (float) $orderTotal);
+
+        if ($paymentFee->isActive() && NumberUtility::isLowerOrEqualThan(NumberUtility::plus((float) $orderTotal, $paymentFee->getPaymentFeeTaxIncl()), 0)) {
             return false;
         }
 
