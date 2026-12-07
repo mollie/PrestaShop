@@ -77,13 +77,16 @@ class Mollie extends PaymentModule
     /** @var \Mollie\Api\MollieApiClient|null */
     private $api = null;
 
+    /** @var string|null the key $api was built with */
+    private $apiKey;
+
     /** @var bool */
     private $apiForSubscription = false;
 
     /** @var array<string, string> */
     private $transactionApiKeyRefs = [];
 
-    /** @var array<string, MollieApiClient> */
+    /** @var array<string, array{0: MollieApiClient, 1: string}> */
     private $transactionClients = [];
 
     /** @var bool|null */
@@ -160,11 +163,24 @@ class Mollie extends PaymentModule
 
     public function getApiClient(?int $shopId = null, bool $subscriptionOrder = false): ?MollieApiClient
     {
-        if (!$this->api || ($subscriptionOrder && !$this->apiForSubscription)) {
+        if ($this->api && $this->apiKey && $subscriptionOrder !== $this->apiForSubscription) {
+            /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
+            $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
+            $this->useApiClient($clientProvider->getForApiKey($this->apiKey, $subscriptionOrder), $this->apiKey, $subscriptionOrder);
+        }
+
+        if (!$this->api) {
             $this->setApiKey($shopId, $subscriptionOrder);
         }
 
         return $this->api;
+    }
+
+    private function useApiClient(?MollieApiClient $client, ?string $apiKey, bool $subscriptionOrder): void
+    {
+        $this->api = $client;
+        $this->apiKey = $client ? $apiKey : null;
+        $this->apiForSubscription = $subscriptionOrder;
     }
 
     /**
@@ -176,8 +192,8 @@ class Mollie extends PaymentModule
         $cacheKey = $transactionId . ($subscriptionOrder ? ':sub' : '');
 
         if (isset($this->transactionClients[$cacheKey])) {
-            $this->api = $this->transactionClients[$cacheKey];
-            $this->apiForSubscription = $subscriptionOrder;
+            [$client, $apiKey] = $this->transactionClients[$cacheKey];
+            $this->useApiClient($client, $apiKey, $subscriptionOrder);
 
             return;
         }
@@ -189,21 +205,27 @@ class Mollie extends PaymentModule
         /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
         $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
 
+        $apiKey = null;
+
         try {
             $apiKey = $clientProvider->resolveApiKeyForTransaction($transactionId, $subscriptionOrder);
             $client = $apiKey ? $clientProvider->getForApiKey($apiKey, $subscriptionOrder) : null;
         } catch (\Throwable $e) {
             \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance()->handle($e, $e->getCode(), false);
+            $client = null;
+        }
+
+        if (!$client) {
+            // Never keep a client built earlier in the request for another order or shop.
+            $shopId = $clientProvider->resolveShopIdForTransaction($transactionId);
+            $this->useApiClient($clientProvider->getForShop($shopId, $subscriptionOrder), $clientProvider->resolveApiKeyForShop($shopId), $subscriptionOrder);
 
             return;
         }
 
-        if ($client) {
-            $this->api = $client;
-            $this->apiForSubscription = $subscriptionOrder;
-            $this->transactionClients[$cacheKey] = $client;
-            $this->transactionApiKeyRefs[$transactionId] = \Mollie\Utility\ApiKeyReferenceUtility::fromApiKey((string) $apiKey);
-        }
+        $this->useApiClient($client, $apiKey, $subscriptionOrder);
+        $this->transactionClients[$cacheKey] = [$client, $apiKey];
+        $this->transactionApiKeyRefs[$transactionId] = \Mollie\Utility\ApiKeyReferenceUtility::fromApiKey((string) $apiKey);
     }
 
     public function getApiKeyRefForTransaction(string $transactionId): ?string
@@ -1978,8 +2000,7 @@ class Mollie extends PaymentModule
         $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
 
         try {
-            $this->api = $clientProvider->getForShop($shopId, $subscriptionOrder);
-            $this->apiForSubscription = $subscriptionOrder;
+            $this->useApiClient($clientProvider->getForShop($shopId, $subscriptionOrder), $clientProvider->resolveApiKeyForShop($shopId), $subscriptionOrder);
         } catch (\Mollie\Api\Exceptions\IncompatiblePlatform $e) {
             $errorHandler = \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance();
             $errorHandler->handle($e, $e->getCode(), false);

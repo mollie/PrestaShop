@@ -132,6 +132,13 @@ class MollieApiClientProvider
         return $firstUsableKey;
     }
 
+    public function resolveShopIdForTransaction(string $transactionId): ?int
+    {
+        $payment = $this->paymentMethodRepository->getPaymentBy('transaction_id', $transactionId);
+
+        return $this->resolveShopIdFromPayment(is_array($payment) ? $payment : []);
+    }
+
     /**
      * @param string[] $apiKeys
      */
