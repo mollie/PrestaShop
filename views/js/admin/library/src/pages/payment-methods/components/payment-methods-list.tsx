@@ -232,6 +232,8 @@ export default function PaymentMethodsPage() {
       if (response.success) {
         // Show success notification FIRST (before any updates)
         showNotification({ message: response.message || t('settingsSavedSuccessfully'), type: 'success' })
+        // The server already holds these values even if the refetch below fails
+        setSavedSettings(prev => ({ ...prev, [methodId]: method.settings }))
 
         // Reload ONLY the saved payment method data from server to ensure fresh state
         // This is more efficient than reloading all methods

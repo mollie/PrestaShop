@@ -142,6 +142,15 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
   // Track last user-edited field to prevent circular updates
   const lastUserEditedFieldRef = useRef<'incl' | 'excl' | null>(null);
   const taxCalcTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Bumped on Discard so a tax calculation still in flight does not write the discarded fee back
+  const discardCountRef = useRef(0);
+
+  const discardSettings = () => {
+    lastUserEditedFieldRef.current = null;
+    if (taxCalcTimeoutRef.current) clearTimeout(taxCalcTimeoutRef.current);
+    discardCountRef.current += 1;
+    onDiscardSettings();
+  }
 
   // Tax calculation function - mirrors legacy validation.js:109-142
   const calculateTax = async (changedField: 'incl' | 'excl' | 'taxGroup') => {
@@ -152,6 +161,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
     if (!fixedFeeTaxIncl && !fixedFeeTaxExcl) return;
 
     setIsCalculatingTax(true);
+    const discardCount = discardCountRef.current;
 
     try {
       // When tax group changes, use whichever field has a value
@@ -176,6 +186,8 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
         taxExclToSend,
         taxGroup
       );
+
+      if (discardCount !== discardCountRef.current) return;
 
       if (!response.error && response.paymentFeeTaxIncl && response.paymentFeeTaxExcl) {
         onUpdateSettings({
@@ -806,12 +818,15 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
                       const { fixedFeeTaxExcl } = method.settings.paymentFees;
 
                       if (fixedFeeTaxExcl && fixedFeeTaxExcl !== '0' && taxGroup && taxGroup !== '0') {
+                        const discardCount = discardCountRef.current;
                         try {
                           const response = await paymentMethodsApiService.calculatePaymentFeeTax(
                             '0', // Send 0 for tax incl to force calculation from tax excl
                             fixedFeeTaxExcl,
                             taxGroup
                           );
+
+                          if (discardCount !== discardCountRef.current) return;
 
                           if (!response.error && response.paymentFeeTaxIncl && response.paymentFeeTaxExcl) {
                             onUpdateSettings({
@@ -988,7 +1003,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
         <div className="flex items-center gap-3">
           <button
             data-testid={`payment-method-${method.id}-discard`}
-            onClick={onDiscardSettings}
+            onClick={discardSettings}
             disabled={isSaving || !isDirty}
             className={cn(
               "px-6 py-2 text-sm font-medium rounded-md transition-colors max-md:flex-1",

@@ -125,3 +125,52 @@ test('on a phone the footer buttons fit inside the footer', async ({ page }) => 
     expect(button.x + button.width).toBeLessThanOrEqual(footer.x + footer.width);
   }
 });
+
+test('a fee tax calculation still running does not bring back discarded values', async ({ page }) => {
+  const id = await openFirstCard(page);
+  const card = page.getByTestId(`payment-method-${id}`);
+  const status = page.getByTestId(`payment-method-${id}-save-status`);
+
+  // Hold the calculation so it answers only after Discard was clicked.
+  let held = 0;
+  await page.route(
+    () => true,
+    async (route) => {
+      if (!(route.request().postData() ?? '').includes('updateFixedPaymentFeePrice')) return route.fallback();
+      held += 1;
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      await route.fulfill({ json: { error: false, paymentFeeTaxIncl: '12.00', paymentFeeTaxExcl: '9.92' } });
+    }
+  );
+
+  // The calculation only runs with a tax rules group, and a test shop may have none.
+  await page.evaluate(() => {
+    const config = (window as unknown as { molliePaymentMethodsConfig: { taxRulesGroups: unknown[] } }).molliePaymentMethodsConfig;
+    config.taxRulesGroups = [{ value: '999', label: 'Test VAT' }];
+  });
+
+  await card.getByRole('button', { name: 'Payment fees' }).click();
+  const feeType = card.getByRole('button', { name: /No fee|Fixed fee|Percentage fee|Combined fee/ }).first();
+  if (!/Fixed fee|Combined fee/.test(await feeType.innerText())) {
+    await feeType.click();
+    await card.getByRole('button', { name: 'Fixed fee', exact: true }).last().click();
+  }
+
+  const taxGroup = card.locator('div', { has: page.getByText('Tax rules group for fixed fee', { exact: true }) }).locator('> div > button').first();
+  if ((await taxGroup.innerText()).trim() !== 'Test VAT') {
+    await taxGroup.click();
+    await card.getByRole('button', { name: 'Test VAT', exact: true }).click();
+  }
+
+  const calculation = page.waitForRequest((r) => (r.postData() ?? '').includes('updateFixedPaymentFeePrice'));
+  await card.getByPlaceholder('0.00').first().fill('12');
+  await expect(status).toContainText('unsaved changes');
+
+  // Clicking Discard blurs the fee field, which starts the calculation.
+  await page.getByTestId(`payment-method-${id}-discard`).click();
+  await calculation;
+  await page.waitForTimeout(2_500);
+  expect(held).toBeGreaterThan(0);
+
+  await expect(status).toHaveText(/All changes saved/);
+});

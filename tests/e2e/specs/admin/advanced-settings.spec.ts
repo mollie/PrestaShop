@@ -20,11 +20,13 @@ test('advanced settings page renders its sections and saves', async ({ page }) =
 
   await debugMode.locator('.toggle-slider').click();
   await settings.save();
-  await settings.expectSavedSuccessfully();
-  await expect(status).toHaveText(/All changes saved/);
-
-  await debugMode.locator('.toggle-slider').click();
-  await settings.save();
+  try {
+    await settings.expectSavedSuccessfully();
+    await expect(status).toHaveText(/All changes saved/);
+  } finally {
+    await debugMode.locator('.toggle-slider').click();
+    await settings.save();
+  }
   await expect(status).toHaveText(/All changes saved/);
 });
 
