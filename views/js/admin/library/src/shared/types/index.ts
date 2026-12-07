@@ -159,6 +159,9 @@ export interface MolliePaymentMethodsTranslations {
   // Actions
   save: string;
   saving: string;
+  discard: string;
+  methodUnsavedChanges: string;
+  allChangesSaved: string;
   loadingMethods: string;
   loadingError: string;
   saveSettings: string;
@@ -320,6 +323,11 @@ export interface MollieAdvancedSettingsTranslations {
   loadError: string;
   multistoreRestrictedTitle: string;
   multistoreRestrictedMessage: string;
+  unsavedChanges: string;
+  allChangesSaved: string;
+  discard: string;
+  oneSettingChanged: string;
+  settingsChanged: string;
 }
 
 // Extend global Window interface

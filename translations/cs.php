@@ -666,6 +666,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_756afe30c6e6df
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c8a59e7135a20b362f9c768b09454fdb'] = 'Zavřít';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_82b42e286db6dd9fcc69cd88157ef0f6'] = 'Novinka: Express checkout';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_1a31804ef0d9f385324fb8c9b3a55495'] = 'Novinka: Google Pay express';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d94b42030b9785fd754d5c1754961269'] = 'Zahodit';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_136441f5bb4755a20cf21747423b403c'] = '%s: neuložené změny';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Všechny změny uloženy';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_eb4c6f94efd55bbd1876df96448e2c60'] = 'Express checkout (beta)';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0b06e7a6a8fdd7ebb1538faf7582aab8'] = 'Mollie Express Component';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0122b5b00af3de8e066e55c4d5afea6f'] = 'Zobrazte Apple Pay, Google Pay a PayPal jako tlačítka pro rychlou platbu v horní části pokladny, aby zákazníci mohli zaplatit jedním klepnutím. Na stránce Platební metody vyberte, která tlačítka se zobrazí.';
@@ -673,6 +676,11 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d8d0950b07b5
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cd0a7141acd267dddc63b99afd8f34a6'] = 'Namapováno %s z %s stavů';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_51523256f7c0583870d9304f6560341e'] = 'Zapnuto %s z %s e-mailů';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_fe1a8f570baa07aad594712eda82e45a'] = 'Jeden z vybraných stavů objednávky už v tomto obchodě neexistuje. Vyberte jiný stav a uložte znovu.';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_c227ad77f168e7fd3e21583b324eddf4'] = 'Neuložené změny';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Všechny změny uloženy';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d94b42030b9785fd754d5c1754961269'] = 'Zahodit';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0a544af560fe498b90bf16d94090e308'] = '1 změněné nastavení';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4f251b659885420ff9a9334d36b35326'] = 'Změněná nastavení: %s';
 $_MODULE['<{mollie}prestashop>payment_history_6ecdeeece7dc4ee366197ea2e4b6b778'] = 'Historie plateb';
 $_MODULE['<{mollie}prestashop>payment_history_2a2d2c75ec43014500ef2d5f400cf7d1'] = 'Zatím žádné události';
 $_MODULE['<{mollie}prestashop>payment_history_b02dca32aecc6f71310f9e914757d56f'] = 'Reference Mollie';

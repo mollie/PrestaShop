@@ -149,8 +149,11 @@ async function setLogoDisplayThroughTheBackOffice(page: Page, setting: string): 
   const label = { hide: /^hide$/i, normal: /^normal$/i, big: /^big$/i }[setting]!;
   await section.locator('.btn-group-item').filter({ hasText: label }).first().click();
 
-  await settings.save();
-  await settings.expectSavedSuccessfully();
+  // Already the stored value: nothing changed, so Save stays disabled.
+  if (await page.getByTestId('advanced-settings-save').isEnabled()) {
+    await settings.save();
+    await settings.expectSavedSuccessfully();
+  }
 
   expect(
     getGlobalConfig(IMAGES_KEY),

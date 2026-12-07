@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 import { Input } from "../../../shared/components/ui/input"
 import { Label } from "../../../shared/components/ui/label"
 import { Switch } from "../../../shared/components/ui/switch"
@@ -34,6 +34,8 @@ interface PaymentMethodSettingsProps {
   onlyOrderMethods: string[]
   onUpdateSettings: (settings: Partial<PaymentMethod["settings"]>) => void
   onSaveSettings: () => void
+  isDirty?: boolean
+  onDiscardSettings: () => void
   isSaving?: boolean
 }
 
@@ -114,7 +116,7 @@ function RadioSelect({ value, onValueChange, options, placeholder, className }: 
 
 const EXPRESS_BUTTON_METHODS = ["applepay", "creditcard", "paypal"]
 
-export function PaymentMethodSettings({ method, countries, carriers, showApplePayLiveKeyWarning = false, expressComponentEnabled = false, isTestMode = false, customerGroups, languages, onlyPaymentsMethods, onlyOrderMethods, onUpdateSettings, onSaveSettings, isSaving = false }: PaymentMethodSettingsProps) {
+export function PaymentMethodSettings({ method, countries, carriers, showApplePayLiveKeyWarning = false, expressComponentEnabled = false, isTestMode = false, customerGroups, languages, onlyPaymentsMethods, onlyOrderMethods, onUpdateSettings, onSaveSettings, isDirty = false, onDiscardSettings, isSaving = false }: PaymentMethodSettingsProps) {
   const { t } = usePaymentMethodsTranslations()
 
   const forcePaymentsApi = onlyPaymentsMethods.includes(method.id)
@@ -127,6 +129,15 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
   const [showOrderRestrictions, setShowOrderRestrictions] = useState(false)
   const [showApplePay, setShowApplePay] = useState(false)
   const [isCalculatingTax, setIsCalculatingTax] = useState(false)
+  const [footerPinned, setFooterPinned] = useState(false)
+  const footerObserver = useRef<IntersectionObserver | null>(null)
+  // The footer sits at bottom: -1px, so it is cut by one pixel exactly while it is stuck to the viewport.
+  const footerRef = useCallback((node: HTMLDivElement | null) => {
+    footerObserver.current?.disconnect()
+    if (!node) return
+    footerObserver.current = new IntersectionObserver(([entry]) => setFooterPinned(entry.intersectionRatio < 1), { threshold: [1] })
+    footerObserver.current.observe(node)
+  }, [])
 
   // Track last user-edited field to prevent circular updates
   const lastUserEditedFieldRef = useRef<'incl' | 'excl' | null>(null);
@@ -958,19 +969,49 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
       </div>
 
       {/* Save Button */}
-      <div className="flex justify-end pt-6 border-t">
-        <button
-          data-testid={`payment-method-${method.id}-save`}
-          onClick={onSaveSettings}
-          disabled={isSaving}
-          className={cn(
-            "px-6 py-2 text-sm font-medium rounded-md transition-colors",
-            "bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed",
-            isSaving && "bg-blue-500"
-          )}
-        >
-          {isSaving ? t('saving') : t('save')}
-        </button>
+      <div
+        ref={footerRef}
+        data-pinned={footerPinned}
+        className={cn(
+          // Bleeds over the card padding (p-4 inside the card's py-6) so at rest it closes the card
+          "sticky -bottom-px z-10 -mx-4 -mb-10 px-4 py-3 bg-card border-t transition-shadow duration-200 ease-out",
+          "flex items-center justify-between gap-4 max-md:flex-col max-md:items-stretch max-md:gap-2.5",
+          footerPinned ? "shadow-[0_-6px_16px_-6px_rgba(15,23,42,0.18)]" : "rounded-b-[calc(var(--radius)+3px)]",
+        )}
+      >
+        <div data-testid={`payment-method-${method.id}-save-status`} className="flex items-center gap-2 text-sm text-slate-500">
+          <span className={cn("size-2 shrink-0 rounded-full", isDirty ? "bg-amber-500 ring-3 ring-amber-500/20" : "bg-slate-400")} />
+          {isDirty
+            ? <span className="font-semibold text-slate-800">{t('methodUnsavedChanges', method.name)}</span>
+            : <span>{t('allChangesSaved')}</span>}
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            data-testid={`payment-method-${method.id}-discard`}
+            onClick={onDiscardSettings}
+            disabled={isSaving || !isDirty}
+            className={cn(
+              "px-6 py-2 text-sm font-medium rounded-md transition-colors max-md:flex-1",
+              "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
+            )}
+          >
+            {t('discard')}
+          </button>
+          <button
+            data-testid={`payment-method-${method.id}-save`}
+            onClick={onSaveSettings}
+            disabled={isSaving || !isDirty}
+            className={cn(
+              "px-6 py-2 text-sm font-medium rounded-md transition-colors max-md:flex-1",
+              "bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
+              isSaving && "bg-blue-500"
+            )}
+          >
+            {isSaving ? t('saving') : t('save')}
+          </button>
+        </div>
       </div>
     </div>
   )

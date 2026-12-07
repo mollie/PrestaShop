@@ -50,6 +50,7 @@ export default function PaymentMethodsPage() {
   const notificationIdRef = useRef(0)
   const [enabledMethods, setEnabledMethods] = useState<PaymentMethod[]>([])
   const [disabledMethods, setDisabledMethods] = useState<PaymentMethod[]>([])
+  const [savedSettings, setSavedSettings] = useState<Record<string, PaymentMethod["settings"]>>({})
   const [countries, setCountries] = useState<Country[]>([])
   const [carriers, setCarriers] = useState<Carrier[]>([])
   const [customerGroups, setCustomerGroups] = useState<CustomerGroup[]>([])
@@ -94,6 +95,7 @@ export default function PaymentMethodsPage() {
 
         setEnabledMethods(enabled)
         setDisabledMethods(disabled)
+        setSavedSettings(Object.fromEntries(methods.map((m) => [m.id, m.settings])))
         setCountries(response.data.countries || [])
         setCarriers(response.data.carriers || [])
         setCustomerGroups(response.data.customerGroups || [])
@@ -153,6 +155,20 @@ export default function PaymentMethodsPage() {
     } else {
       setDisabledMethods(updateMethods(disabledMethods))
     }
+  }
+
+  const isMethodDirty = (method: PaymentMethod) =>
+    method.id in savedSettings && JSON.stringify(method.settings) !== JSON.stringify(savedSettings[method.id])
+
+  const discardMethodSettings = (id: string) => {
+    const updateMethods = (methods: PaymentMethod[]) =>
+      methods.map((method) => (method.id === id ? { ...method, settings: savedSettings[id] } : method))
+
+    if (activeTab === "enabled") {
+      setEnabledMethods(updateMethods(enabledMethods))
+      return
+    }
+    setDisabledMethods(updateMethods(disabledMethods))
   }
 
   const handleReorder = async (newMethods: PaymentMethod[]) => {
@@ -227,6 +243,7 @@ export default function PaymentMethodsPage() {
           if (freshMethod) {
             // Preserve the expanded state after save
             freshMethod.isExpanded = true
+            setSavedSettings(prev => ({ ...prev, [methodId]: freshMethod.settings }))
 
             // Update method and move between tabs based on enabled status
             if (freshMethod.settings.enabled) {
@@ -419,6 +436,8 @@ export default function PaymentMethodsPage() {
           onToggleExpanded={toggleExpanded}
           onUpdateSettings={updateMethodSettings}
           onSaveSettings={saveMethodSettings}
+          isMethodDirty={isMethodDirty}
+          onDiscardSettings={discardMethodSettings}
           onReorder={handleReorder}
           savingMethodId={savingMethodId || undefined}
           isDragEnabled={activeTab === "enabled" && !isReorderingSaving}
