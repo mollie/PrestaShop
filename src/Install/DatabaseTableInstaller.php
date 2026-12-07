@@ -215,7 +215,23 @@ final class DatabaseTableInstaller implements InstallerInterface
             return false;
         }
 
+        if (!$this->addApiKeyRefColumn()) {
+            return false;
+        }
+
         return $this->addPaymentOverviewIndexes();
+    }
+
+    private function addApiKeyRefColumn(): bool
+    {
+        if ($this->columnExists('mollie_payments', 'api_key_ref')) {
+            return true;
+        }
+
+        return (bool) Db::getInstance()->execute('
+            ALTER TABLE `' . _DB_PREFIX_ . 'mollie_payments`
+            ADD COLUMN `api_key_ref` VARCHAR(32) DEFAULT NULL;
+        ');
     }
 
     private function addMandateIdColumn(): bool

@@ -34,11 +34,13 @@ function upgrade_module_6_5_0($module)
                AND column_name = "api_key_ref";'
         );
 
-        if (!$columnExists) {
-            Db::getInstance()->execute(
-                'ALTER TABLE `' . _DB_PREFIX_ . 'mollie_payments`
-                 ADD COLUMN `api_key_ref` VARCHAR(32) DEFAULT NULL AFTER `mandate_id`;'
-            );
+        $columnAdded = $columnExists || Db::getInstance()->execute(
+            'ALTER TABLE `' . _DB_PREFIX_ . 'mollie_payments`
+             ADD COLUMN `api_key_ref` VARCHAR(32) DEFAULT NULL AFTER `mandate_id`;'
+        );
+
+        if (!$columnAdded) {
+            throw new Exception('Could not add the api_key_ref column to mollie_payments.');
         }
 
         return (bool) Db::getInstance()->execute('
