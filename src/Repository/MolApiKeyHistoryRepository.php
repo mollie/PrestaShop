@@ -30,14 +30,6 @@ class MolApiKeyHistoryRepository extends AbstractRepository implements MolApiKey
         return null !== $this->findOneBy(['id_shop' => $shopId, 'api_key_ref' => $apiKeyRef]);
     }
 
-    public function findLatestByReference(string $apiKeyRef): ?\MolApiKeyHistory
-    {
-        /** @var \MolApiKeyHistory|false $entry */
-        $entry = $this->newestFirst(['api_key_ref' => $apiKeyRef])->getFirst();
-
-        return $entry ?: null;
-    }
-
     public function findByShop(int $shopId): array
     {
         return $this->newestFirst(['id_shop' => $shopId])->getResults();

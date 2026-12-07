@@ -83,7 +83,6 @@ class MollieApiClientProviderTest extends TestCase
     {
         $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::CURRENT_KEY));
         $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
-        $this->apiKeyHistoryService->expects($this->never())->method('findByReference');
 
         $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
 
@@ -91,22 +90,37 @@ class MollieApiClientProviderTest extends TestCase
         self::assertSame([], $this->probedKeys);
     }
 
-    public function testOrderMadeWithAReplacedKeyUsesTheKeyFromHistoryWithoutAnApiCall(): void
+    public function testOrderMadeWithAKeyRotatedInTheSameProfileAndDeletedInMollieUsesTheCurrentKey(): void
     {
-        $oldRef = ApiKeyReferenceUtility::fromApiKey(self::OLD_KEY);
-        $this->givenPayment($oldRef);
-        $this->apiKeyHistoryService->method('findByReference')->with($oldRef)->willReturn(self::OLD_KEY);
+        $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::OLD_KEY));
+        $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
+        $this->keysWithAccess = [self::CURRENT_KEY];
+        $this->paymentMethodRepository->expects($this->never())->method('updateApiKeyRef');
+
+        $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
+
+        self::assertSame($this->clientFor(self::CURRENT_KEY), $client);
+        self::assertSame([self::CURRENT_KEY], $this->probedKeys);
+    }
+
+    public function testOrderMadeWithAKeyOfAnotherProfileUsesTheKeyFromHistory(): void
+    {
+        $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::OLD_KEY));
+        $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_KEY]);
+        $this->keysWithAccess = [self::OLD_KEY];
+        $this->paymentMethodRepository->expects($this->never())->method('updateApiKeyRef');
 
         $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
 
         self::assertSame($this->clientFor(self::OLD_KEY), $client);
-        self::assertSame([], $this->probedKeys);
+        self::assertSame([self::CURRENT_KEY, self::OLD_KEY], $this->probedKeys);
     }
 
-    public function testOldLiveKeyIsUsedWhileTheShopIsInTestMode(): void
+    public function testOldLiveKeyFromHistoryIsUsedWhileTheShopIsInTestMode(): void
     {
         $this->givenPayment(ApiKeyReferenceUtility::fromApiKey(self::OLD_LIVE_KEY));
-        $this->apiKeyHistoryService->method('findByReference')->willReturn(self::OLD_LIVE_KEY);
+        $this->apiKeyHistoryService->method('findForShop')->willReturn([self::OLD_LIVE_KEY]);
+        $this->keysWithAccess = [self::OLD_LIVE_KEY];
 
         $client = $this->createProvider()->getForTransaction(self::TRANSACTION_ID);
 

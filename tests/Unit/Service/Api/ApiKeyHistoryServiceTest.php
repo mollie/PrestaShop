@@ -73,11 +73,4 @@ class ApiKeyHistoryServiceTest extends TestCase
 
         self::assertSame([self::API_KEY], (new ApiKeyHistoryService($this->repository))->findForShop(1));
     }
-
-    public function testFindByReferenceReturnsNullWhenUnknown(): void
-    {
-        $this->repository->method('findLatestByReference')->willReturn(null);
-
-        self::assertNull((new ApiKeyHistoryService($this->repository))->findByReference('unknown'));
-    }
 }

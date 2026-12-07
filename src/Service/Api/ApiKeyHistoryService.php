@@ -59,17 +59,6 @@ class ApiKeyHistoryService
         $this->repository->persist($entry);
     }
 
-    public function findByReference(string $apiKeyRef): ?string
-    {
-        $entry = $this->repository->findLatestByReference($apiKeyRef);
-
-        if (!$entry) {
-            return null;
-        }
-
-        return $this->decrypt($entry);
-    }
-
     /**
      * @return string[] newest first
      */

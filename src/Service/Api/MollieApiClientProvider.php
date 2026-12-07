@@ -74,11 +74,13 @@ class MollieApiClientProvider
     /**
      * Build the API client for an existing transaction, using the key that created it.
      *
-     * An order with a stored key reference gets the matching key straight away: the
-     * shop's current key, or a key the shop used before (kept in the key history).
-     * An order without one (created before references were stored) or whose key is
-     * no longer known gets the first candidate that can read the transaction, and
-     * the reference is then stored so the next lookup is direct.
+     * An order whose stored key reference matches a key configured in the shop gets
+     * that key straight away. Any other order gets the first candidate that can
+     * read the transaction: the current key first, so an order made with a key that
+     * was rotated within the same profile (and may since be deleted in Mollie) uses
+     * the new key, then the keys kept in the key history. An order without a
+     * reference (created before references were stored) then gets the reference of
+     * the key that worked, so the next lookup is direct.
      */
     public function getForTransaction(string $transactionId, bool $subscriptionOrder = false): ?MollieApiClient
     {
@@ -88,7 +90,7 @@ class MollieApiClientProvider
         $shopId = $this->resolveShopIdFromPayment($payment);
         $storedRef = !empty($payment['api_key_ref']) ? (string) $payment['api_key_ref'] : null;
 
-        $ownerKey = $storedRef ? $this->findApiKeyByReference($shopId, $storedRef) : null;
+        $ownerKey = $storedRef ? $this->findConfiguredApiKeyByReference($shopId, $storedRef) : null;
 
         if ($ownerKey) {
             return $this->getForApiKey($ownerKey, $subscriptionOrder);
@@ -130,7 +132,7 @@ class MollieApiClientProvider
         return $firstUsableClient;
     }
 
-    private function findApiKeyByReference(?int $shopId, string $apiKeyRef): ?string
+    private function findConfiguredApiKeyByReference(?int $shopId, string $apiKeyRef): ?string
     {
         foreach ($this->getConfiguredApiKeys($shopId) as $apiKey) {
             if ($this->getApiKeyReference($apiKey) === $apiKeyRef) {
@@ -138,7 +140,7 @@ class MollieApiClientProvider
             }
         }
 
-        return $this->apiKeyHistoryService->findByReference($apiKeyRef);
+        return null;
     }
 
     /**

@@ -22,8 +22,6 @@ interface MolApiKeyHistoryRepositoryInterface extends ReadOnlyRepositoryInterfac
 {
     public function existsForShop(int $shopId, string $apiKeyRef): bool;
 
-    public function findLatestByReference(string $apiKeyRef): ?\MolApiKeyHistory;
-
     /**
      * @return \MolApiKeyHistory[] newest first
      */
