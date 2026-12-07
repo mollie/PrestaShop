@@ -77,6 +77,9 @@ class Mollie extends PaymentModule
     /** @var \Mollie\Api\MollieApiClient|null */
     private $api = null;
 
+    /** @var bool */
+    private $apiForSubscription = false;
+
     /** @var string */
     public static $selectedApi;
 
@@ -148,7 +151,7 @@ class Mollie extends PaymentModule
 
     public function getApiClient(?int $shopId = null, bool $subscriptionOrder = false): ?MollieApiClient
     {
-        if (!$this->api) {
+        if (!$this->api || ($subscriptionOrder && !$this->apiForSubscription)) {
             $this->setApiKey($shopId, $subscriptionOrder);
         }
 
@@ -156,35 +159,38 @@ class Mollie extends PaymentModule
     }
 
     /**
-     * Point the API client at the key that owns a given transaction's payment
-     * (the shop that created it). Used before acting on existing orders so that,
-     * in a multistore setup, refunds/captures/shipments use the correct key
-     * instead of whatever shop is the current context.
+     * Point the API client at the key that owns a given transaction's payment, so
+     * actions on an existing order use that key instead of the current shop's.
      */
     public function setApiClientForTransaction(string $transactionId, bool $subscriptionOrder = false): void
     {
+        if ($this->needsUpgrade()) {
+            return;
+        }
+
         /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
         $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
 
         try {
             $client = $clientProvider->getForTransaction($transactionId, $subscriptionOrder);
-        } catch (\Mollie\Api\Exceptions\IncompatiblePlatform $e) {
-            // Mirror setApiKey(): keep whatever client is already set and let the
-            // caller proceed rather than surfacing a fatal from client creation.
-            $errorHandler = \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance();
-            $errorHandler->handle($e, $e->getCode(), false);
-
-            return;
-        } catch (\Exception $e) {
-            $errorHandler = \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance();
-            $errorHandler->handle($e, $e->getCode(), false);
+        } catch (\Throwable $e) {
+            \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance()->handle($e, $e->getCode(), false);
 
             return;
         }
 
         if ($client) {
             $this->api = $client;
+            $this->apiForSubscription = $subscriptionOrder;
         }
+    }
+
+    private function needsUpgrade(): bool
+    {
+        /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
+        $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
+
+        return (bool) Tools::version_compare($this->version, $moduleRepository->getModuleDatabaseVersion($this->name), '>');
     }
 
     private function loadEnv()
@@ -1939,16 +1945,10 @@ class Mollie extends PaymentModule
 
     private function setApiKey(?int $shopId = null, bool $subscriptionOrder = false): void
     {
-        /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
-        $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
-
         /** @var LoggerInterface $logger */
         $logger = $this->getService(LoggerInterface::class);
 
-        $moduleDatabaseVersion = $moduleRepository->getModuleDatabaseVersion($this->name);
-        $needsUpgrade = Tools::version_compare($this->version, $moduleDatabaseVersion, '>');
-
-        if ($needsUpgrade) {
+        if ($this->needsUpgrade()) {
             $logger->info('Please upgrade Mollie module');
 
             return;
@@ -1960,9 +1960,8 @@ class Mollie extends PaymentModule
         $environment = (int) Configuration::get(Mollie\Config\Config::MOLLIE_ENVIRONMENT);
 
         try {
-            // Key selection is centralised in the provider (multistore per-shop
-            // resolution; per-order keys go through setApiClientForTransaction()).
             $this->api = $clientProvider->getForShop($shopId, $subscriptionOrder);
+            $this->apiForSubscription = $subscriptionOrder;
         } catch (\Mollie\Api\Exceptions\IncompatiblePlatform $e) {
             $errorHandler = \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance();
             $errorHandler->handle($e, $e->getCode(), false);
