@@ -40,6 +40,7 @@ use Mollie\Service\ShipService;
 use Mollie\ServiceProvider\LeagueServiceContainerProvider;
 use Mollie\Subscription\Config\Config as SubscriptionConfig;
 use Mollie\Subscription\Handler\CustomerAddressUpdateHandler;
+use Mollie\Subscription\Handler\SubscriptionPaymentOptionsHandler;
 use Mollie\Subscription\Handler\UpdateSubscriptionCarrierHandler;
 use Mollie\Subscription\Install\AttributeInstaller;
 use Mollie\Subscription\Install\DatabaseTableInstaller;
@@ -1029,6 +1030,19 @@ class Mollie extends PaymentModule
 
             return false;
         }
+    }
+
+    /**
+     * PS 8.0+ only, 1.7 does not have this hook.
+     *
+     * @param array{paymentOptions: array<string, array>} $params
+     */
+    public function hookActionPresentPaymentOptions(array $params): void
+    {
+        /** @var SubscriptionPaymentOptionsHandler $subscriptionPaymentOptionsHandler */
+        $subscriptionPaymentOptionsHandler = $this->getService(SubscriptionPaymentOptionsHandler::class);
+
+        $params['paymentOptions'] = $subscriptionPaymentOptionsHandler->handle($params['paymentOptions'], $this->context->cart);
     }
 
     /**
