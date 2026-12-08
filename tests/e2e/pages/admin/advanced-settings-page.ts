@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
 import { dismissInvalidTokenWall } from '../../helpers/orders';
+import { adminUrl } from '../../helpers/env';
 
 export class AdvancedSettingsPage {
   constructor(private page: Page) {}
 
   async goto() {
-    await this.page.goto('/admin1/index.php?controller=AdminMollieAdvancedSettings');
+    await this.page.goto(adminUrl('/index.php?controller=AdminMollieAdvancedSettings'));
     await dismissInvalidTokenWall(this.page);
     await this.page.locator('#mollie-advanced-settings-root').waitFor({ timeout: 30_000 });
   }

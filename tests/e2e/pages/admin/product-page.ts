@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { adminUrl } from '../../helpers/env';
 
 /**
  * PrestaShop 8's product page ("products-v2"), only as far as the subscription
@@ -15,7 +16,7 @@ export class AdminProductPage {
   constructor(private page: Page) {}
 
   async goto(productId: number) {
-    await this.page.goto(`/admin1/index.php?controller=AdminProducts&id_product=${productId}&updateproduct`);
+    await this.page.goto(adminUrl(`/index.php?controller=AdminProducts&id_product=${productId}&updateproduct`));
     // The page redirects to its Symfony route; the type badge is the first
     // thing that proves the editor itself (not a login or a 500) rendered.
     await this.page.locator('.product-type-preview').waitFor({ timeout: 30_000 });
