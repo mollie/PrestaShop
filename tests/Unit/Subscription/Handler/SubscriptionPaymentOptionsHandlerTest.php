@@ -52,6 +52,18 @@ class SubscriptionPaymentOptionsHandlerTest extends BaseTestCase
         $this->assertSame($freeOrderOptions, $result);
     }
 
+    public function testItSkipsCartCheckWhenOnlyMollieOptionsArePresented(): void
+    {
+        $validator = $this->mock(SubscriptionOrderValidator::class);
+        $validator->expects($this->never())->method('validate');
+        $handler = new SubscriptionPaymentOptionsHandler($validator);
+        $mollieOptions = ['mollie' => ['card']];
+
+        $result = $handler->handle($mollieOptions, $this->cart);
+
+        $this->assertSame($mollieOptions, $result);
+    }
+
     private function subscriptionOrderValidator(bool $isSubscriptionCart): SubscriptionOrderValidator
     {
         $validator = $this->mock(SubscriptionOrderValidator::class);

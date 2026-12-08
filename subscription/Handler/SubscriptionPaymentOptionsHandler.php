@@ -44,13 +44,19 @@ class SubscriptionPaymentOptionsHandler
      */
     public function handle(array $paymentOptions, Cart $cart): array
     {
+        $allowedOptions = array_intersect_key($paymentOptions, [
+            Config::MOLLIE_MODULE_NAME => true,
+            self::FREE_ORDER_MODULE_NAME => true,
+        ]);
+
+        if (count($allowedOptions) === count($paymentOptions)) {
+            return $paymentOptions;
+        }
+
         if (!$this->subscriptionOrderValidator->validate($cart)) {
             return $paymentOptions;
         }
 
-        return array_intersect_key($paymentOptions, [
-            Config::MOLLIE_MODULE_NAME => true,
-            self::FREE_ORDER_MODULE_NAME => true,
-        ]);
+        return $allowedOptions;
     }
 }
