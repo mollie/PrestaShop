@@ -17,6 +17,7 @@ use Mollie\Api\Resources\Capture;
 use Mollie\Api\Resources\Payment;
 use Mollie\Config\Config;
 use Mollie\Utility\NumberUtility;
+use Mollie\Utility\OrderStatusUtility;
 use Mollie\Utility\TextFormatUtility;
 use Mollie\Utility\TransactionUtility;
 
@@ -27,7 +28,6 @@ if (!defined('_PS_VERSION_')) {
 class CaptureService
 {
     const FILE_NAME = 'CaptureService';
-    private const CAPTURE_STATUS_FAILED = 'failed';
 
     /** @var Mollie */
     private $module;
@@ -201,13 +201,17 @@ class CaptureService
         ];
     }
 
+    /**
+     * Counts what Mollie has settled plus this capture. A capture still pending is picked up by the webhook.
+     */
     private function updateOrderStatusAfterCapture(int $orderId, Payment $payment, Capture $capture): void
     {
-        $capturedTotal = $this->getCapturedTotal($orderId, $payment, $capture);
+        $capturedBefore = isset($payment->amountCaptured->value) ? (float) $payment->amountCaptured->value : 0.0;
+        $capturedTotal = NumberUtility::plus($capturedBefore, (float) $capture->amount->value);
 
-        $this->syncCapturedAmount($orderId, $payment->id, $capturedTotal);
+        $this->orderPaymentAmountService->syncCapturedAmountForOrder($orderId, $payment->id, $capturedTotal);
 
-        if (!NumberUtility::isLowerThan($capturedTotal, (float) $payment->amount->value)) {
+        if (!OrderStatusUtility::isPartialCapture($payment, $capturedTotal)) {
             $this->updateOrderStatusToPaid($orderId);
 
             return;
@@ -217,48 +221,6 @@ class CaptureService
             $this->orderStatusService->setOrderStatus($orderId, Config::PARTIALLY_CAPTURED_CODE);
         } catch (\Throwable $e) {
             $this->logAfterCaptureError('Failed to set the partially captured status', $orderId, $e);
-        }
-    }
-
-    /**
-     * amountCaptured counts settled captures only, so a capture that is still pending (Klarna allows several)
-     * is taken from the capture list. The list is only a cross-check: it may not show this capture yet.
-     */
-    private function getCapturedTotal(int $orderId, Payment $payment, Capture $capture): float
-    {
-        $capturedBefore = isset($payment->amountCaptured->value) ? (float) $payment->amountCaptured->value : 0.0;
-        $capturedTotal = NumberUtility::plus($capturedBefore, (float) $capture->amount->value);
-
-        try {
-            $listedTotal = 0.0;
-            foreach ($this->module->getApiClient()->paymentCaptures->listForId($payment->id) as $listedCapture) {
-                if (self::CAPTURE_STATUS_FAILED === $listedCapture->status) {
-                    continue;
-                }
-                $listedTotal = NumberUtility::plus($listedTotal, (float) $listedCapture->amount->value);
-            }
-        } catch (\Throwable $e) {
-            $this->logAfterCaptureError('Failed to list the captures', $orderId, $e);
-
-            return $capturedTotal;
-        }
-
-        return max($capturedTotal, $listedTotal);
-    }
-
-    /**
-     * Set before the order state changes, so PrestaShop does not add the uncaptured rest as a payment.
-     */
-    private function syncCapturedAmount(int $orderId, string $transactionId, float $capturedTotal): void
-    {
-        try {
-            $order = new \Order($orderId);
-
-            if (\Validate::isLoadedObject($order)) {
-                $this->orderPaymentAmountService->syncCapturedAmount($order, $transactionId, $capturedTotal);
-            }
-        } catch (\Throwable $e) {
-            $this->logAfterCaptureError('Failed to update the captured amount', $orderId, $e);
         }
     }
 
@@ -293,9 +255,7 @@ class CaptureService
             $history->changeIdOrderState($paidStatusId, $orderId, true);
             $history->add();
         } catch (\Throwable $e) {
-            /** @var \Mollie\Logger\LoggerInterface $logger */
-            $logger = $this->module->getService(\Mollie\Logger\LoggerInterface::class);
-            $logger->error(sprintf('%s - Failed to update order status to paid for order %d: %s', self::FILE_NAME, $orderId, $e->getMessage()));
+            $this->logAfterCaptureError('Failed to update order status to paid', $orderId, $e);
         }
     }
 

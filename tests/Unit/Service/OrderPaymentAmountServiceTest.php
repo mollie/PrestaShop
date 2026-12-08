@@ -12,6 +12,7 @@
 
 namespace Mollie\Tests\Unit\Service;
 
+use Mollie\Logger\PrestaLoggerInterface;
 use Mollie\Service\OrderPaymentAmountService;
 use PHPUnit\Framework\TestCase;
 
@@ -27,7 +28,7 @@ class OrderPaymentAmountServiceTest extends TestCase
         $otherPayment->expects($this->never())->method('update');
         $order->expects($this->once())->method('update');
 
-        (new OrderPaymentAmountService())->syncCapturedAmount($order, 'tr_partial', 10.0);
+        $this->service()->syncCapturedAmount($order, 'tr_partial', 10.0);
 
         $this->assertSame(10.0, (float) $molliePayment->amount);
         $this->assertSame(15.0, (float) $order->total_paid_real);
@@ -42,7 +43,7 @@ class OrderPaymentAmountServiceTest extends TestCase
         $molliePayment->expects($this->never())->method('update');
         $order->expects($this->never())->method('update');
 
-        (new OrderPaymentAmountService())->syncCapturedAmount($order, 'tr_full', 35.70);
+        $this->service()->syncCapturedAmount($order, 'tr_full', 35.70);
     }
 
     public function testTotalPaidRealSkipsPaymentsInAnotherCurrency()
@@ -52,9 +53,22 @@ class OrderPaymentAmountServiceTest extends TestCase
             $this->orderPayment('tr_b', '99.00', 2),
         ]);
 
-        (new OrderPaymentAmountService())->updateTotalPaidReal($order);
+        $this->service()->updateTotalPaidReal($order);
 
         $this->assertSame(20.0, (float) $order->total_paid_real);
+    }
+
+    public function testMissingOrderIsSkipped()
+    {
+        $logger = $this->createMock(PrestaLoggerInterface::class);
+        $logger->expects($this->never())->method('error');
+
+        (new OrderPaymentAmountService($logger))->syncCapturedAmountForOrder(999999, 'tr_missing', 10.0);
+    }
+
+    private function service(): OrderPaymentAmountService
+    {
+        return new OrderPaymentAmountService($this->createMock(PrestaLoggerInterface::class));
     }
 
     private function order(array $payments)

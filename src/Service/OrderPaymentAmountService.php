@@ -12,9 +12,12 @@
 
 namespace Mollie\Service;
 
+use Mollie\Logger\PrestaLoggerInterface;
+use Mollie\Utility\ExceptionUtility;
 use Mollie\Utility\NumberUtility;
 use Order;
 use OrderPayment;
+use Validate;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -22,6 +25,34 @@ if (!defined('_PS_VERSION_')) {
 
 class OrderPaymentAmountService
 {
+    const FILE_NAME = 'OrderPaymentAmountService';
+
+    /** @var PrestaLoggerInterface */
+    private $logger;
+
+    public function __construct(PrestaLoggerInterface $logger)
+    {
+        $this->logger = $logger;
+    }
+
+    /**
+     * Runs after Mollie already took the money, so a failure is logged instead of failing the capture or webhook.
+     */
+    public function syncCapturedAmountForOrder(int $orderId, string $transactionId, float $capturedAmount): void
+    {
+        try {
+            $order = new Order($orderId);
+
+            if (Validate::isLoadedObject($order)) {
+                $this->syncCapturedAmount($order, $transactionId, $capturedAmount);
+            }
+        } catch (\Throwable $exception) {
+            $this->logger->error(sprintf('%s - Failed to update the captured amount for order %d', self::FILE_NAME, $orderId), [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
+        }
+    }
+
     /**
      * The order payment is created with the authorized amount. It is set to what was captured before any
      * order state change, so PrestaShop does not add the difference as a payment when the order turns paid.

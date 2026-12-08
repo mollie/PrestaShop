@@ -50,21 +50,27 @@ class OrderStatusUtility
      */
     public static function transformPaymentStatusToPartiallyCaptured($payment)
     {
-        if ('manual' !== ($payment->captureMode ?? null) || !isset($payment->amountCaptured->value, $payment->amount->value)) {
+        if (!isset($payment->amountCaptured->value) || !in_array($payment->status, [PaymentStatus::STATUS_PAID, PaymentStatus::STATUS_AUTHORIZED], true)) {
             return $payment->status;
         }
 
-        if (!in_array($payment->status, [PaymentStatus::STATUS_PAID, PaymentStatus::STATUS_AUTHORIZED], true)) {
-            return $payment->status;
-        }
-
-        $amountCaptured = (float) $payment->amountCaptured->value;
-
-        if (NumberUtility::isLowerOrEqualThan($amountCaptured, 0) || !NumberUtility::isLowerThan($amountCaptured, (float) $payment->amount->value)) {
+        if (!self::isPartialCapture($payment, (float) $payment->amountCaptured->value)) {
             return $payment->status;
         }
 
         return Config::PARTIALLY_CAPTURED_CODE;
+    }
+
+    /**
+     * @param MolliePaymentAlias $payment
+     */
+    public static function isPartialCapture($payment, float $capturedAmount): bool
+    {
+        if ('manual' !== ($payment->captureMode ?? null) || !isset($payment->amount->value)) {
+            return false;
+        }
+
+        return NumberUtility::isLowerThan(0, $capturedAmount) && NumberUtility::isLowerThan($capturedAmount, (float) $payment->amount->value);
     }
 
     /**

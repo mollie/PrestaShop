@@ -34,6 +34,9 @@ class CaptureServiceTest extends TestCase
     /** @var OrderStatusService|\PHPUnit\Framework\MockObject\MockObject */
     private $orderStatusService;
 
+    /** @var OrderPaymentAmountService|\PHPUnit\Framework\MockObject\MockObject */
+    private $orderPaymentAmountService;
+
     protected function setUp(): void
     {
         $this->client = $this->getMockBuilder(MollieApiClient::class)
@@ -45,17 +48,21 @@ class CaptureServiceTest extends TestCase
             ->getMock();
         $this->client->paymentCaptures = $this->getMockBuilder(PaymentCaptureEndpoint::class)
             ->disableOriginalConstructor()
-            ->setMethods(['createForId', 'listForId'])
+            ->setMethods(['createForId'])
             ->getMock();
 
         $this->orderStatusService = $this->createMock(OrderStatusService::class);
+        $this->orderPaymentAmountService = $this->createMock(OrderPaymentAmountService::class);
     }
 
     public function testCaptureBelowTheAmountSetsPartiallyCaptured()
     {
         $this->givenPayment('0.00');
-        $this->givenCapture('10.00', [['succeeded', '10.00']]);
+        $this->givenCapture('10.00');
 
+        $this->orderPaymentAmountService->expects($this->once())
+            ->method('syncCapturedAmountForOrder')
+            ->with(self::MISSING_ORDER_ID, 'tr_test', 10.0);
         $this->orderStatusService->expects($this->once())
             ->method('setOrderStatus')
             ->with(self::MISSING_ORDER_ID, Config::PARTIALLY_CAPTURED_CODE);
@@ -66,43 +73,29 @@ class CaptureServiceTest extends TestCase
     public function testCaptureThatCompletesTheAmountIsNotPartial()
     {
         $this->givenPayment('20.00');
-        $this->givenCapture('15.70', [['succeeded', '20.00'], ['succeeded', '15.70']]);
+        $this->givenCapture('15.70');
 
+        $this->orderPaymentAmountService->expects($this->once())
+            ->method('syncCapturedAmountForOrder')
+            ->with(self::MISSING_ORDER_ID, 'tr_test', 35.7);
         $this->orderStatusService->expects($this->never())->method('setOrderStatus');
 
         $this->assertTrue($this->service()->handleCapture('tr_test', 15.7, self::MISSING_ORDER_ID)['success']);
     }
 
-    public function testEarlierPendingCaptureCountsTowardsTheTotal()
+    public function testEarlierCaptureStillBelowTheAmountStaysPartial()
     {
-        $this->givenPayment('0.00');
-        $this->givenCapture('15.70', [['pending', '20.00'], ['pending', '15.70']]);
+        $this->givenPayment('10.00');
+        $this->givenCapture('5.00');
 
-        $this->orderStatusService->expects($this->never())->method('setOrderStatus');
-
-        $this->service()->handleCapture('tr_test', 15.7, self::MISSING_ORDER_ID);
-    }
-
-    public function testFailedCaptureDoesNotCount()
-    {
-        $this->givenPayment('0.00');
-        $this->givenCapture('15.70', [['failed', '20.00'], ['succeeded', '15.70']]);
-
+        $this->orderPaymentAmountService->expects($this->once())
+            ->method('syncCapturedAmountForOrder')
+            ->with(self::MISSING_ORDER_ID, 'tr_test', 15.0);
         $this->orderStatusService->expects($this->once())
             ->method('setOrderStatus')
             ->with(self::MISSING_ORDER_ID, Config::PARTIALLY_CAPTURED_CODE);
 
-        $this->service()->handleCapture('tr_test', 15.7, self::MISSING_ORDER_ID);
-    }
-
-    public function testCaptureListNotShowingTheNewCaptureYetStillCountsIt()
-    {
-        $this->givenPayment('20.00');
-        $this->givenCapture('15.70', [['succeeded', '20.00']]);
-
-        $this->orderStatusService->expects($this->never())->method('setOrderStatus');
-
-        $this->service()->handleCapture('tr_test', 15.7, self::MISSING_ORDER_ID);
+        $this->service()->handleCapture('tr_test', 5.0, self::MISSING_ORDER_ID);
     }
 
     private function givenPayment(string $amountCaptured): void
@@ -110,27 +103,20 @@ class CaptureServiceTest extends TestCase
         $payment = new Payment($this->client);
         $payment->id = 'tr_test';
         $payment->status = 'authorized';
+        $payment->captureMode = 'manual';
         $payment->amount = (object) ['value' => '35.70', 'currency' => 'EUR'];
         $payment->amountCaptured = (object) ['value' => $amountCaptured, 'currency' => 'EUR'];
 
         $this->client->payments->method('get')->willReturn($payment);
     }
 
-    private function givenCapture(string $amount, array $listed): void
-    {
-        $this->client->paymentCaptures->method('createForId')->willReturn($this->capture('pending', $amount));
-        $this->client->paymentCaptures->method('listForId')->willReturn(array_map(function (array $capture) {
-            return $this->capture($capture[0], $capture[1]);
-        }, $listed));
-    }
-
-    private function capture(string $status, string $amount): Capture
+    private function givenCapture(string $amount): void
     {
         $capture = new Capture($this->client);
-        $capture->status = $status;
+        $capture->status = 'pending';
         $capture->amount = (object) ['value' => $amount, 'currency' => 'EUR'];
 
-        return $capture;
+        $this->client->paymentCaptures->method('createForId')->willReturn($capture);
     }
 
     private function service(): CaptureService
@@ -142,6 +128,6 @@ class CaptureServiceTest extends TestCase
         $module->method('getApiClient')->willReturn($this->client);
         $module->method('getService')->willReturn($this->createMock(LoggerInterface::class));
 
-        return new CaptureService($module, $this->orderStatusService, $this->createMock(OrderPaymentAmountService::class));
+        return new CaptureService($module, $this->orderStatusService, $this->orderPaymentAmountService);
     }
 }
