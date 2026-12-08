@@ -77,7 +77,7 @@ class Mollie extends PaymentModule
     /** @var \Mollie\Api\MollieApiClient|null */
     private $api = null;
 
-    /** @var string|null the key $api was built with */
+    /** @var string|null key used to build the API client */
     private $apiKey;
 
     /** @var bool */
