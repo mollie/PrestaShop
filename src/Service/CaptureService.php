@@ -13,7 +13,10 @@
 namespace Mollie\Service;
 
 use Mollie;
+use Mollie\Api\Resources\Capture;
 use Mollie\Api\Resources\Payment;
+use Mollie\Config\Config;
+use Mollie\Utility\NumberUtility;
 use Mollie\Utility\TextFormatUtility;
 use Mollie\Utility\TransactionUtility;
 
@@ -28,9 +31,20 @@ class CaptureService
     /** @var Mollie */
     private $module;
 
-    public function __construct(Mollie $module)
-    {
+    /** @var OrderStatusService */
+    private $orderStatusService;
+
+    /** @var OrderPaymentAmountService */
+    private $orderPaymentAmountService;
+
+    public function __construct(
+        Mollie $module,
+        OrderStatusService $orderStatusService,
+        OrderPaymentAmountService $orderPaymentAmountService
+    ) {
         $this->module = $module;
+        $this->orderStatusService = $orderStatusService;
+        $this->orderPaymentAmountService = $orderPaymentAmountService;
     }
 
     /**
@@ -46,13 +60,19 @@ class CaptureService
         try {
             if (TransactionUtility::isOrderTransaction($transactionId)) {
                 $this->captureOrderTransaction($transactionId);
-            } else {
-                $payment = $this->getPayment($transactionId);
-                $this->performCapture($transactionId, $payment, $amount);
+
+                if ($orderId) {
+                    $this->updateOrderStatusToPaid((int) $orderId);
+                }
+
+                return $this->createSuccessResponse();
             }
 
+            $payment = $this->getPayment($transactionId);
+            $capture = $this->performCapture($transactionId, $payment, $amount);
+
             if ($orderId) {
-                $this->updateOrderStatusToPaid((int) $orderId);
+                $this->updateOrderStatusAfterCapture((int) $orderId, $payment, $capture);
             }
 
             return $this->createSuccessResponse();
@@ -101,13 +121,13 @@ class CaptureService
      * @param Payment $payment
      * @param float|null $amount
      */
-    private function performCapture(string $transactionId, Payment $payment, ?float $amount): void
+    private function performCapture(string $transactionId, Payment $payment, ?float $amount): Capture
     {
         if ($amount) {
-            $this->capturePartialAmount($transactionId, $payment, $amount);
-        } else {
-            $this->captureFullAmount($transactionId);
+            return $this->capturePartialAmount($transactionId, $payment, $amount);
         }
+
+        return $this->captureFullAmount($transactionId);
     }
 
     /**
@@ -117,7 +137,7 @@ class CaptureService
      * @param Payment $payment
      * @param float $amount
      */
-    private function capturePartialAmount(string $transactionId, Payment $payment, float $amount): void
+    private function capturePartialAmount(string $transactionId, Payment $payment, float $amount): Capture
     {
         $captureData = [
             'amount' => [
@@ -126,7 +146,7 @@ class CaptureService
             ],
         ];
 
-        $this->module->getApiClient()->paymentCaptures->createForId($transactionId, $captureData);
+        return $this->module->getApiClient()->paymentCaptures->createForId($transactionId, $captureData);
     }
 
     /**
@@ -134,9 +154,9 @@ class CaptureService
      *
      * @param string $transactionId
      */
-    private function captureFullAmount(string $transactionId): void
+    private function captureFullAmount(string $transactionId): Capture
     {
-        $this->module->getApiClient()->paymentCaptures->createForId($transactionId);
+        return $this->module->getApiClient()->paymentCaptures->createForId($transactionId);
     }
 
     /**
@@ -178,6 +198,52 @@ class CaptureService
             'message' => $message,
             'detailed' => $exception->getMessage(),
         ];
+    }
+
+    /**
+     * The payment is read before the capture, so the captured total is the earlier captures plus this one.
+     */
+    private function updateOrderStatusAfterCapture(int $orderId, Payment $payment, Capture $capture): void
+    {
+        $capturedBefore = isset($payment->amountCaptured->value) ? (float) $payment->amountCaptured->value : 0.0;
+        $capturedTotal = NumberUtility::plus($capturedBefore, (float) $capture->amount->value);
+
+        $this->syncCapturedAmount($orderId, $payment->id, $capturedTotal);
+
+        if (!NumberUtility::isLowerThan($capturedTotal, (float) $payment->amount->value)) {
+            $this->updateOrderStatusToPaid($orderId);
+
+            return;
+        }
+
+        try {
+            $this->orderStatusService->setOrderStatus($orderId, Config::PARTIALLY_CAPTURED_CODE);
+        } catch (\Throwable $e) {
+            $this->logAfterCaptureError('Failed to set the partially captured status', $orderId, $e);
+        }
+    }
+
+    /**
+     * Set before the order state changes, so PrestaShop does not add the uncaptured rest as a payment.
+     */
+    private function syncCapturedAmount(int $orderId, string $transactionId, float $capturedTotal): void
+    {
+        try {
+            $order = new \Order($orderId);
+
+            if (\Validate::isLoadedObject($order)) {
+                $this->orderPaymentAmountService->syncCapturedAmount($order, $transactionId, $capturedTotal);
+            }
+        } catch (\Throwable $e) {
+            $this->logAfterCaptureError('Failed to update the captured amount', $orderId, $e);
+        }
+    }
+
+    private function logAfterCaptureError(string $message, int $orderId, \Throwable $e): void
+    {
+        /** @var \Mollie\Logger\LoggerInterface $logger */
+        $logger = $this->module->getService(\Mollie\Logger\LoggerInterface::class);
+        $logger->error(sprintf('%s - %s for order %d: %s', self::FILE_NAME, $message, $orderId, $e->getMessage()));
     }
 
     private function updateOrderStatusToPaid(int $orderId): void

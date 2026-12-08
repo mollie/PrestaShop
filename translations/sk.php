@@ -379,6 +379,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Otvoriť';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'Čakajúce';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Čiastočne vrátené';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Čiastočne zachytené';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Spätné zaúčtovanie platby (chargeback)';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Poplatok za platbu';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Doprava';
@@ -659,6 +660,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Expirované';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Vrátené';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Čiastočne vrátené';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Čiastočne zachytené';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Doručenie';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Spätná platba';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d7c8c85bf79bbe1b7188497c32c3b0ca'] = 'Zlyhané';

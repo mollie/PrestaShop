@@ -41,6 +41,33 @@ class OrderStatusUtility
     }
 
     /**
+     * A manual capture below the payment amount leaves the rest uncollected: Mollie reports a card as paid
+     * (the rest is released) and Klarna as still authorized.
+     *
+     * @param MolliePaymentAlias $payment
+     *
+     * @return string
+     */
+    public static function transformPaymentStatusToPartiallyCaptured($payment)
+    {
+        if ('manual' !== ($payment->captureMode ?? null) || !isset($payment->amountCaptured->value, $payment->amount->value)) {
+            return $payment->status;
+        }
+
+        if (!in_array($payment->status, [PaymentStatus::STATUS_PAID, PaymentStatus::STATUS_AUTHORIZED], true)) {
+            return $payment->status;
+        }
+
+        $amountCaptured = (float) $payment->amountCaptured->value;
+
+        if (NumberUtility::isLowerOrEqualThan($amountCaptured, 0) || !NumberUtility::isLowerThan($amountCaptured, (float) $payment->amount->value)) {
+            return $payment->status;
+        }
+
+        return Config::PARTIALLY_CAPTURED_CODE;
+    }
+
+    /**
      * @param MolliePaymentAlias|MollieOrderAlias $transaction
      */
     public static function transformPaymentStatusToRefunded($transaction)

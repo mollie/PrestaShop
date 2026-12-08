@@ -39,6 +39,7 @@ use Mollie\Utility\ExceptionUtility;
 use Mollie\Utility\MollieStatusUtility;
 use Mollie\Utility\NumberUtility;
 use Mollie\Utility\OrderNumberUtility;
+use Mollie\Utility\OrderStatusUtility;
 use Mollie\Utility\PaymentAttemptUtility;
 use Mollie\Utility\SecureKeyUtility;
 use Mollie\Utility\TextGeneratorUtility;
@@ -97,6 +98,9 @@ class TransactionService
     /** @var MollieOrderNumberService */
     private $mollieOrderNumberService;
 
+    /** @var OrderPaymentAmountService */
+    private $orderPaymentAmountService;
+
     public function __construct(
         ModuleFactory $module,
         OrderStatusService $orderStatusService,
@@ -110,7 +114,8 @@ class TransactionService
         ExceptionService $exceptionService,
         ConfigurationAdapter $configurationAdapter,
         OrderRepositoryInterface $orderRepository,
-        MollieOrderNumberService $mollieOrderNumberService
+        MollieOrderNumberService $mollieOrderNumberService,
+        OrderPaymentAmountService $orderPaymentAmountService
     ) {
         $this->module = $module->getModule();
         $this->orderStatusService = $orderStatusService;
@@ -125,6 +130,7 @@ class TransactionService
         $this->configurationAdapter = $configurationAdapter;
         $this->orderRepository = $orderRepository;
         $this->mollieOrderNumberService = $mollieOrderNumberService;
+        $this->orderPaymentAmountService = $orderPaymentAmountService;
     }
 
     /**
@@ -252,7 +258,13 @@ class TransactionService
                     } elseif (strpos($apiPayment->description, OrderNumberUtility::ORDER_NUMBER_PREFIX) === 0) {
                         $this->handlePaymentDescription($apiPayment);
                     } elseif ($orderId) {
-                        $this->orderStatusService->setOrderStatus($orderId, $apiPayment->status);
+                        $orderStatus = OrderStatusUtility::transformPaymentStatusToPartiallyCaptured($apiPayment);
+
+                        if (Config::PARTIALLY_CAPTURED_CODE === $orderStatus || PaymentStatus::STATUS_PAID === $orderStatus) {
+                            $this->syncCapturedAmount((int) $orderId, $apiPayment);
+                        }
+
+                        $this->orderStatusService->setOrderStatus($orderId, $orderStatus);
                     }
 
                     $orderId = $this->orderRepository->getOrderIdByCartId((int) $apiPayment->metadata->cart_id);
@@ -420,21 +432,22 @@ class TransactionService
             return;
         }
 
-        $totalPaidReal = 0.0;
-        /** @var OrderPayment $orderPayment */
-        foreach ($order->getOrderPaymentCollection() as $orderPayment) {
-            if ((int) $orderPayment->id_currency !== (int) $order->id_currency) {
-                continue;
-            }
-            $totalPaidReal += (float) $orderPayment->amount;
-        }
+        $this->orderPaymentAmountService->updateTotalPaidReal($order);
+    }
 
-        if ((float) $order->total_paid_real === $totalPaidReal) {
+    private function syncCapturedAmount(int $orderId, Payment $apiPayment): void
+    {
+        if ('manual' !== $apiPayment->captureMode || !isset($apiPayment->amountCaptured->value)) {
             return;
         }
 
-        $order->total_paid_real = $totalPaidReal;
-        $order->update();
+        $order = new Order($orderId);
+
+        if (!Validate::isLoadedObject($order)) {
+            return;
+        }
+
+        $this->orderPaymentAmountService->syncCapturedAmount($order, $apiPayment->id, (float) $apiPayment->amountCaptured->value);
     }
 
     /**
