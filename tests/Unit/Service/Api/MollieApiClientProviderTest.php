@@ -29,9 +29,9 @@ use PHPUnit\Framework\TestCase;
 
 class MollieApiClientProviderTest extends TestCase
 {
-    const CURRENT_KEY = 'test_currentkeyaaaaaaaaaaaaaaaaaaaaaaa';
-    const OLD_KEY = 'test_oldkeybbbbbbbbbbbbbbbbbbbbbbbbbbbb';
-    const OLD_LIVE_KEY = 'live_oldlivekeycccccccccccccccccccccccc';
+    const CURRENT_KEY = 'test_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const OLD_KEY = 'test_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    const OLD_LIVE_KEY = 'live_cccccccccccccccccccccccccccccc';
     const TRANSACTION_ID = 'tr_testtransaction';
 
     /** @var ConfigurationAdapter|MockObject */

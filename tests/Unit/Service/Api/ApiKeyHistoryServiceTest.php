@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 class ApiKeyHistoryServiceTest extends TestCase
 {
-    const API_KEY = 'test_previouskeyaaaaaaaaaaaaaaaaaaaaaa';
+    const API_KEY = 'test_dddddddddddddddddddddddddddddd';
 
     /** @var MolApiKeyHistoryRepositoryInterface|MockObject */
     private $repository;
