@@ -42,6 +42,16 @@ class SubscriptionPaymentOptionsHandlerTest extends BaseTestCase
         $this->assertSame(self::PAYMENT_OPTIONS, $result);
     }
 
+    public function testItKeepsFreeOrderOptionForFreeSubscriptionCart(): void
+    {
+        $handler = new SubscriptionPaymentOptionsHandler($this->subscriptionOrderValidator(true));
+        $freeOrderOptions = ['free_order' => ['free order']];
+
+        $result = $handler->handle($freeOrderOptions, $this->cart);
+
+        $this->assertSame($freeOrderOptions, $result);
+    }
+
     private function subscriptionOrderValidator(bool $isSubscriptionCart): SubscriptionOrderValidator
     {
         $validator = $this->mock(SubscriptionOrderValidator::class);

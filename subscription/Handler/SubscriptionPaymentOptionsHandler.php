@@ -24,6 +24,8 @@ if (!defined('_PS_VERSION_')) {
 
 class SubscriptionPaymentOptionsHandler
 {
+    private const FREE_ORDER_MODULE_NAME = 'free_order';
+
     /** @var SubscriptionOrderValidator */
     private $subscriptionOrderValidator;
 
@@ -34,6 +36,7 @@ class SubscriptionPaymentOptionsHandler
 
     /**
      * Only a first payment made through Mollie creates the mandate that renews a subscription.
+     * A free cart only gets PrestaShop's free order option, which is kept so checkout can finish.
      *
      * @param array<string, array> $paymentOptions payment options grouped by module name
      *
@@ -45,6 +48,9 @@ class SubscriptionPaymentOptionsHandler
             return $paymentOptions;
         }
 
-        return array_intersect_key($paymentOptions, [Config::MOLLIE_MODULE_NAME => true]);
+        return array_intersect_key($paymentOptions, [
+            Config::MOLLIE_MODULE_NAME => true,
+            self::FREE_ORDER_MODULE_NAME => true,
+        ]);
     }
 }
