@@ -249,7 +249,7 @@ class MollieApplePayDirectAjaxModuleFrontController extends AbstractMollieContro
 
             $result = [
                 'success' => false,
-                'message' => $this->module->l(sprintf('Failed to find address. Please try again. CartId %s', $cartId), self::FILE_NAME),
+                'message' => sprintf($this->module->l('Failed to find address. Please try again. CartId %s', self::FILE_NAME), $cartId),
             ];
         }
 
