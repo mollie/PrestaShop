@@ -18,6 +18,7 @@ use Mollie\Builder\ApiTestFeedbackBuilder;
 use Mollie\Config\Config;
 use Mollie\Exception\MollieException;
 use Mollie\Logger\LoggerInterface;
+use Mollie\Service\Api\ApiKeyHistoryService;
 use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Service\PaymentMethod\EnvironmentSettingsCopyService;
 use Mollie\Utility\ExceptionUtility;
@@ -417,6 +418,11 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
             $configKey = ($environment === 'live') ? Config::MOLLIE_API_KEY : Config::MOLLIE_API_KEY_TEST;
 
+            $previousApiKey = (string) $this->configuration->get($configKey);
+            if ($previousApiKey && $previousApiKey !== $apiKey) {
+                $this->recordPreviousApiKey($previousApiKey);
+            }
+
             $this->configuration->updateValue($configKey, $apiKey);
 
             $environmentValue = ($environment === 'live') ? Config::ENVIRONMENT_LIVE : Config::ENVIRONMENT_TEST;
@@ -447,6 +453,22 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 'success' => false,
                 'message' => $this->module->l('Failed to save API key', self::FILE_NAME),
             ]));
+        }
+    }
+
+    private function recordPreviousApiKey(string $previousApiKey): void
+    {
+        /** @var ApiKeyHistoryService $apiKeyHistoryService */
+        $apiKeyHistoryService = $this->module->getService(ApiKeyHistoryService::class);
+
+        try {
+            $apiKeyHistoryService->record((int) $this->context->shop->id, $previousApiKey);
+        } catch (\Throwable $e) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->module->getService(LoggerInterface::class);
+            $logger->error(sprintf('%s - Failed to keep the previous API key', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($e),
+            ]);
         }
     }
 

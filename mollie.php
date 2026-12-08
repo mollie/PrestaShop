@@ -77,6 +77,21 @@ class Mollie extends PaymentModule
     /** @var \Mollie\Api\MollieApiClient|null */
     private $api = null;
 
+    /** @var string|null key used to build the API client */
+    private $apiKey;
+
+    /** @var bool */
+    private $apiForSubscription = false;
+
+    /** @var array<string, string> */
+    private $transactionApiKeyRefs = [];
+
+    /** @var array<string, array{0: MollieApiClient, 1: string}> */
+    private $transactionClients = [];
+
+    /** @var bool|null */
+    private $needsUpgrade;
+
     /** @var string */
     public static $selectedApi;
 
@@ -116,7 +131,7 @@ class Mollie extends PaymentModule
     {
         $this->name = 'mollie';
         $this->tab = 'payments_gateways';
-        $this->version = '6.4.8';
+        $this->version = '6.5.0';
         $this->author = 'Mollie B.V.';
         $this->need_instance = 1;
         $this->bootstrap = true;
@@ -148,11 +163,86 @@ class Mollie extends PaymentModule
 
     public function getApiClient(?int $shopId = null, bool $subscriptionOrder = false): ?MollieApiClient
     {
+        if ($this->api && $this->apiKey && $subscriptionOrder !== $this->apiForSubscription) {
+            /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
+            $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
+            $this->useApiClient($clientProvider->getForApiKey($this->apiKey, $subscriptionOrder), $this->apiKey, $subscriptionOrder);
+        }
+
         if (!$this->api) {
             $this->setApiKey($shopId, $subscriptionOrder);
         }
 
         return $this->api;
+    }
+
+    private function useApiClient(?MollieApiClient $client, ?string $apiKey, bool $subscriptionOrder): void
+    {
+        $this->api = $client;
+        $this->apiKey = $client ? $apiKey : null;
+        $this->apiForSubscription = $subscriptionOrder;
+    }
+
+    /**
+     * Point the API client at the key that owns a given transaction's payment, so
+     * actions on an existing order use that key instead of the current shop's.
+     */
+    public function setApiClientForTransaction(string $transactionId, bool $subscriptionOrder = false): void
+    {
+        $cacheKey = $transactionId . ($subscriptionOrder ? ':sub' : '');
+
+        if (isset($this->transactionClients[$cacheKey])) {
+            [$client, $apiKey] = $this->transactionClients[$cacheKey];
+            $this->useApiClient($client, $apiKey, $subscriptionOrder);
+
+            return;
+        }
+
+        if ($this->needsUpgrade()) {
+            return;
+        }
+
+        /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
+        $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
+
+        $apiKey = null;
+
+        try {
+            $apiKey = $clientProvider->resolveApiKeyForTransaction($transactionId, $subscriptionOrder);
+            $client = $apiKey ? $clientProvider->getForApiKey($apiKey, $subscriptionOrder) : null;
+        } catch (\Throwable $e) {
+            \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance()->handle($e, $e->getCode(), false);
+            $client = null;
+        }
+
+        if (!$client) {
+            // Never keep a client built earlier in the request for another order or shop.
+            $shopId = $clientProvider->resolveShopIdForTransaction($transactionId);
+            $this->useApiClient($clientProvider->getForShop($shopId, $subscriptionOrder), $clientProvider->resolveApiKeyForShop($shopId), $subscriptionOrder);
+
+            return;
+        }
+
+        $this->useApiClient($client, $apiKey, $subscriptionOrder);
+        $this->transactionClients[$cacheKey] = [$client, $apiKey];
+        $this->transactionApiKeyRefs[$transactionId] = \Mollie\Utility\ApiKeyReferenceUtility::fromApiKey((string) $apiKey);
+    }
+
+    public function getApiKeyRefForTransaction(string $transactionId): ?string
+    {
+        return $this->transactionApiKeyRefs[$transactionId] ?? null;
+    }
+
+    private function needsUpgrade(): bool
+    {
+        if (null === $this->needsUpgrade) {
+            /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
+            $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
+
+            $this->needsUpgrade = (bool) Tools::version_compare($this->version, $moduleRepository->getModuleDatabaseVersion($this->name), '>');
+        }
+
+        return $this->needsUpgrade;
     }
 
     private function loadEnv()
@@ -756,6 +846,10 @@ class Mollie extends PaymentModule
 
             $order = new Order($params['id_order']);
 
+            if ($mollieTransactionId) {
+                $this->setApiClientForTransaction($mollieTransactionId);
+            }
+
             $bankStatus = isset($transaction['bank_status']) ? $transaction['bank_status'] : null;
             $isUnpaid = in_array($bankStatus, ['created', 'pending', 'expired', 'failed', 'open'], true);
             if ($isUnpaid && $mollieApiType !== 'payments') {
@@ -1204,6 +1298,14 @@ class Mollie extends PaymentModule
             return;
         }
 
+        /** @var PaymentMethodRepositoryInterface $paymentMethodRepository */
+        $paymentMethodRepository = $this->getService(PaymentMethodRepositoryInterface::class);
+        $payment = $paymentMethodRepository->getPaymentBy('order_id', (string) $order->id);
+
+        if (!empty($payment['transaction_id'])) {
+            $this->setApiClientForTransaction((string) $payment['transaction_id']);
+        }
+
         if (!$this->getApiClient()) {
             $logger->debug(sprintf('%s - API client not found', self::FILE_NAME));
 
@@ -1633,12 +1735,17 @@ class Mollie extends PaymentModule
             /** @var PaymentMethodRepositoryInterface $paymentMethodRepository */
             $paymentMethodRepository = $this->getService(PaymentMethodRepositoryInterface::class);
 
+            /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
+            $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
+            $apiKeyRef = $clientProvider->resolveApiKeyRefForShop((int) $params['order']->id_shop);
+
             $paymentMethodRepository->addOpenStatusPayment(
                 $cartId,
                 $orderPayment,
                 $newPayment->id,
                 $orderId,
-                $orderReference
+                $orderReference,
+                $apiKeyRef
             );
 
             $sendMolliePaymentMail = Tools::getValue('mollie-email-send');
@@ -1829,16 +1936,6 @@ class Mollie extends PaymentModule
         return $orderListActionBuilder->buildOrderPaymentResendButton($orderId);
     }
 
-    public function updateApiKey(?int $shopId = null): void
-    {
-        /** @var LoggerInterface $logger */
-        $logger = $this->getService(LoggerInterface::class);
-
-        $logger->debug('Updating API key');
-
-        $this->setApiKey($shopId);
-    }
-
     public function hookActionAjaxDieCartControllerDisplayAjaxUpdateBefore(array $params): void
     {
         if (VersionUtility::isPsVersionGreaterOrEqualTo('1.7.7.0')) {
@@ -1890,36 +1987,20 @@ class Mollie extends PaymentModule
 
     private function setApiKey(?int $shopId = null, bool $subscriptionOrder = false): void
     {
-        /** @var \Mollie\Repository\ModuleRepository $moduleRepository */
-        $moduleRepository = $this->getService(\Mollie\Repository\ModuleRepository::class);
-
         /** @var LoggerInterface $logger */
         $logger = $this->getService(LoggerInterface::class);
 
-        $moduleDatabaseVersion = $moduleRepository->getModuleDatabaseVersion($this->name);
-        $needsUpgrade = Tools::version_compare($this->version, $moduleDatabaseVersion, '>');
-
-        if ($needsUpgrade) {
+        if ($this->needsUpgrade()) {
             $logger->info('Please upgrade Mollie module');
 
             return;
         }
 
-        /** @var \Mollie\Service\ApiKeyService $apiKeyService */
-        $apiKeyService = $this->getService(\Mollie\Service\ApiKeyService::class);
-
-        $environment = (int) Configuration::get(Mollie\Config\Config::MOLLIE_ENVIRONMENT);
-        $apiKeyConfig = \Mollie\Config\Config::ENVIRONMENT_LIVE === (int) $environment ?
-            Mollie\Config\Config::MOLLIE_API_KEY : Mollie\Config\Config::MOLLIE_API_KEY_TEST;
-
-        $apiKey = Configuration::get($apiKeyConfig, null, null, $shopId);
-
-        if (!$apiKey) {
-            return;
-        }
+        /** @var \Mollie\Service\Api\MollieApiClientProvider $clientProvider */
+        $clientProvider = $this->getService(\Mollie\Service\Api\MollieApiClientProvider::class);
 
         try {
-            $this->api = $apiKeyService->setApiKey($apiKey, $this->version, $subscriptionOrder, $environment);
+            $this->useApiClient($clientProvider->getForShop($shopId, $subscriptionOrder), $clientProvider->resolveApiKeyForShop($shopId), $subscriptionOrder);
         } catch (\Mollie\Api\Exceptions\IncompatiblePlatform $e) {
             $errorHandler = \Mollie\Handler\ErrorHandler\ErrorHandler::getInstance();
             $errorHandler->handle($e, $e->getCode(), false);
@@ -1941,7 +2022,7 @@ class Mollie extends PaymentModule
 
             $logger->error(sprintf('%s - General exception', self::FILE_NAME), [
                 'exceptions' => ExceptionUtility::getExceptions($e),
-                'mode' => $environment === Mollie\Config\Config::ENVIRONMENT_TEST ? 'test' : 'live',
+                'mode' => (int) Configuration::get(Mollie\Config\Config::MOLLIE_ENVIRONMENT) === Mollie\Config\Config::ENVIRONMENT_TEST ? 'test' : 'live',
             ]);
         }
     }

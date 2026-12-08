@@ -95,6 +95,8 @@ class MollieSubscriptionWebhookModuleFrontController extends AbstractMollieContr
             ));
         }
 
+        $this->module->setApiClientForTransaction($transactionId, true);
+
         /** @var RecurringOrderHandler $recurringOrderHandler */
         $recurringOrderHandler = $this->module->getService(RecurringOrderHandler::class);
 

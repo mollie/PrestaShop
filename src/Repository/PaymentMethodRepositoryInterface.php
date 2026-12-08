@@ -32,13 +32,15 @@ interface PaymentMethodRepositoryInterface extends ReadOnlyRepositoryInterface
 
     public function getMaxPosition($environment, $shopId): int;
 
-    public function updateTransactionId($oldTransactionId, $newTransactionId);
+    public function updateTransactionId($oldTransactionId, $newTransactionId, $apiKeyRef = null);
 
     public function savePaymentStatus($transactionId, $status, $orderId, $paymentMethod);
 
-    public function addOpenStatusPayment($cartId, $orderPayment, $transactionId, $orderId, $orderReference);
+    public function addOpenStatusPayment($cartId, $orderPayment, $transactionId, $orderId, $orderReference, $apiKeyRef = null);
 
     public function updatePaymentReason($transactionId, $reason);
+
+    public function updateApiKeyRef(string $transactionId, string $apiKeyRef): void;
 
     public function updateAttemptStatus(string $transactionId, string $status, string $reason = ''): bool;
 

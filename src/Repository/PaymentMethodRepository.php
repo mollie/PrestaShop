@@ -196,13 +196,17 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
      *
      * @return bool
      */
-    public function updateTransactionId($oldTransactionId, $newTransactionId)
+    public function updateTransactionId($oldTransactionId, $newTransactionId, $apiKeyRef = null)
     {
+        $data = ['transaction_id' => pSQL($newTransactionId)];
+
+        if ($apiKeyRef) {
+            $data['api_key_ref'] = pSQL($apiKeyRef);
+        }
+
         return Db::getInstance()->update(
             'mollie_payments',
-            [
-                'transaction_id' => pSQL($newTransactionId),
-            ],
+            $data,
             '`transaction_id` = \'' . pSQL($oldTransactionId) . '\''
         );
     }
@@ -225,20 +229,32 @@ class PaymentMethodRepository extends AbstractRepository implements PaymentMetho
         }
     }
 
-    public function addOpenStatusPayment($cartId, $orderPayment, $transactionId, $orderId, $orderReference)
+    public function updateApiKeyRef(string $transactionId, string $apiKeyRef): void
     {
-        return Db::getInstance()->insert(
+        Db::getInstance()->update(
             'mollie_payments',
-            [
-                'cart_id' => (int) $cartId,
-                'method' => pSQL($orderPayment),
-                'transaction_id' => pSQL($transactionId),
-                'bank_status' => PaymentStatus::STATUS_OPEN,
-                'order_id' => (int) $orderId,
-                'order_reference' => pSQL($orderReference),
-                'created_at' => ['type' => 'sql', 'value' => 'NOW()'],
-            ]
+            ['api_key_ref' => pSQL($apiKeyRef)],
+            '`transaction_id` = \'' . pSQL($transactionId) . '\''
         );
+    }
+
+    public function addOpenStatusPayment($cartId, $orderPayment, $transactionId, $orderId, $orderReference, $apiKeyRef = null)
+    {
+        $data = [
+            'cart_id' => (int) $cartId,
+            'method' => pSQL($orderPayment),
+            'transaction_id' => pSQL($transactionId),
+            'bank_status' => PaymentStatus::STATUS_OPEN,
+            'order_id' => (int) $orderId,
+            'order_reference' => pSQL($orderReference),
+            'created_at' => ['type' => 'sql', 'value' => 'NOW()'],
+        ];
+
+        if ($apiKeyRef) {
+            $data['api_key_ref'] = pSQL($apiKeyRef);
+        }
+
+        return Db::getInstance()->insert('mollie_payments', $data);
     }
 
     /**
