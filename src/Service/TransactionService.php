@@ -441,13 +441,17 @@ class TransactionService
             return;
         }
 
-        $order = new Order($orderId);
+        try {
+            $order = new Order($orderId);
 
-        if (!Validate::isLoadedObject($order)) {
-            return;
+            if (Validate::isLoadedObject($order)) {
+                $this->orderPaymentAmountService->syncCapturedAmount($order, $apiPayment->id, (float) $apiPayment->amountCaptured->value);
+            }
+        } catch (\Throwable $exception) {
+            $this->logger->error(sprintf('%s - Failed to update the captured amount', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
         }
-
-        $this->orderPaymentAmountService->syncCapturedAmount($order, $apiPayment->id, (float) $apiPayment->amountCaptured->value);
     }
 
     /**

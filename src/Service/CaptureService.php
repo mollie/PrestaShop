@@ -27,6 +27,7 @@ if (!defined('_PS_VERSION_')) {
 class CaptureService
 {
     const FILE_NAME = 'CaptureService';
+    private const CAPTURE_STATUS_FAILED = 'failed';
 
     /** @var Mollie */
     private $module;
@@ -200,13 +201,9 @@ class CaptureService
         ];
     }
 
-    /**
-     * The payment is read before the capture, so the captured total is the earlier captures plus this one.
-     */
     private function updateOrderStatusAfterCapture(int $orderId, Payment $payment, Capture $capture): void
     {
-        $capturedBefore = isset($payment->amountCaptured->value) ? (float) $payment->amountCaptured->value : 0.0;
-        $capturedTotal = NumberUtility::plus($capturedBefore, (float) $capture->amount->value);
+        $capturedTotal = $this->getCapturedTotal($orderId, $payment, $capture);
 
         $this->syncCapturedAmount($orderId, $payment->id, $capturedTotal);
 
@@ -221,6 +218,32 @@ class CaptureService
         } catch (\Throwable $e) {
             $this->logAfterCaptureError('Failed to set the partially captured status', $orderId, $e);
         }
+    }
+
+    /**
+     * amountCaptured counts settled captures only, so a capture that is still pending (Klarna allows several)
+     * is taken from the capture list. The list is only a cross-check: it may not show this capture yet.
+     */
+    private function getCapturedTotal(int $orderId, Payment $payment, Capture $capture): float
+    {
+        $capturedBefore = isset($payment->amountCaptured->value) ? (float) $payment->amountCaptured->value : 0.0;
+        $capturedTotal = NumberUtility::plus($capturedBefore, (float) $capture->amount->value);
+
+        try {
+            $listedTotal = 0.0;
+            foreach ($this->module->getApiClient()->paymentCaptures->listForId($payment->id) as $listedCapture) {
+                if (self::CAPTURE_STATUS_FAILED === $listedCapture->status) {
+                    continue;
+                }
+                $listedTotal = NumberUtility::plus($listedTotal, (float) $listedCapture->amount->value);
+            }
+        } catch (\Throwable $e) {
+            $this->logAfterCaptureError('Failed to list the captures', $orderId, $e);
+
+            return $capturedTotal;
+        }
+
+        return max($capturedTotal, $listedTotal);
     }
 
     /**
