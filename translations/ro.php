@@ -952,3 +952,4 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_860dae6f84e7f3d66a1e082b9aae3
 $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f72f7'] = 'Începând cu %date%, se vor debita %amount% în fiecare an, cu livrarea inclusă.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'Puteți anula abonamentul oricând din contul dumneavoastră.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Abonamentul dumneavoastră nu poate fi livrat la adresa selectată. Vă rugăm să alegeți o altă adresă de livrare.';
+$_MODULE['<{mollie}prestashop>subscription_renewal_c7ac2ccbe7121c452bd7eee13ca1de8b'] = 'Acest abonament nu poate fi comandat momentan. Vă rugăm să contactați magazinul.';

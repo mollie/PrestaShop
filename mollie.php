@@ -40,6 +40,7 @@ use Mollie\Service\ShipService;
 use Mollie\ServiceProvider\LeagueServiceContainerProvider;
 use Mollie\Subscription\Config\Config as SubscriptionConfig;
 use Mollie\Subscription\Exception\CouldNotProvideSubscriptionRenewalSummary;
+use Mollie\Subscription\Exception\ExceptionCode as SubscriptionExceptionCode;
 use Mollie\Subscription\Handler\CustomerAddressUpdateHandler;
 use Mollie\Subscription\Handler\UpdateSubscriptionCarrierHandler;
 use Mollie\Subscription\Install\AttributeInstaller;
@@ -496,7 +497,7 @@ class Mollie extends PaymentModule
         $renewalSummaryProvider = $this->getService(SubscriptionRenewalSummaryProvider::class);
 
         $this->context->smarty->assign([
-            'mollieRenewalAvailable' => true,
+            'mollieRenewalProblem' => '',
             'mollieRenewalInterval' => '',
         ]);
 
@@ -506,11 +507,21 @@ class Mollie extends PaymentModule
             /** @var LoggerInterface $logger */
             $logger = $this->getService(LoggerInterface::class);
 
-            $logger->error(sprintf('%s - Subscription cannot be renewed for the delivery address', self::FILE_NAME), [
-                'exceptions' => ExceptionUtility::getExceptions($exception),
-            ]);
+            $isAddressProblem = $exception->getCode() === SubscriptionExceptionCode::CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER;
 
-            $this->context->smarty->assign('mollieRenewalAvailable', false);
+            if ($isAddressProblem) {
+                $logger->debug(sprintf('%s - Subscription carrier cannot deliver to the delivery address', self::FILE_NAME), [
+                    'exceptions' => ExceptionUtility::getExceptions($exception),
+                ]);
+            }
+
+            if (!$isAddressProblem) {
+                $logger->error(sprintf('%s - Subscription cannot be priced, check the subscription carrier settings', self::FILE_NAME), [
+                    'exceptions' => ExceptionUtility::getExceptions($exception),
+                ]);
+            }
+
+            $this->context->smarty->assign('mollieRenewalProblem', $isAddressProblem ? 'address' : 'setup');
 
             return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
         }
@@ -1113,7 +1124,6 @@ class Mollie extends PaymentModule
         /** @var SubscriptionRenewalSummaryProvider $renewalSummaryProvider */
         $renewalSummaryProvider = $this->getService(SubscriptionRenewalSummaryProvider::class);
 
-        // Paying would leave the customer without the subscription, hookDisplayPaymentTop says why
         if (!$renewalSummaryProvider->isRenewable($this->context->cart)) {
             return [];
         }

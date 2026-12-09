@@ -26,4 +26,13 @@ class CouldNotProvideSubscriptionRenewalSummary extends MollieSubscriptionExcept
             $exception
         );
     }
+
+    public static function subscriptionCarrierCannotDeliver(\Throwable $exception, int $cartId): self
+    {
+        return new self(
+            sprintf('Subscription carrier cannot deliver to the cart delivery address. Cart ID: (%s)', $cartId),
+            ExceptionCode::CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER,
+            $exception
+        );
+    }
 }

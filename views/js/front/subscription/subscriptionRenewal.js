@@ -8,8 +8,6 @@
  * @see        https://github.com/mollie/PrestaShop
  * @codingStandardsIgnoreStart
  */
-// A one page checkout reloads only its payment methods when the address or carrier changes, so
-// the renewal block above them is fetched again to match the new delivery address.
 $(document).ready(function () {
   var request = null;
 
@@ -19,7 +17,7 @@ $(document).ready(function () {
     }
 
     request = $.get(mollieSubscriptionRenewalUrl).done(function (html) {
-      $('#mollie-subscription-renewal').replaceWith(html);
+      $('#mollie-subscription-renewal').replaceWith(html || '<div id="mollie-subscription-renewal"></div>');
     });
   }
 

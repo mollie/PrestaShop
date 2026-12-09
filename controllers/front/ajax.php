@@ -50,7 +50,7 @@ class MollieAjaxModuleFrontController extends AbstractMollieController
         switch ($action) {
             case 'getSubscriptionRenewal':
                 $this->ajaxRender($this->module->renderSubscriptionRenewal($this->context->cart));
-                // no break
+                break;
             case 'getTotalCartPrice':
                 $this->getTotalCartPrice();
                 // no break

@@ -16,6 +16,7 @@ use Mollie\Adapter\ConfigurationAdapter;
 use Mollie\Config\Config;
 use Mollie\Subscription\DTO\SubscriptionOrderAmountProviderData;
 use Mollie\Subscription\DTO\SubscriptionRenewalSummary;
+use Mollie\Subscription\Exception\CouldNotProvideSubscriptionCarrierDeliveryPrice;
 use Mollie\Subscription\Exception\CouldNotProvideSubscriptionRenewalSummary;
 use Mollie\Subscription\Repository\CombinationRepository;
 use Mollie\Subscription\Validator\SubscriptionOrderValidator;
@@ -24,10 +25,6 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-/**
- * What the customer agrees to before paying for a subscription. Built with the same providers
- * that create the subscription after the first payment, so the amount shown is the amount charged.
- */
 class SubscriptionRenewalSummaryProvider
 {
     /** @var ConfigurationAdapter */
@@ -64,11 +61,7 @@ class SubscriptionRenewalSummaryProvider
     }
 
     /**
-     * Returns null when the cart does not start a subscription, or has no delivery address yet
-     * (a one page checkout shows the payment block before the address is chosen).
-     *
-     * @throws CouldNotProvideSubscriptionRenewalSummary when the renewal cannot be priced, e.g. the
-     *                                                   subscription carrier does not deliver to the address
+     * @throws CouldNotProvideSubscriptionRenewalSummary
      */
     public function get(\Cart $cart): ?SubscriptionRenewalSummary
     {
@@ -97,6 +90,10 @@ class SubscriptionRenewalSummaryProvider
                 $this->combinationRepository->getById($productAttributeId)
             );
         } catch (\Throwable $exception) {
+            if ($this->isCarrierDeliveryFailure($exception)) {
+                throw CouldNotProvideSubscriptionRenewalSummary::subscriptionCarrierCannotDeliver($exception, (int) $cart->id);
+            }
+
             throw CouldNotProvideSubscriptionRenewalSummary::failedToProvideRenewalSummary($exception, (int) $cart->id);
         }
 
@@ -110,9 +107,6 @@ class SubscriptionRenewalSummaryProvider
         );
     }
 
-    /**
-     * False when the cart starts a subscription that could not be created after payment.
-     */
     public function isRenewable(\Cart $cart): bool
     {
         try {
@@ -122,5 +116,16 @@ class SubscriptionRenewalSummaryProvider
         }
 
         return true;
+    }
+
+    private function isCarrierDeliveryFailure(\Throwable $exception): bool
+    {
+        for ($current = $exception; $current; $current = $current->getPrevious()) {
+            if ($current instanceof CouldNotProvideSubscriptionCarrierDeliveryPrice) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -8,11 +8,14 @@
  * @see        https://github.com/mollie/PrestaShop
  * @codingStandardsIgnoreStart
  *}
-{* Replaced by subscriptionRenewal.js when a one page checkout reloads its payment methods *}
 <div id="mollie-subscription-renewal">
-  {if !$mollieRenewalAvailable}
+  {if $mollieRenewalProblem == 'address'}
     <div class="alert alert-warning" role="alert">
       {l s='Your subscription cannot be delivered to the selected address. Please choose another delivery address.' mod='mollie'}
+    </div>
+  {elseif $mollieRenewalProblem == 'setup'}
+    <div class="alert alert-warning" role="alert">
+      {l s='This subscription cannot be ordered at the moment. Please contact the shop.' mod='mollie'}
     </div>
   {elseif $mollieRenewalInterval}
     <div class="alert alert-info" role="status">

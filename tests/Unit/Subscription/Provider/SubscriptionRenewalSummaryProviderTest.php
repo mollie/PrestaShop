@@ -5,6 +5,7 @@ namespace Mollie\Tests\Unit\Subscription\Provider;
 use Mollie\Subscription\DTO\Object\Amount;
 use Mollie\Subscription\DTO\Object\Interval;
 use Mollie\Subscription\DTO\SubscriptionOrderAmountProviderData;
+use Mollie\Subscription\Exception\CouldNotProvideSubscriptionCarrierDeliveryPrice;
 use Mollie\Subscription\Exception\CouldNotProvideSubscriptionOrderAmount;
 use Mollie\Subscription\Exception\CouldNotProvideSubscriptionRenewalSummary;
 use Mollie\Subscription\Exception\ExceptionCode;
@@ -105,14 +106,29 @@ class SubscriptionRenewalSummaryProviderTest extends BaseTestCase
 
     public function testItFailsWhenTheSubscriptionCarrierCannotDeliverToTheAddress(): void
     {
-        $product = ['id_product' => 6, 'id_product_attribute' => 41, 'total_wt' => 14.28];
-
-        $this->subscriptionOrderValidator->method('validate')->willReturn(true);
-        $this->cart->method('getProducts')->willReturn([$product]);
-        $this->subscriptionProductProvider->method('getProduct')->willReturn($product);
+        $this->mockSubscriptionCart();
         $this->subscriptionOrderAmountProvider
             ->method('get')
-            ->willThrowException(CouldNotProvideSubscriptionOrderAmount::failedToProvideCarrierDeliveryPrice(new \Exception('carrier')));
+            ->willThrowException(CouldNotProvideSubscriptionOrderAmount::failedToProvideCarrierDeliveryPrice(
+                CouldNotProvideSubscriptionCarrierDeliveryPrice::failedToApplySelectedCarrier(2)
+            ));
+
+        $provider = $this->createProvider();
+
+        $this->assertFalse($provider->isRenewable($this->cart));
+
+        $this->expectException(CouldNotProvideSubscriptionRenewalSummary::class);
+        $this->expectExceptionCode(ExceptionCode::CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER);
+
+        $provider->get($this->cart);
+    }
+
+    public function testItFailsWithoutBlamingTheAddressWhenTheSubscriptionSetupIsBroken(): void
+    {
+        $this->mockSubscriptionCart();
+        $this->subscriptionOrderAmountProvider
+            ->method('get')
+            ->willThrowException(CouldNotProvideSubscriptionOrderAmount::failedToProvideCarrierDeliveryPrice(new \Exception('inactive carrier')));
 
         $provider = $this->createProvider();
 
@@ -122,6 +138,15 @@ class SubscriptionRenewalSummaryProviderTest extends BaseTestCase
         $this->expectExceptionCode(ExceptionCode::CART_FAILED_TO_PROVIDE_RENEWAL_SUMMARY);
 
         $provider->get($this->cart);
+    }
+
+    private function mockSubscriptionCart(): void
+    {
+        $product = ['id_product' => 6, 'id_product_attribute' => 41, 'total_wt' => 14.28];
+
+        $this->subscriptionOrderValidator->method('validate')->willReturn(true);
+        $this->cart->method('getProducts')->willReturn([$product]);
+        $this->subscriptionProductProvider->method('getProduct')->willReturn($product);
     }
 
     private function createProvider(): SubscriptionRenewalSummaryProvider
