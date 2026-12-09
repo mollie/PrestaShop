@@ -99,7 +99,6 @@ class SubscriptionRenewalSummaryProviderTest extends BaseTestCase
         $summary = $this->createProvider()->get($this->cart);
 
         $this->assertSame(22.68, $summary->getAmount());
-        $this->assertSame('EUR', $summary->getCurrencyIso());
         $this->assertSame('1 month', $summary->getInterval());
         $this->assertSame('2027-01-09', $summary->getStartDate());
     }
@@ -128,7 +127,9 @@ class SubscriptionRenewalSummaryProviderTest extends BaseTestCase
         $this->mockSubscriptionCart();
         $this->subscriptionOrderAmountProvider
             ->method('get')
-            ->willThrowException(CouldNotProvideSubscriptionOrderAmount::failedToProvideCarrierDeliveryPrice(new \Exception('inactive carrier')));
+            ->willThrowException(CouldNotProvideSubscriptionOrderAmount::failedToProvideCarrierDeliveryPrice(
+                CouldNotProvideSubscriptionCarrierDeliveryPrice::failedToGetSelectedCarrierPrice(2)
+            ));
 
         $provider = $this->createProvider();
 
@@ -138,6 +139,22 @@ class SubscriptionRenewalSummaryProviderTest extends BaseTestCase
         $this->expectExceptionCode(ExceptionCode::CART_FAILED_TO_PROVIDE_RENEWAL_SUMMARY);
 
         $provider->get($this->cart);
+    }
+
+    public function testItPricesTheRenewalOncePerCartState(): void
+    {
+        $this->mockSubscriptionCart();
+        $this->subscriptionOrderAmountProvider
+            ->expects($this->once())
+            ->method('get')
+            ->willThrowException(CouldNotProvideSubscriptionOrderAmount::failedToProvideCarrierDeliveryPrice(
+                CouldNotProvideSubscriptionCarrierDeliveryPrice::failedToApplySelectedCarrier(2)
+            ));
+
+        $provider = $this->createProvider();
+
+        $this->assertFalse($provider->isRenewable($this->cart));
+        $this->assertFalse($provider->isRenewable($this->cart));
     }
 
     private function mockSubscriptionCart(): void

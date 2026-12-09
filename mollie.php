@@ -484,6 +484,21 @@ class Mollie extends PaymentModule
      * The renewal amount, frequency and start date of a subscription cart, or a warning when the
      * subscription carrier cannot deliver to its address. Empty for any other cart.
      */
+    private function addSubscriptionRenewalScript(): void
+    {
+        /** @var SubscriptionOrderValidator $subscriptionOrderValidator */
+        $subscriptionOrderValidator = $this->getService(SubscriptionOrderValidator::class);
+
+        if (!$subscriptionOrderValidator->validate($this->context->cart)) {
+            return;
+        }
+
+        Media::addJsDef([
+            'mollieSubscriptionRenewalUrl' => $this->context->link->getModuleLink('mollie', 'ajax', ['action' => 'getSubscriptionRenewal']),
+        ]);
+        $this->registerVersionedScript('mollie-subscription-renewal', 'views/js/front/subscription/subscriptionRenewal.js');
+    }
+
     public function renderSubscriptionRenewal(Cart $cart): string
     {
         /** @var SubscriptionOrderValidator $subscriptionOrderValidator */
@@ -507,21 +522,19 @@ class Mollie extends PaymentModule
             /** @var LoggerInterface $logger */
             $logger = $this->getService(LoggerInterface::class);
 
-            $isAddressProblem = $exception->getCode() === SubscriptionExceptionCode::CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER;
-
-            if ($isAddressProblem) {
+            if ($exception->getCode() === SubscriptionExceptionCode::CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER) {
                 $logger->debug(sprintf('%s - Subscription carrier cannot deliver to the delivery address', self::FILE_NAME), [
                     'exceptions' => ExceptionUtility::getExceptions($exception),
                 ]);
+                $this->context->smarty->assign('mollieRenewalProblem', 'address');
+
+                return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
             }
 
-            if (!$isAddressProblem) {
-                $logger->error(sprintf('%s - Subscription cannot be priced, check the subscription carrier settings', self::FILE_NAME), [
-                    'exceptions' => ExceptionUtility::getExceptions($exception),
-                ]);
-            }
-
-            $this->context->smarty->assign('mollieRenewalProblem', $isAddressProblem ? 'address' : 'setup');
+            $logger->error(sprintf('%s - Subscription cannot be priced, check the subscription carrier settings', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
+            $this->context->smarty->assign('mollieRenewalProblem', 'setup');
 
             return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
         }
@@ -588,11 +601,8 @@ class Mollie extends PaymentModule
             $errorDisplayService->showCookieError('mollie_payment_canceled_error');
         }
 
-        if ($controller instanceof OrderControllerCore && $this->getService(SubscriptionOrderValidator::class)->validate($this->context->cart)) {
-            Media::addJsDef([
-                'mollieSubscriptionRenewalUrl' => $this->context->link->getModuleLink('mollie', 'ajax', ['action' => 'getSubscriptionRenewal']),
-            ]);
-            $this->registerVersionedScript('mollie-subscription-renewal', 'views/js/front/subscription/subscriptionRenewal.js');
+        if ($controller instanceof OrderControllerCore) {
+            $this->addSubscriptionRenewalScript();
         }
 
         if ($controller instanceof ProductControllerCore) {

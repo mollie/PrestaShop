@@ -18,6 +18,7 @@ use Mollie\Subscription\DTO\SubscriptionOrderAmountProviderData;
 use Mollie\Subscription\DTO\SubscriptionRenewalSummary;
 use Mollie\Subscription\Exception\CouldNotProvideSubscriptionCarrierDeliveryPrice;
 use Mollie\Subscription\Exception\CouldNotProvideSubscriptionRenewalSummary;
+use Mollie\Subscription\Exception\ExceptionCode;
 use Mollie\Subscription\Repository\CombinationRepository;
 use Mollie\Subscription\Validator\SubscriptionOrderValidator;
 
@@ -41,6 +42,8 @@ class SubscriptionRenewalSummaryProvider
     private $subscriptionStartDateProvider;
     /** @var CombinationRepository */
     private $combinationRepository;
+    /** @var array<string, SubscriptionRenewalSummary|CouldNotProvideSubscriptionRenewalSummary|null> */
+    private $results = [];
 
     public function __construct(
         ConfigurationAdapter $configuration,
@@ -64,6 +67,39 @@ class SubscriptionRenewalSummaryProvider
      * @throws CouldNotProvideSubscriptionRenewalSummary
      */
     public function get(\Cart $cart): ?SubscriptionRenewalSummary
+    {
+        $key = sprintf('%d-%d-%s', (int) $cart->id, (int) $cart->id_address_delivery, (string) $cart->date_upd);
+
+        if (!array_key_exists($key, $this->results)) {
+            try {
+                $this->results[$key] = $this->build($cart);
+            } catch (CouldNotProvideSubscriptionRenewalSummary $exception) {
+                $this->results[$key] = $exception;
+            }
+        }
+
+        if ($this->results[$key] instanceof CouldNotProvideSubscriptionRenewalSummary) {
+            throw $this->results[$key];
+        }
+
+        return $this->results[$key];
+    }
+
+    public function isRenewable(\Cart $cart): bool
+    {
+        try {
+            $this->get($cart);
+        } catch (CouldNotProvideSubscriptionRenewalSummary $exception) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @throws CouldNotProvideSubscriptionRenewalSummary
+     */
+    private function build(\Cart $cart): ?SubscriptionRenewalSummary
     {
         if (!(int) $cart->id_address_delivery || !$this->subscriptionOrderValidator->validate($cart)) {
             return null;
@@ -101,27 +137,17 @@ class SubscriptionRenewalSummaryProvider
 
         return new SubscriptionRenewalSummary(
             (float) $amountData['value'],
-            (string) $amountData['currency'],
             $interval->jsonSerialize(),
             (string) $startDate
         );
     }
 
-    public function isRenewable(\Cart $cart): bool
-    {
-        try {
-            $this->get($cart);
-        } catch (CouldNotProvideSubscriptionRenewalSummary $exception) {
-            return false;
-        }
-
-        return true;
-    }
-
     private function isCarrierDeliveryFailure(\Throwable $exception): bool
     {
         for ($current = $exception; $current; $current = $current->getPrevious()) {
-            if ($current instanceof CouldNotProvideSubscriptionCarrierDeliveryPrice) {
+            if ($current instanceof CouldNotProvideSubscriptionCarrierDeliveryPrice
+                && $current->getCode() === ExceptionCode::ORDER_FAILED_TO_APPLY_SELECTED_CARRIER
+            ) {
                 return true;
             }
         }
