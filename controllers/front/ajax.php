@@ -48,6 +48,9 @@ class MollieAjaxModuleFrontController extends AbstractMollieController
         $action = Tools::getValue('action');
 
         switch ($action) {
+            case 'getSubscriptionRenewal':
+                $this->ajaxRender($this->module->renderSubscriptionRenewal($this->context->cart));
+                // no break
             case 'getTotalCartPrice':
                 $this->getTotalCartPrice();
                 // no break

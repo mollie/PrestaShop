@@ -2,6 +2,9 @@
 
 # Changelog #
 
+## Changes in release 6.4.9
++ The payment step now shows how much a subscription will charge on each renewal, how often and from which date, delivery included, so shoppers know the recurring amount before they pay. When the subscription carrier cannot deliver to the shopper's address, checkout says so and Mollie payment methods are not offered, instead of taking a payment for a subscription that could never be created
+
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
 + Fixed a duplicate Apple Pay Direct element on product pages, which left an empty gap below the product buttons

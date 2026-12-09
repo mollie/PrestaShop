@@ -39,6 +39,7 @@ use Mollie\Service\SegmentOrderStatusHandler;
 use Mollie\Service\ShipService;
 use Mollie\ServiceProvider\LeagueServiceContainerProvider;
 use Mollie\Subscription\Config\Config as SubscriptionConfig;
+use Mollie\Subscription\Exception\CouldNotProvideSubscriptionRenewalSummary;
 use Mollie\Subscription\Handler\CustomerAddressUpdateHandler;
 use Mollie\Subscription\Handler\UpdateSubscriptionCarrierHandler;
 use Mollie\Subscription\Install\AttributeInstaller;
@@ -46,9 +47,11 @@ use Mollie\Subscription\Install\DatabaseTableInstaller;
 use Mollie\Subscription\Install\HookInstaller;
 use Mollie\Subscription\Install\Installer;
 use Mollie\Subscription\Provider\SubscriptionProductProvider;
+use Mollie\Subscription\Provider\SubscriptionRenewalSummaryProvider;
 use Mollie\Subscription\Repository\LanguageRepository as LanguageAdapter;
 use Mollie\Subscription\Repository\RecurringOrderRepositoryInterface;
 use Mollie\Subscription\Validator\CanProductBeAddedToCartValidator;
+use Mollie\Subscription\Validator\SubscriptionOrderValidator;
 use Mollie\Utility\ExceptionUtility;
 use Mollie\Utility\LocaleUtility;
 use Mollie\Utility\TabTranslationUtility;
@@ -473,6 +476,61 @@ class Mollie extends PaymentModule
             return '';
         }
 
+        return $this->renderSubscriptionRenewal($this->context->cart) . $this->renderExpressComponent();
+    }
+
+    /**
+     * The renewal amount, frequency and start date of a subscription cart, or a warning when the
+     * subscription carrier cannot deliver to its address. Empty for any other cart.
+     */
+    public function renderSubscriptionRenewal(Cart $cart): string
+    {
+        /** @var SubscriptionOrderValidator $subscriptionOrderValidator */
+        $subscriptionOrderValidator = $this->getService(SubscriptionOrderValidator::class);
+
+        if (!$subscriptionOrderValidator->validate($cart)) {
+            return '';
+        }
+
+        /** @var SubscriptionRenewalSummaryProvider $renewalSummaryProvider */
+        $renewalSummaryProvider = $this->getService(SubscriptionRenewalSummaryProvider::class);
+
+        $this->context->smarty->assign([
+            'mollieRenewalAvailable' => true,
+            'mollieRenewalInterval' => '',
+        ]);
+
+        try {
+            $renewalSummary = $renewalSummaryProvider->get($cart);
+        } catch (CouldNotProvideSubscriptionRenewalSummary $exception) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->getService(LoggerInterface::class);
+
+            $logger->error(sprintf('%s - Subscription cannot be renewed for the delivery address', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
+
+            $this->context->smarty->assign('mollieRenewalAvailable', false);
+
+            return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
+        }
+
+        if ($renewalSummary) {
+            /** @var ToolsAdapter $tools */
+            $tools = $this->getService(ToolsAdapter::class);
+
+            $this->context->smarty->assign([
+                'mollieRenewalAmount' => $tools->displayPrice($renewalSummary->getAmount(), $this->context->currency),
+                'mollieRenewalInterval' => $renewalSummary->getInterval(),
+                'mollieRenewalStartDate' => $tools->displayDate($renewalSummary->getStartDate()),
+            ]);
+        }
+
+        return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
+    }
+
+    private function renderExpressComponent(): string
+    {
         /** @var ExpressComponentAvailabilityService $expressAvailability */
         $expressAvailability = $this->getService(ExpressComponentAvailabilityService::class);
 
@@ -517,6 +575,13 @@ class Mollie extends PaymentModule
             || $controller instanceof OrderControllerCore
         ) {
             $errorDisplayService->showCookieError('mollie_payment_canceled_error');
+        }
+
+        if ($controller instanceof OrderControllerCore && $this->getService(SubscriptionOrderValidator::class)->validate($this->context->cart)) {
+            Media::addJsDef([
+                'mollieSubscriptionRenewalUrl' => $this->context->link->getModuleLink('mollie', 'ajax', ['action' => 'getSubscriptionRenewal']),
+            ]);
+            $this->registerVersionedScript('mollie-subscription-renewal', 'views/js/front/subscription/subscriptionRenewal.js');
         }
 
         if ($controller instanceof ProductControllerCore) {
@@ -1042,6 +1107,14 @@ class Mollie extends PaymentModule
     public function hookPaymentOptions($params)
     {
         if (version_compare(_PS_VERSION_, '1.7.0.0', '<')) {
+            return [];
+        }
+
+        /** @var SubscriptionRenewalSummaryProvider $renewalSummaryProvider */
+        $renewalSummaryProvider = $this->getService(SubscriptionRenewalSummaryProvider::class);
+
+        // Paying would leave the customer without the subscription, hookDisplayPaymentTop says why
+        if (!$renewalSummaryProvider->isRenewable($this->context->cart)) {
             return [];
         }
 
