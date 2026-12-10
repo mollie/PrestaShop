@@ -30,6 +30,7 @@
 + Fixed the checkout staying unresponsive for several seconds after the page appeared, for example ignoring a carrier change, while the Mollie card and Express Component scripts were loading
 + Express checkout (beta) can now show on the cart page and at the start of checkout, where the wallet collects the shopper's email, addresses and carrier, so a visitor can pay without filling in the checkout. New installs show it everywhere, shops that upgrade keep it on the payment step only and can turn on the new places in Advanced Settings
 + Express checkout now follows the module limits set in Payment > Preferences (currencies, countries, customer groups and carriers)
++ Fixed texts showing in English in shops that run in another language, including the express checkout block, the Apple Pay payment sheet lines, the per-shop notices, the subscription email subjects and the order cancel messages. Greek, Estonian, Icelandic and Slovak shops also get the order panel and its refund, capture and cancel dialogs translated
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
