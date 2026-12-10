@@ -23,6 +23,7 @@
 + Fixed a partial capture of a card or Klarna payment marking the order as Payment accepted. The order now moves to the new "Partially captured by Mollie" status, which can be mapped in Advanced Settings, and its payment shows the amount actually captured
 + Restored the "Skip this status" choice in the Advanced Settings order status mapping (all statuses except Awaiting, Open, Authorized and Paid, which orders are created in), so the module can again leave the order status unchanged for a Mollie payment status
 + Fixed a module reset or reinstall adding a new duplicate Mollie order status every time Chargeback or Partially refunded was set to "Skip this status" or its status was deleted; the existing Mollie status is reused. An upgrade from a version before 5.3.0 now keeps "Skip this status" on those two
++ The subscription FAQ now sits in a collapsible section at the bottom of the Subscriptions tab instead of a separate tab, and its carrier tip now points to the right setting. Old links to the FAQ page open the Subscriptions tab
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5

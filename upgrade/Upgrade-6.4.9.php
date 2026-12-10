@@ -39,5 +39,26 @@ function upgrade_module_6_4_9($module)
         );
     }
 
+    try {
+        foreach (['AdminMollieSubscriptionFAQ', 'AdminMollieSubscriptionFAQParent'] as $className) {
+            $idTab = (int) Tab::getIdFromClassName($className);
+
+            if (!$idTab) {
+                continue;
+            }
+
+            (new Tab($idTab))->delete();
+        }
+    } catch (Throwable $e) {
+        PrestaShopLogger::addLog(
+            'Mollie module upgrade to 6.4.9 could not remove the Subscription FAQ tabs: ' . $e->getMessage(),
+            3,
+            $e->getCode(),
+            'Module',
+            $module->id,
+            true
+        );
+    }
+
     return true;
 }
