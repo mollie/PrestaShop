@@ -53,7 +53,7 @@ $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_d24892cee2206a282f2da551
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_81c97809c908ee9375f3e00fca33ef83'] = 'WAŻNE punkty';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_3e069600ef900b2e98f23b727cd100cf'] = 'Kiedy dodajesz atrybuty subskrypcji Mollie, upewnij się, że zawsze uwzględniasz \'brak\' jako opcję rezerwową.';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_c13d080743619c08b7490506b659d621'] = 'WAŻNE punkty dotyczące przewoźnika subskrypcji';
-$_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_eb0b4ddca36b363a427bf335c5c3550f'] = 'Upewnij się, że wybrano domyślnego przewoźnika dla zamówień cyklicznych w ustawieniach zaawansowanych.';
+$_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_d46802ca8f2785211e7bd5c2cb0660be'] = 'Upewnij się, że wybrano domyślnego przewoźnika dla zamówień cyklicznych w sekcji “Opcje subskrypcji” u góry tej strony.';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_b9aefba8e2f89d7bffc685b64aa0d736'] = 'Przewoźnik powinien obsługiwać wszystkie obsługiwane regiony sklepu.';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_4c47d0a7f71225d19b24b78aac64902f'] = 'Nie można zmienić przewoźnika po złożeniu pierwszego zamówienia subskrypcyjnego.';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_0f6a3974ead9594357aab192664a7eb5'] = 'Wybrane ustawienia cenowe/wagowe przewoźnika lub wybór przewoźnika w Mollie nie powinny się zmieniać. Jeśli się zmienią, zamówienia subskrypcyjne muszą zostać anulowane, a przewoźnik ponownie wybrany w ustawieniach modułu.';
@@ -64,7 +64,7 @@ $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_f5f883e559bd9ec0885fc639
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_ca1e79f242bd752219bcd277c81388c1'] = 'Tworzenie zamówienia cyklicznego';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_8d94b7e95d45f3794e5954d07096d1e6'] = 'Mollie dla Prestashop automatycznie utworzy nowe zamówienie, gdy poprzednie zamówienie zostanie opłacone.';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_fefdd14033551369993a8f0f381844b4'] = 'Zamówienia cykliczne zawsze korzystają z ceny produktu, która została określona podczas tworzenia związanej z nią subskrypcji.';
-$_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_8fd39e0e481c4f296e74f28779c7aee1'] = 'Zamówienie cykliczne nadpisze ustawienie płatności ?Method? i będzie korzystać z Mollie API Payments.';
+$_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_8fd39e0e481c4f296e74f28779c7aee1'] = 'Zamówienie cykliczne nadpisze ustawienie płatności “Method” i będzie korzystać z Mollie API Payments.';
 $_MODULE['<{mollie}prestashop>subscriptiongriddefinitionfactory_4ca2c509994c2776d0880357b4e8e5be'] = 'Subskrypcje';
 $_MODULE['<{mollie}prestashop>subscriptiongriddefinitionfactory_b718adec73e04ce3ec720dd11a06a308'] = 'ID';
 $_MODULE['<{mollie}prestashop>subscriptiongriddefinitionfactory_9bf79c7f10eadd0b612b8c354ad19bdc'] = 'ID subskrypcji';
@@ -203,6 +203,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Wygasłe';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Zwrócone';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Częściowo zwrócone';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Częściowo przechwycone';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Wysyłka';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Obciążenie zwrotne';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a206428462686af481cb072b8db11784'] = 'Autoryzowane';
@@ -280,6 +281,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Minimalna kwota zamówienia';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Maksymalna kwota zamówienia';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Dodaj \"(payment_fee)\" w tłumaczeniach e-maili, aby wyświetlić to w szablonie e-maila.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Kwoty opłat są podane w domyślnej walucie sklepu (%s). Klienci płacący w innej walucie są obciążani przeliczoną kwotą.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Ograniczenia zamówień';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Zapisz';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Zapisywanie...';
@@ -527,6 +529,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Otwarty';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'Oczekiwany';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Częściowo zwrócone';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Częściowo przechwycone';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Obciążenie zwrotne';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Prowizja za płatność';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Wysyłka';
@@ -537,6 +540,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Nie udało się utworzyć wiadomości e-mail drugiej szansy - błąd API';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Nie udało się wysłać wiadomości e-mail drugiej szansy! Zamówienie jest już opłacone!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'E-mail drugiej szansy został pomyślnie wysłany!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'To zamówienie zostało anulowane w sklepie, więc link do płatności nie został wysłany.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Nie udało się wysłać wiadomości e-mail drugiej szansy! Zamówienie jest już opłacone lub wygasło!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Częściowy zwrot %s %s przetworzony pomyślnie.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Częściowy zwrot przetworzony pomyślnie.';
@@ -601,6 +605,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_12e55b884c48
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_45b6de29a9a31e50bdb57020108a8c5a'] = 'Status płatności Mollie';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0c573dd42480d097bee61cdc975e16d8'] = 'Status zamówienia PrestaShop';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9aadb017cc5b335be77ba090d5029259'] = 'Wybierz status';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_7aace0dc23ee8b74744bdf79c98a2605'] = 'Pomiń ten status';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4064200b2a98dad3bc6eb5f5d0b2920b'] = 'Jeśli włączone, klienci otrzymają e-mail, gdy zmieni się status zamówienia';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_817086a4925624b2bb044259bf7e0d6e'] = 'Wyślij e-mail przy statusie';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Zapisywanie...';
@@ -641,6 +646,8 @@ $_MODULE['<{mollie}prestashop>order_info_0e22fe7d45f8e5632a4abf369b24e29c'] = 'A
 $_MODULE['<{mollie}prestashop>order_info_cc61945cbbf46721a053467c395c666f'] = 'Zwrócone';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Wysyłka';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Zwrot jest dostępny po wysłaniu zamówienia (w całości lub częściowo).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Zwrot jest dostępny po przechwyceniu płatności.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Opłata za płatność';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Ilość do zwrotu';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Ilość do wysłania';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Ilość do anulowania';
@@ -702,6 +709,8 @@ $_MODULE['<{mollie}prestashop>mollie_643562a9ae7099c8aabfdc93478db117'] = 'Przet
 $_MODULE['<{mollie}prestashop>payment_history_1571756d5a655fafc2ece57e3f28a54e'] = '%s zdarzeń';
 $_MODULE['<{mollie}prestashop>mollie_76f0ed934de85cc7131910b32ede7714'] = 'Zwrot';
 $_MODULE['<{mollie}prestashop>payment_history_0a8bd13aeb647d6e626d5e6090bf199a'] = '1 zdarzenie';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Czy na pewno chcesz pobrać %1$s z %2$s?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Czy na pewno chcesz pobrać %1$s z %2$s? Pozostała kwota %3$s zostanie zwolniona i nie będzie już możliwe jej pobranie.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_79871b2e60c69ad027724d6b94d67875'] = 'Odnowienie subskrypcji';
 $_MODULE['<{mollie}prestashop>subscription_renewal_c9f1b10984d30eeaed0fa99483380e35'] = 'Od %date% co dzień będzie pobierana kwota %amount%, z dostawą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_865ef4fafb3f025827737b1c3c0acfb8'] = 'Od %date% co tydzień będzie pobierana kwota %amount%, z dostawą.';
