@@ -26,6 +26,7 @@
 + The subscription FAQ now sits in a collapsible section at the bottom of the Subscriptions tab instead of a separate tab, and its carrier tip now points to the right setting. Old links to the FAQ page open the Subscriptions tab
 + Fixed shoppers being able to pay for a subscription product with a payment method from another module, such as bank wire or cash on delivery, which created the order without ever starting the subscription. A cart with a subscription product now only offers Mollie payment methods (PrestaShop 8.0 and later)
 + The payment step now shows how much a subscription will charge on each renewal, how often and from which date, delivery included, so shoppers know the recurring amount before they pay. When the subscription carrier cannot deliver to the shopper's address, checkout says so and Mollie payment methods are not offered, instead of taking a payment for a subscription that could never be created
++ Fixed the back office Orders page taking minutes to load on PrestaShop 1.7.7 and later for shops with a large order history and only a few Mollie payments, and listing an order twice when its cart had more than one Mollie payment
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
