@@ -128,6 +128,17 @@ class OrderStateInstallerTest extends BaseTestCase
                 'paid' => false,
                 'pdfInvoice' => false,
             ],
+            [
+                'key' => Config::MOLLIE_STATUS_PARTIALLY_CAPTURED,
+                'color' => '#E67E22',
+                'sendEmail' => false,
+                'logable' => true,
+                'delivery' => false,
+                'invoice' => false,
+                'shipped' => false,
+                'paid' => false,
+                'pdfInvoice' => false,
+            ],
         ];
     }
 }

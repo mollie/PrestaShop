@@ -377,6 +377,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Ανοιχτό';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'Σε αναμονή';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Μερική επιστροφή χρημάτων';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Μερικώς εισπράχθηκε';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Αντιστροφή Χρέωσης';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Χρέωση πληρωμής';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Αποστολή';
@@ -409,6 +410,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Αποτυχία δημιουργίας email δεύτερης ευκαιρίας - σφάλμα API';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Αποτυχία αποστολής email δεύτερης ευκαιρίας! Η παραγγελία έχει ήδη πληρωθεί!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Το email δεύτερης ευκαιρίας εστάλη με επιτυχία!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Αυτή η παραγγελία ακυρώθηκε στο κατάστημα, οπότε δεν στάλθηκε σύνδεσμος πληρωμής.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Αποτυχία αποστολής email δεύτερης ευκαιρίας! Η παραγγελία έχει ήδη πληρωθεί ή έχει λήξει!';
 $_MODULE['<{mollie}prestashop>mailservice_ed13b3693357ebed3751cb71cb639e65'] = 'Δεν υπάρχει μεταφορέας';
 $_MODULE['<{mollie}prestashop>mailservice_fca7e8d1c86db11246e429e40aa10c81'] = 'Νέο κουπόνι για την παραγγελία σας %s';
@@ -543,6 +545,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Ελάχιστο ποσό παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Μέγιστο ποσό παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Προσθέστε \"(payment_fee)\" στις μεταφράσεις email για να το εμφανίσετε στο πρότυπο email σας.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Τα ποσά των χρεώσεων είναι στο προεπιλεγμένο νόμισμα του καταστήματος (%s). Στους πελάτες που πληρώνουν σε άλλο νόμισμα χρεώνεται το μετατρεπόμενο ποσό.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Περιορισμοί παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Αποθήκευση';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Αποθήκευση...';
@@ -644,6 +647,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_12e55b884c48
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_45b6de29a9a31e50bdb57020108a8c5a'] = 'Κατάσταση πληρωμής Mollie';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0c573dd42480d097bee61cdc975e16d8'] = 'Κατάσταση παραγγελίας PrestaShop';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9aadb017cc5b335be77ba090d5029259'] = 'Επιλέξτε κατάσταση';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_7aace0dc23ee8b74744bdf79c98a2605'] = 'Παραλείψτε αυτή την κατάσταση';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4064200b2a98dad3bc6eb5f5d0b2920b'] = 'Αν είναι ενεργοποιημένο, οι πελάτες θα λαμβάνουν email όταν αλλάζει η κατάσταση παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_817086a4925624b2bb044259bf7e0d6e'] = 'Αποστολή email κατά την αλλαγή κατάστασης';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Αποθήκευση...';
@@ -657,6 +661,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Ληγμένη';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Επιστροφή χρημάτων';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Μερική επιστροφή χρημάτων';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Μερικώς εισπράχθηκε';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Αποστολή';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Αντιστροφή χρέωσης';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d7c8c85bf79bbe1b7188497c32c3b0ca'] = 'Αποτυχημένη';
@@ -694,6 +699,7 @@ $_MODULE['<{mollie}prestashop>mollie_368aadb5943efe2a745f5a058a12d4d4'] = 'Δε�
 $_MODULE['<{mollie}prestashop>mollie_c47c45eb119ed6b6fe3ffa4499d43d52'] = 'Η πληρωμή σας δεν ολοκληρώθηκε με επιτυχία. Δοκιμάστε ξανά.';
 $_MODULE['<{mollie}prestashop>mollie_9b2aabbefdab1d989039c4123acb49d3'] = 'Επισκόπηση πληρωμών';
 $_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_3ed2fe868106a65405f5b630ff7cc75e'] = 'Όταν προσθέτετε χαρακτηριστικά συνδρομής Mollie, βεβαιωθείτε ότι περιλαμβάνετε πάντα το \'none\' ως εναλλακτική.';
+$_MODULE['<{mollie}prestashop>subscriptionfaqcontroller_d46802ca8f2785211e7bd5c2cb0660be'] = 'Βεβαιωθείτε ότι έχετε επιλέξει τον προεπιλεγμένο μεταφορέα για τις επαναλαμβανόμενες παραγγελίες στην ενότητα “Subscription options” στο επάνω μέρος αυτής της σελίδας.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_ae1e2b1a56f5ab4c96a9cc42f7354b62'] = 'Προθεσμία τραπεζικού εμβάσματος (ημέρες)';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_12fbbb7f463a52ee947e06fff848ea14'] = 'Αριθμός ημερών που έχουν οι πελάτες για να ολοκληρώσουν την πληρωμή με τραπεζικό έμβασμα (προεπιλογή: 14, εύρος: 1-90)';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_ba9127fb12c61eaff05c2522f9351605'] = 'Λειτουργία χρέωσης';
@@ -717,6 +723,8 @@ $_MODULE['<{mollie}prestashop>return_df0a9d9ea4e1dc6edd2b9a10607daa4c'] = 'Η π
 $_MODULE['<{mollie}prestashop>return_b4199bc53810851932428ef00f9042b1'] = 'Δεν έχετε εξουσιοδότηση να δείτε αυτή τη σελίδα.';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Αποστολή';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Η επιστροφή χρημάτων είναι διαθέσιμη αφού η παραγγελία έχει αποσταλεί (πλήρως ή μερικώς).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Η επιστροφή χρημάτων είναι διαθέσιμη αφού η πληρωμή έχει εισπραχθεί.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Χρέωση πληρωμής';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Ποσότητα προς επιστροφή χρημάτων';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Ποσότητα προς αποστολή';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Ποσότητα προς ακύρωση';

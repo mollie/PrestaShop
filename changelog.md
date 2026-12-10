@@ -3,6 +3,27 @@
 # Changelog #
 
 ## Changes in release 6.4.9
++ Fixed the order confirmation email sent after payment showing the main product reference for every size or color, instead of the reference of the combination the customer ordered
++ Fixed the order confirmation email sent when the order is paid not including the invoice PDF, also for each order of a split cart, when invoices are enabled
++ Fixed subscription emails (payment failed, subscription cancelled, carrier updated) showing the product and total price as 0 or cut off, for example €1 instead of €1.234,56
++ Fixed "Resend payment link" in the Orders list showing an error page on PrestaShop 9 instead of emailing the customer a new payment link
++ Fixed "Resend payment link" still being offered on orders cancelled in the back office, which emailed the customer a link to pay a cancelled order. Orders cancelled because the payment expired or failed keep the option
++ Fixed the Mollie payment history in the order page and the date in the order emails showing the date without the time on PrestaShop 8
++ Fixed the payment webhook failing on every retry, and the order never being updated, when Mollie reports a payment without a payment method, for example before the shopper picked one on the Mollie payment page
++ Improved payment validation when updating orders
++ Improved back office permission handling for order actions
++ Improved protection of API credentials in the back office
++ Improved back office permission handling for the module's pages
++ Fixed the payment fee VAT using the shop's default country rate instead of the customer's address, so customers in other countries were charged the wrong VAT on the fee
++ Fixed the fixed payment fee and the maximum fee being charged unconverted when the shopper pays in a currency other than the shop's default, and the Payment fees settings now say the amounts are in the shop's default currency
++ Fixed checkout showing a negative total and the payment failing to start when a payment method's negative fee (discount) was as large as the cart, such a method is now hidden for that cart
++ Fixed the order page offering a refund on a payment that was only authorized and not captured yet, for example a card payment with manual capture, which then failed with "The order could not be refunded!". The refund is now available once the payment is captured, and the page says so
++ Fixed the Mollie block on the order page leaving out the payment fee for Payments API orders, a negative fee is shown as a discount
++ Fixed the order page asking to confirm a capture of the full order amount when a smaller amount was entered. The confirmation now names the amount, and for card payments warns that the rest of the authorization will be released
++ Fixed a partial capture of a card or Klarna payment marking the order as Payment accepted. The order now moves to the new "Partially captured by Mollie" status, which can be mapped in Advanced Settings, and its payment shows the amount actually captured
++ Restored the "Skip this status" choice in the Advanced Settings order status mapping (all statuses except Awaiting, Open, Authorized and Paid, which orders are created in), so the module can again leave the order status unchanged for a Mollie payment status
++ Fixed a module reset or reinstall adding a new duplicate Mollie order status every time Chargeback or Partially refunded was set to "Skip this status" or its status was deleted; the existing Mollie status is reused. An upgrade from a version before 5.3.0 now keeps "Skip this status" on those two
++ The subscription FAQ now sits in a collapsible section at the bottom of the Subscriptions tab instead of a separate tab, and its carrier tip now points to the right setting. Old links to the FAQ page open the Subscriptions tab
 + Fixed shoppers being able to pay for a subscription product with a payment method from another module, such as bank wire or cash on delivery, which created the order without ever starting the subscription. A cart with a subscription product now only offers Mollie payment methods (PrestaShop 8.0 and later)
 
 ## Changes in release 6.4.8
