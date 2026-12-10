@@ -2,6 +2,13 @@
 
 # Changelog #
 
+## Changes in release 6.4.9
++ Fixed the order confirmation email sent after payment showing the main product reference for every size or color, instead of the reference of the combination the customer ordered
++ Fixed the order confirmation email sent when the order is paid not including the invoice PDF, also for each order of a split cart, when invoices are enabled
++ Fixed subscription emails (payment failed, subscription cancelled, carrier updated) showing the product and total price as 0 or cut off, for example €1 instead of €1.234,56
++ Fixed "Resend payment link" in the Orders list showing an error page on PrestaShop 9 instead of emailing the customer a new payment link
++ Fixed "Resend payment link" still being offered on orders cancelled in the back office, which emailed the customer a link to pay a cancelled order. Orders cancelled because the payment expired or failed keep the option
+
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
 + Fixed a duplicate Apple Pay Direct element on product pages, which left an empty gap below the product buttons
