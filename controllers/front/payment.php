@@ -19,6 +19,7 @@ use Mollie\Repository\PaymentMethodRepositoryInterface;
 use Mollie\Service\ExceptionService;
 use Mollie\Service\MollieOrderCreationService;
 use Mollie\Service\PaymentMethodService;
+use Mollie\Subscription\Provider\SubscriptionRenewalSummaryProvider;
 use Mollie\Subscription\Validator\SubscriptionOrderValidator;
 use Mollie\Utility\ExceptionUtility;
 use Mollie\Utility\OrderNumberUtility;
@@ -270,7 +271,10 @@ class MolliePaymentModuleFrontController extends ModuleFrontController
             return false;
         }
 
-        return true;
+        /** @var SubscriptionRenewalSummaryProvider $renewalSummaryProvider */
+        $renewalSummaryProvider = $this->module->getService(SubscriptionRenewalSummaryProvider::class);
+
+        return $renewalSummaryProvider->isRenewable($cart);
     }
 
     /**
