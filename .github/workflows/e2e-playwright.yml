@@ -7,12 +7,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # Everything that can run against a plain localhost shop: admin UI, webhook
   # guards, mobile viewport. No public hostname needed.
   local:
-    # Without an explicit name GitHub appends every matrix value to the job
-    # title, which would print the BO credentials in the Actions UI.
     name: local (${{ matrix.prestashop }})
     runs-on: ubuntu-latest
     strategy:
@@ -22,18 +23,17 @@ jobs:
           - prestashop: PS8
             version: 8
             bo_email: demo@prestashop.com
-            bo_password: prestashop_demo
           - prestashop: PS1785
             version: 1785
             bo_email: demo@demo.com
-            bo_password: demodemo
     env:
       DB_PASSWD: prestashop
       # The PS8 seed ships demo@prestashop.com; the PS1785 seed ships demo@demo.com.
       E2E_BO_EMAIL: ${{ matrix.bo_email }}
-      E2E_BO_PASSWORD: ${{ matrix.bo_password }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,8 +44,14 @@ jobs:
         run: npm ci
       - name: Build React admin UI
         run: make build-react
+      # Its own module copy and back-office folder; the password follows once
+      # the shop is up, before it is used or made reachable.
+      - name: Lock down the shop before it starts
+        run: bash tests/e2e/scripts/lock-down-ci-shop.sh before-start
       - name: Start shop
         run: make VERSION=${{ matrix.version }} e2eh${{ matrix.version }}
+      - name: Replace the seeded back-office password
+        run: bash tests/e2e/scripts/lock-down-ci-shop.sh after-start ${{ matrix.version }}
       - name: Rewrite shop domain to localhost
         run: make VERSION=${{ matrix.version }} set-shop-domain HOST=localhost:8002 SSL=0
       - name: Install Playwright browsers
@@ -61,7 +67,7 @@ jobs:
         run: npx playwright test --project=admin authorization
         env:
           E2E_BASE_URL: http://localhost:8002
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           # Every playwright invocation needs its own PLAYWRIGHT_BLOB_OUTPUT_FILE,
           # unique across the whole workflow. Two reasons: (1) without it the blob
           # reporter wipes the blob-report dir before writing, so within a job only
@@ -75,7 +81,7 @@ jobs:
         run: npx playwright test --project=unit --project=admin --project=webhook --project=mobile
         env:
           E2E_BASE_URL: http://localhost:8002
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/local-${{ matrix.prestashop }}.zip
       # Separate invocation, and --workers=1: this project rewrites global shop
       # configuration (MOLLIE_IMAGES, the subscription flag) and enables every
@@ -86,21 +92,30 @@ jobs:
         run: npx playwright test --project=config --workers=1
         env:
           E2E_BASE_URL: http://localhost:8002
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/config-${{ matrix.prestashop }}.zip
+      # Runs on green jobs too, so a key in a report fails the job that wrote it.
+      - name: Block reports that contain a key
+        id: scan
+        if: ${{ !cancelled() }}
+        env:
+          SECRET_VALUES: |
+            ${{ secrets.MOLLIE_E2E_API_KEY }}
+            ${{ env.E2E_BO_PASSWORD }}
+        run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report
+      # Reports of a public repository are public downloads, so only a failed
+      # job publishes one, only after the scan passed, and not for long.
       - name: Upload blob report
-        if: always()
+        if: failure() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-local-${{ matrix.prestashop }}
           path: tests/e2e/blob-report
-          retention-days: 7
+          retention-days: 3
 
   # Checkout needs a publicly reachable hostname so Mollie can redirect back and
   # deliver webhooks, hence the Cloudflare named tunnel.
   checkout:
-    # Without an explicit name GitHub appends every matrix value to the job
-    # title, which would print the BO credentials in the Actions UI.
     name: checkout (${{ matrix.prestashop }})
     runs-on: ubuntu-latest
     # Each matrix entry drives ONE named tunnel. Two PRs running at once would
@@ -120,25 +135,24 @@ jobs:
             hostname_var: MOLLIE_CI_HOSTNAME_PS8
             tunnel_token_secret: CF_TUNNEL_TOKEN_PS8_CHECKOUT
             bo_email: demo@prestashop.com
-            bo_password: prestashop_demo
           - prestashop: PS1785
             version: 1785
             hostname: ps1785-checkout.invertusdemo.com
             hostname_var: MOLLIE_CI_HOSTNAME_PS1785
             tunnel_token_secret: CF_TUNNEL_TOKEN_PS1785_CHECKOUT
             bo_email: demo@demo.com
-            bo_password: demodemo
     env:
       DB_PASSWD: prestashop
       # The PS8 seed ships demo@prestashop.com; the PS1785 seed ships demo@demo.com.
       E2E_BO_EMAIL: ${{ matrix.bo_email }}
-      E2E_BO_PASSWORD: ${{ matrix.bo_password }}
       # A repo variable wins, so the tunnel can be repointed without editing this
       # file; the matrix value is the checked-in default. The tunnel's
       # public-hostname route must map this name to http://localhost:8002.
       TUNNEL_HOSTNAME: ${{ vars[matrix.hostname_var] || matrix.hostname }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -149,8 +163,14 @@ jobs:
         run: npm ci
       - name: Build React admin UI
         run: make build-react
+      # Its own module copy and back-office folder; the password follows once
+      # the shop is up, before it is used or made reachable.
+      - name: Lock down the shop before it starts
+        run: bash tests/e2e/scripts/lock-down-ci-shop.sh before-start
       - name: Start shop
         run: make VERSION=${{ matrix.version }} e2eh${{ matrix.version }}
+      - name: Replace the seeded back-office password
+        run: bash tests/e2e/scripts/lock-down-ci-shop.sh after-start ${{ matrix.version }}
       - name: Install cloudflared
         # Pinned + checksum-verified: this binary runs inside a job that holds
         # the Mollie API key and the tunnel token, so "whatever `latest`
@@ -211,7 +231,7 @@ jobs:
         run: npx playwright test --project=admin authorization
         env:
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           # Unique per invocation and per matrix leg — see the local job for why.
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/connect-checkout-${{ matrix.prestashop }}.zip
       - name: Run Orders API checkout phase
@@ -220,7 +240,7 @@ jobs:
         env:
           E2E_CHECKOUT_API: orders
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/orders-${{ matrix.prestashop }}.zip
       - name: Run Payments API checkout phase
         working-directory: tests/e2e
@@ -228,7 +248,7 @@ jobs:
         env:
           E2E_CHECKOUT_API: payments
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/payments-${{ matrix.prestashop }}.zip
       # Guest card checkout and single-click payments. They belong to the tunnel
       # job because both complete a real card payment, and to their own
@@ -238,32 +258,47 @@ jobs:
         run: npx playwright test --project=checkout-config --workers=1
         env:
           E2E_BASE_URL: https://${{ env.TUNNEL_HOSTNAME }}
-          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_TEST_API_KEY }}
+          MOLLIE_TEST_API_KEY: ${{ secrets.MOLLIE_E2E_API_KEY }}
           PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/checkout-config-${{ matrix.prestashop }}.zip
       - name: Stop Cloudflare tunnel
         if: always()
         run: pkill -f cloudflared || true
+      # Runs on green jobs too, so a key in a report fails the job that wrote it.
+      - name: Block reports that contain a key
+        id: scan
+        if: ${{ !cancelled() }}
+        env:
+          SECRET_VALUES: |
+            ${{ secrets.MOLLIE_E2E_API_KEY }}
+            ${{ secrets[matrix.tunnel_token_secret] }}
+            ${{ env.E2E_BO_PASSWORD }}
+        run: bash tests/e2e/scripts/scan-report-for-keys.sh tests/e2e/blob-report cloudflared.log
+      # Reports of a public repository are public downloads, so only a failed
+      # job publishes one, only after the scan passed, and not for long.
       - name: Upload blob report
-        if: always()
+        if: failure() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-checkout-${{ matrix.prestashop }}
           path: tests/e2e/blob-report
-          retention-days: 7
+          retention-days: 3
       - name: Upload tunnel log
-        if: failure()
+        if: failure() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: cloudflared-log-${{ matrix.prestashop }}
           path: cloudflared.log
-          retention-days: 7
+          retention-days: 3
 
   merge-reports:
-    if: always()
+    # Blob reports exist only for failed jobs, so a green run has nothing to merge.
+    if: failure()
     needs: [local, checkout]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -304,4 +339,4 @@ jobs:
         with:
           name: playwright-html-report
           path: tests/e2e/playwright-report
-          retention-days: 14
+          retention-days: 3
