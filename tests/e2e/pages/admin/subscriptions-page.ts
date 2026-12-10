@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
 import { dismissInvalidTokenWall } from '../../helpers/orders';
+import { adminUrl } from '../../helpers/env';
 
 export class SubscriptionsPage {
   constructor(private page: Page) {}
 
   async gotoOrders() {
-    await this.page.goto('/admin1/index.php?controller=AdminMollieSubscriptionOrders');
+    await this.page.goto(adminUrl('/index.php?controller=AdminMollieSubscriptionOrders'));
     await dismissInvalidTokenWall(this.page);
     await this.page.locator('#invertus_mollie_subscription_grid_panel').waitFor({ timeout: 20_000 });
   }

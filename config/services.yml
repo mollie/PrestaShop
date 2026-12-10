@@ -118,3 +118,8 @@ services:
       - '@twig'
     tags:
       - { name: 'controller.service_arguments' }
+
+  Mollie\Controller\AdminMollieEmailController:
+    class: Mollie\Controller\AdminMollieEmailController
+    autowire: true
+    autoconfigure: true

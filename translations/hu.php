@@ -203,6 +203,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Lejárt';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Visszatérítve';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Részben visszatérítve';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Részben rögzítve';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Szállítás';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Visszaterhelés';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a206428462686af481cb072b8db11784'] = 'Engedélyezett';
@@ -280,6 +281,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Minimális rendelési összeg';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Maximális rendelési összeg';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Adja hozzá a \"(payment_fee)\"-t az email fordításokhoz, hogy megjelenjen az email sablonban.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'A díjak összegei a bolt alapértelmezett pénznemében (%s) értendők. A más pénznemben fizető vásárlóktól az átváltott összeget számítjuk fel.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Rendelési korlátozások';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Mentés';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Mentés...';
@@ -527,6 +529,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Nyitva';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'Várakozik';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Részben visszatérítve';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Részben rögzítve';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Visszatérítés';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Fizetési díj';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Szállítás';
@@ -537,6 +540,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Sikertelen második esély levél létrehozása - API hiba';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Sikertelen második esély levél küldése! A rendelés már ki van fizetve!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'A második esély levél sikeresen elküldve!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Ezt a rendelést törölték a webáruházban, ezért nem küldtünk fizetési linket.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Sikertelen második esély levél küldése! A rendelés már ki van fizetve vagy lejárt!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = '%s %s részleges visszatérítés sikeresen feldolgozva.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Részleges visszatérítés sikeresen feldolgozva.';
@@ -601,6 +605,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_12e55b884c48
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_45b6de29a9a31e50bdb57020108a8c5a'] = 'Mollie fizetési állapot';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0c573dd42480d097bee61cdc975e16d8'] = 'PrestaShop rendelési állapot';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9aadb017cc5b335be77ba090d5029259'] = 'Válasszon állapotot';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_7aace0dc23ee8b74744bdf79c98a2605'] = 'Állapot kihagyása';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4064200b2a98dad3bc6eb5f5d0b2920b'] = 'Ha engedélyezve van, az ügyfelek e-mailt kapnak, amikor a rendelés állapota megváltozik';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_817086a4925624b2bb044259bf7e0d6e'] = 'E-mail küldése állapotnál';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Mentés...';
@@ -641,6 +646,8 @@ $_MODULE['<{mollie}prestashop>order_info_0e22fe7d45f8e5632a4abf369b24e29c'] = 'T
 $_MODULE['<{mollie}prestashop>order_info_cc61945cbbf46721a053467c395c666f'] = 'Visszatérítve';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Szállítás';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'A visszatérítés a rendelés kiszállítása után (teljesen vagy részben) érhető el.';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'A visszatérítés a fizetés rögzítése után érhető el.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Kifizetési díj';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Visszatérítendő mennyiség';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Kiszállítandó mennyiség';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Törlendő mennyiség';
@@ -702,3 +709,5 @@ $_MODULE['<{mollie}prestashop>mollie_643562a9ae7099c8aabfdc93478db117'] = 'Feldo
 $_MODULE['<{mollie}prestashop>payment_history_1571756d5a655fafc2ece57e3f28a54e'] = '%s esemény';
 $_MODULE['<{mollie}prestashop>mollie_76f0ed934de85cc7131910b32ede7714'] = 'Visszatérítés';
 $_MODULE['<{mollie}prestashop>payment_history_0a8bd13aeb647d6e626d5e6090bf199a'] = '1 esemény';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Biztosan rögzíteni kívánja a(z) %2$s összegből %1$s összeget?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Biztosan rögzíteni kívánja a(z) %2$s összegből %1$s összeget? A fennmaradó %3$s feloldásra kerül, és többé nem rögzíthető.';

@@ -637,6 +637,7 @@ class Mollie extends PaymentModule
                         'transaction_id' => $mollieTransactionId,
                         'resource' => $mollieApiType,
                         'order_id' => $orderId,
+                        'mollie_payment_method' => isset($transaction['method']) ? $transaction['method'] : null,
                         'orderLines' => $order->getProducts(),
                         'trans' => [
                             'processing' => $this->l('Processing...'),
@@ -645,6 +646,8 @@ class Mollie extends PaymentModule
                             'refundPartialConfirm' => $this->l('Are you sure you want to refund %s? This action cannot be undone.'),
                             'refundOrderConfirm' => $this->l('Are you sure you want to refund this order? This action cannot be undone.'),
                             'captureFullOrderConfirm' => $this->l('Are you sure you want to capture the full order amount?'),
+                            'capturePartialConfirm' => $this->l('Are you sure you want to capture %1$s of %2$s?'),
+                            'capturePartialReleaseConfirm' => $this->l('Are you sure you want to capture %1$s of %2$s? The remaining %3$s will be released and can no longer be captured.'),
                             'capturePaymentConfirm' => $this->l('Are you sure you want to capture this payment?'),
                             'cancelFullOrderConfirm' => $this->l('Are you sure you want to cancel the entire order? This action cannot be undone.'),
                             'cancelOrderLineConfirm' => $this->l('Are you sure you want to cancel this order line? This action cannot be undone.'),
@@ -874,6 +877,7 @@ class Mollie extends PaymentModule
             $shippingAmount = 0.0;
             $shippingRefunded = false;
             $discounts = [];
+            $paymentFee = null;
             if ($mollieApiType === 'payments') {
                 // Refunds were embedded in the payment fetched above, no second round trip
                 $embeddedRefunds = isset($mollieApiResource->_embedded->refunds) && is_array($mollieApiResource->_embedded->refunds)
@@ -929,6 +933,15 @@ class Mollie extends PaymentModule
                         'name' => (string) $orderCartRule['name'],
                         'amount' => number_format(-(float) $orderCartRule['value'], 2, '.', ''),
                     ];
+                }
+
+                /** @var MolOrderPaymentFeeRepositoryInterface $molOrderPaymentFeeRepository */
+                $molOrderPaymentFeeRepository = $this->getService(MolOrderPaymentFeeRepositoryInterface::class);
+                /** @var MolOrderPaymentFee|null $molOrderPaymentFee */
+                $molOrderPaymentFee = $molOrderPaymentFeeRepository->findOneBy(['id_order' => (int) $order->id]);
+                $feeTaxIncl = $molOrderPaymentFee ? round((float) $molOrderPaymentFee->fee_tax_incl, 2) : 0.0;
+                if (0.0 !== $feeTaxIncl) {
+                    $paymentFee = number_format($feeTaxIncl, 2, '.', '');
                 }
             }
 
@@ -1007,6 +1020,7 @@ class Mollie extends PaymentModule
                 'hasAnyShipment' => $hasAnyShipment,
                 'shipping_amount' => number_format($shippingAmount, 2, '.', ''),
                 'discounts' => $discounts,
+                'payment_fee' => $paymentFee,
                 'shipping_refunded' => $shippingRefunded,
                 'canShipAny' => $canShipAny,
                 'canCancelAny' => $canCancelAny,
@@ -1804,6 +1818,13 @@ class Mollie extends PaymentModule
         $molPayment = $molliePaymentRepo->getPaymentBy('cart_id', (string) Cart::getCartIdByOrderId($orderId));
 
         if (\Mollie\Utility\MollieStatusUtility::isPaymentFinished($molPayment['bank_status'])) {
+            return false;
+        }
+
+        /** @var \Mollie\Repository\OrderRepositoryInterface $orderRepository */
+        $orderRepository = $module->getService(\Mollie\Repository\OrderRepositoryInterface::class);
+
+        if ($orderRepository->isCancelledByEmployee((int) $orderId)) {
             return false;
         }
 
