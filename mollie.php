@@ -489,7 +489,7 @@ class Mollie extends PaymentModule
             return '';
         }
 
-        return $this->renderSubscriptionRenewal($this->context->cart) . $this->renderExpressComponent();
+        return $this->renderSubscriptionRenewal($this->context->cart) . $this->renderPaymentStepExpressComponent();
     }
 
     /**
@@ -565,7 +565,7 @@ class Mollie extends PaymentModule
         return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
     }
 
-    private function renderExpressComponent(): string
+    private function renderPaymentStepExpressComponent(): string
     {
         /** @var ExpressComponentAvailabilityService $expressAvailability */
         $expressAvailability = $this->getService(ExpressComponentAvailabilityService::class);
