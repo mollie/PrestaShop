@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react"
 import { useStickyPinned } from "../../shared/hooks/use-sticky-pinned"
 import { AlertCircle } from "lucide-react"
 import "./advanced-settings.css"
-import { advancedSettingsApiService, type CarrierData, type SaveCarrierData } from "../../services/AdvancedSettingsApiService"
+import { advancedSettingsApiService, type CarrierData, type ExpressPlacements, type SaveCarrierData, type StatusMapping } from "../../services/AdvancedSettingsApiService"
 import { AdvancedSettingsSkeleton } from "./components/advanced-settings-skeleton"
 import { CollapsibleSection } from "./components/collapsible-section"
 import { useAdvancedSettingsTranslations } from "../../shared/hooks/use-advanced-settings-translations"
@@ -27,6 +27,8 @@ const ChevronDown = ({ className }: { className?: string }) => (
     <polyline points="6 9 12 15 18 9"></polyline>
   </svg>
 )
+
+const SKIP_STATUS_ID = '0'
 
 function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(" ")
@@ -297,12 +299,6 @@ interface CarrierRow {
   emptyInput: string
 }
 
-interface StatusMapping {
-  mollieStatus: string
-  prestashopStatus: string
-  configKey: string
-}
-
 interface EmailStatus {
   status: string
   enabled: boolean
@@ -327,6 +323,7 @@ interface SettingsValues {
   cssPath: string
   translateMollie: string
   expressComponent: boolean
+  expressPlacements: ExpressPlacements
   statusMappings: StatusMapping[]
   emailStatuses: EmailStatus[]
 }
@@ -349,6 +346,7 @@ const AdvancedSettings: React.FC = () => {
   const [translateMollie, setTranslateMollie] = useState("")
   const [cssPath, setCssPath] = useState("")
   const [expressComponent, setExpressComponent] = useState(false)
+  const [expressPlacements, setExpressPlacements] = useState<ExpressPlacements>({ cart: false, checkout: false, payment: true })
   const [expressLiveReady, setExpressLiveReady] = useState(true)
 
   const [carriers, setCarriers] = useState<CarrierRow[]>([])
@@ -378,6 +376,7 @@ const AdvancedSettings: React.FC = () => {
     cssPath,
     translateMollie,
     expressComponent,
+    expressPlacements,
     statusMappings,
     emailStatuses,
   }
@@ -400,9 +399,16 @@ const AdvancedSettings: React.FC = () => {
     setCssPath(next.cssPath)
     setTranslateMollie(next.translateMollie)
     setExpressComponent(next.expressComponent)
+    setExpressPlacements(next.expressPlacements)
     setStatusMappings(next.statusMappings)
     setEmailStatuses(next.emailStatuses)
   }
+
+  const expressPlacementToggles: { placement: keyof ExpressPlacements; label: string; description?: string }[] = [
+    { placement: "cart", label: t('expressPlacementCart'), description: t('expressPlacementCollectInfo') },
+    { placement: "checkout", label: t('expressPlacementCheckout'), description: t('expressPlacementCollectInfo') },
+    { placement: "payment", label: t('expressPlacementPayment') },
+  ]
 
   const carrierUrlOptions = [
     { value: "do_not_auto_ship", label: t('doNotAutoShip') },
@@ -471,6 +477,7 @@ const AdvancedSettings: React.FC = () => {
           cssPath: data.cssPath || "",
           translateMollie: data.translateMollie || translateMollieOpts[0]?.id || "",
           expressComponent: data.expressComponent || false,
+          expressPlacements: data.expressPlacements || { cart: false, checkout: false, payment: true },
           statusMappings: data.statusMappings || [],
           emailStatuses: data.emailStatuses || [],
         }
@@ -508,6 +515,7 @@ const AdvancedSettings: React.FC = () => {
         cssPath,
         translateMollie,
         expressComponent,
+        expressPlacements,
         statusMappings,
         emailStatuses,
       })
@@ -582,7 +590,14 @@ const AdvancedSettings: React.FC = () => {
     )
   }
 
-  const mappedStatusCount = statusMappings.filter((mapping) => orderStatuses.some((status) => status.id === mapping.prestashopStatus)).length
+  const orderStatusOptions = orderStatuses.map((status) => ({ value: status.id, label: status.name }))
+  const statusMappingOptions = (mapping: StatusMapping) =>
+    mapping.allowSkip ? [{ value: SKIP_STATUS_ID, label: t('skipThisStatus') }, ...orderStatusOptions] : orderStatusOptions
+  const mappedStatusCount = statusMappings.filter(
+    (mapping) =>
+      (mapping.allowSkip && mapping.prestashopStatus === SKIP_STATUS_ID) ||
+      orderStatuses.some((status) => status.id === mapping.prestashopStatus)
+  ).length
   const enabledEmailCount = emailStatuses.filter((email) => email.enabled).length
 
   return (
@@ -868,7 +883,7 @@ const AdvancedSettings: React.FC = () => {
         )}
 
         <div className="toggle-group">
-          <div className="toggle-content">
+          <div className="toggle-content toggle-content--aligned">
             <div>
               <div className="toggle-label">{t('expressCheckoutEnable')}</div>
               <div className="toggle-description">{t('expressCheckoutInfo')}</div>
@@ -880,6 +895,28 @@ const AdvancedSettings: React.FC = () => {
             <span className="toggle-status">{expressComponent ? t('enabled') : t('disabled')}</span>
           </div>
         </div>
+
+        {expressPlacementToggles.map(({ placement, label, description }) => (
+          <div key={placement} className={`toggle-group${expressComponent ? '' : ' is-disabled'}`}>
+            <div className="toggle-content toggle-content--aligned">
+              <div>
+                <div className="toggle-label">{label}</div>
+                {description && <div className="toggle-description">{description}</div>}
+              </div>
+              <label className="toggle-switch">
+                <input
+                  type="checkbox"
+                  data-testid={`advanced-settings-express-placement-${placement}`}
+                  checked={expressPlacements[placement]}
+                  disabled={!expressComponent}
+                  onChange={(e) => setExpressPlacements((current) => ({ ...current, [placement]: e.target.checked }))}
+                />
+                <span className="toggle-slider"></span>
+              </label>
+              <span className="toggle-status">{expressPlacements[placement] ? t('enabled') : t('disabled')}</span>
+            </div>
+          </div>
+        ))}
       </section>
 
       <CollapsibleSection
@@ -903,7 +940,7 @@ const AdvancedSettings: React.FC = () => {
 
         <div className="status-mapping-table">
           {statusMappings.map((mapping) => (
-            <div key={mapping.configKey} className="status-mapping-row">
+            <div key={mapping.configKey} className="status-mapping-row" data-testid={`status-mapping-row-${mapping.configKey}`}>
               <div className="status-mapping-col">
                 <div className="status-label">{mapping.mollieStatus}</div>
                 <div className="status-sublabel">{t('molliePaymentStatus')}</div>
@@ -915,7 +952,7 @@ const AdvancedSettings: React.FC = () => {
                 <RadioSelect
                   value={mapping.prestashopStatus}
                   onValueChange={(value) => handleStatusMappingChange(mapping.configKey, value)}
-                  options={orderStatuses.map(status => ({ value: status.id, label: status.name }))}
+                  options={statusMappingOptions(mapping)}
                   placeholder={t('selectStatus')}
                 />
               </div>

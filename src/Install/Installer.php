@@ -151,13 +151,11 @@ class Installer implements InstallerInterface
         $this->installTab('AdminMolliePaymentMethods', 'AdminMollieAuthenticationParent', 'Payment Methods', true);
         $this->installTab('AdminMollieAdvancedSettings', 'AdminMollieAuthenticationParent', 'Advanced Settings', true);
         $this->installTab('AdminMollieSubscriptionOrders', 'AdminMollieAuthenticationParent', 'Subscriptions', true);
-        $this->installTab('AdminMollieSubscriptionFAQ', 'AdminMollieAuthenticationParent', 'Subscription FAQ', true);
         $this->installTab('AdminMollieLogs', 'AdminMollieAuthenticationParent', 'Logs', true);
         $this->installTab('AdminMolliePaymentOverview', 'AdminMollieAuthenticationParent', 'Payment overview', true);
         $this->installTab('AdminMolliePaymentMethodsParent', 'AdminMollieModuleMTR', 'Payment Methods', true);
         $this->installTab('AdminMollieAdvancedSettingsParent', 'AdminMollieModuleMTR', 'Advanced Settings', true);
         $this->installTab('AdminMollieSubscriptionOrdersParent', 'AdminMollieModuleMTR', 'Subscriptions', true);
-        $this->installTab('AdminMollieSubscriptionFAQParent', 'AdminMollieModuleMTR', 'Subscription FAQ', true);
         $this->installTab('AdminMollieLogsParent', 'AdminMollieModuleMTR', 'Logs', true);
         $this->installTab('AdminMolliePaymentOverviewParent', 'AdminMollieModuleMTR', 'Payment overview', true);
     }
@@ -192,6 +190,7 @@ class Installer implements InstallerInterface
             'actionCarrierUpdate',
             'displayPaymentTop',
             'actionCartSave',
+            'displayPersonalInformationTop',
         ];
     }
 
@@ -235,10 +234,13 @@ class Installer implements InstallerInterface
         $this->configurationAdapter->updateValue(Config::MOLLIE_API, Config::MOLLIE_ORDERS_API);
         $this->configurationAdapter->updateValue(Config::MOLLIE_APPLE_PAY_DIRECT_STYLE, 0);
 
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_APPLEPAY, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_GOOGLEPAY, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_PAYPAL, 0);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED, 1);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_APPLEPAY, 1);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_GOOGLEPAY, 1);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_PAYPAL, 1);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CART, 1);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CHECKOUT, 1);
+        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_PAYMENT, 1);
 
         $this->configurationAdapter->updateValue(Config::MOLLIE_SUBSCRIPTION_ORDER_CARRIER_ID, 0);
         $this->configurationAdapter->updateValue(Config::MOLLIE_SUBSCRIPTION_ENABLED, 0);

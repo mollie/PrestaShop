@@ -48,6 +48,9 @@ class MollieAjaxModuleFrontController extends AbstractMollieController
         $action = Tools::getValue('action');
 
         switch ($action) {
+            case 'getSubscriptionRenewal':
+                $this->ajaxRender($this->module->renderSubscriptionRenewal($this->context->cart));
+                break;
             case 'getTotalCartPrice':
                 $this->getTotalCartPrice();
                 // no break
@@ -106,7 +109,7 @@ class MollieAjaxModuleFrontController extends AbstractMollieController
         $paymentFeeData = null;
 
         try {
-            $paymentFeeData = $paymentFeeProvider->getPaymentFee($molPaymentMethod, (float) $cart->getOrderTotal());
+            $paymentFeeData = $paymentFeeProvider->getPaymentFee($molPaymentMethod, (float) $cart->getOrderTotal(), $cart);
         } catch (FailedToProvidePaymentFeeException $exception) {
             $logger->error('Failed to get payment fee data.', [
                 'exceptions' => ExceptionUtility::getExceptions($exception),

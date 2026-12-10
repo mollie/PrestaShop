@@ -19,6 +19,7 @@ export interface MollieAuthTranslations {
   testApiKey: string;
   liveApiKey: string;
   apiKeyPlaceholder: string;
+  apiKeySavedPlaceholder: string;
   apiKeyDescription: string;
   connect: string;
   connecting: string;
@@ -152,6 +153,7 @@ export interface MolliePaymentMethodsTranslations {
   minOrderAmount: string;
   maxOrderAmount: string;
   paymentFeeEmailHelp: string;
+  paymentFeeCurrencyHelp: string;
 
   // Order Restrictions
   orderRestrictions: string;
@@ -264,6 +266,10 @@ export interface MollieAdvancedSettingsTranslations {
   expressCheckoutEnable: string;
   expressCheckoutInfo: string;
   expressCheckoutLiveOnly: string;
+  expressPlacementCart: string;
+  expressPlacementCheckout: string;
+  expressPlacementPayment: string;
+  expressPlacementCollectInfo: string;
   orderStatusMapping: string;
   orderStatusEmails: string;
   statusMappingSummary: string;
@@ -316,6 +322,7 @@ export interface MollieAdvancedSettingsTranslations {
   molliePaymentStatus: string;
   prestashopOrderStatus: string;
   selectStatus: string;
+  skipThisStatus: string;
   emailStatusInfo: string;
   sendEmailOnStatus: string;
   saving: string;
