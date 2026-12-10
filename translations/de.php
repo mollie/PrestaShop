@@ -537,6 +537,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Erstellen der Zweite-Chance-E-Mail fehlgeschlagen – API-Fehler';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Senden der Zweite-Chance-E-Mail fehlgeschlagen! Die Bestellung wurde bereits bezahlt!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Zweite-Chance-E-Mail erfolgreich versandt!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Diese Bestellung wurde im Shop storniert, daher wurde kein Zahlungslink gesendet.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Senden der Zweite-Chance-E-Mail fehlgeschlagen! Die Bestellung wurde bereits bezahlt oder ist ausgelaufen!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Teilerstattung von %s %s erfolgreich verarbeitet.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Teilerstattung erfolgreich verarbeitet.';
