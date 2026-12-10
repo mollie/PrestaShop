@@ -12,6 +12,7 @@
 + Fixed the payment webhook failing on every retry, and the order never being updated, when Mollie reports a payment without a payment method, for example before the shopper picked one on the Mollie payment page
 + Improved payment validation when updating orders
 + Improved back office permission handling for order actions
++ Improved protection of API credentials in the back office
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
