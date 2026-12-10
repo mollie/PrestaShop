@@ -3,6 +3,7 @@
 # Changelog #
 
 ## Changes in release 6.4.9
++ Fixed the order confirmation email sent after payment showing the main product reference for every size or color, instead of the reference of the combination the customer ordered
 + Fixed the order confirmation email sent when the order is paid not including the invoice PDF, also for each order of a split cart, when invoices are enabled
 
 ## Changes in release 6.4.8
