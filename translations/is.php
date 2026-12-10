@@ -411,6 +411,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Tókst ekki að búa til áminningarpóst! - API villa';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Tókst ekki að búa til áminningarpóst! Pöntunin er þegar greidd!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Áminningarpóstur var sendur með góðum árangri!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Þessari pöntun var aflýst í versluninni, svo enginn greiðsluhlekkur var sendur.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Mistókst að senda áminingarpóstinn! Pöntunin er þegar greidd eða útrunnin!';
 $_MODULE['<{mollie}prestashop>mailservice_ed13b3693357ebed3751cb71cb639e65'] = 'Enginn flutningaraðili';
 $_MODULE['<{mollie}prestashop>mailservice_fca7e8d1c86db11246e429e40aa10c81'] = 'Nýtt afsláttakort fyrir pöntun þína %s';
@@ -545,6 +546,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Lágmarkspöntunarupphæð';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Hámarkspöntunarupphæð';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Bættu \"(payment_fee)\" við í tölvupóstþýðingum til að birta það í tölvupóstsniðmátinu þínu.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Gjaldupphæðir eru í sjálfgefnum gjaldmiðli verslunarinnar (%s). Viðskiptavinir sem greiða í öðrum gjaldmiðli greiða umreiknaða upphæð.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Pöntunartakmarkanir';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Vista';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Vistar...';
@@ -720,6 +722,8 @@ $_MODULE['<{mollie}prestashop>return_df0a9d9ea4e1dc6edd2b9a10607daa4c'] = 'Grei�
 $_MODULE['<{mollie}prestashop>return_b4199bc53810851932428ef00f9042b1'] = 'Þú hefur ekki heimild til að skoða þessa síðu.';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Sending';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Endurgreiðsla er í boði eftir að pöntunin hefur verið send (að fullu eða að hluta).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Endurgreiðsla er í boði eftir að greiðslan hefur verið innheimt.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Greiðslugjald';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Magn til að endurgreiða';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Magn til að senda';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Magn til að hætta við';
