@@ -64,6 +64,19 @@ export class AdvancedSettingsPage {
     return this.page.getByTestId('advanced-settings-email-statuses-toggle');
   }
 
+  /** The Debug Mode switch: a harmless setting to make the form dirty, since Save stays disabled until something changes. */
+  debugModeGroup() {
+    return this.page.locator('.toggle-group').filter({ has: this.page.locator('.toggle-label', { hasText: /^Debug Mode$/ }) });
+  }
+
+  async toggleDebugMode() {
+    await this.debugModeGroup().locator('.toggle-slider').click();
+  }
+
+  saveStatus() {
+    return this.page.getByTestId('advanced-settings-save-status');
+  }
+
   /** The checkbox is visually hidden behind its slider: assert on it, click its `.toggle-switch` label. */
   expressPlacementSwitch(placement: 'cart' | 'checkout' | 'payment') {
     return this.page.getByTestId(`advanced-settings-express-placement-${placement}`);

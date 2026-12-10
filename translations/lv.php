@@ -916,6 +916,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_82b42e286db6dd
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_1a31804ef0d9f385324fb8c9b3a55495'] = 'Jaunums: Google Pay express';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_eb4c6f94efd55bbd1876df96448e2c60'] = 'Ātrā norēķināšanās (beta)';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0b06e7a6a8fdd7ebb1538faf7582aab8'] = 'Mollie ātrās norēķināšanās komponents';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d94b42030b9785fd754d5c1754961269'] = 'Atmest';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_136441f5bb4755a20cf21747423b403c'] = '%s: nesaglabātas izmaiņas';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Visas izmaiņas saglabātas';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_1d58b191e9f110f857e558093a5a897a'] = 'Rādiet Apple Pay, Google Pay un PayPal kā ātrās apmaksas pogas, lai klienti varētu samaksāt ar vienu pieskārienu. Zemāk izvēlieties, kur tās rādīt, un lapā Maksājumu metodes, kuras pogas rādīt.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d8d0950b07b563ca7190363e69bf03f8'] = 'Express Component ir beta versijā. Mollie to aktivizē katram kontam atsevišķi, tāpēc pirms ieslēgšanas sazinieties ar Mollie. Tas darbojas tikai ar live API atslēgu live režīmā un testa režīmā paliek paslēpts.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_bb54cce5a0fb4e80d1b2dce5a28d6efb'] = 'Groza lapa';
@@ -925,6 +928,11 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_5e5682619927
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cd0a7141acd267dddc63b99afd8f34a6'] = 'Kartēti %s no %s statusiem';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_51523256f7c0583870d9304f6560341e'] = 'Ieslēgti %s no %s e-pastiem';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_fe1a8f570baa07aad594712eda82e45a'] = 'Viens no izvēlētajiem pasūtījuma statusiem šajā veikalā vairs nepastāv. Izvēlieties citu statusu un saglabājiet vēlreiz.';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_c227ad77f168e7fd3e21583b324eddf4'] = 'Nesaglabātas izmaiņas';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Visas izmaiņas saglabātas';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d94b42030b9785fd754d5c1754961269'] = 'Atmest';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0a544af560fe498b90bf16d94090e308'] = 'Mainīts 1 iestatījums';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4f251b659885420ff9a9334d36b35326'] = 'Mainīti iestatījumi: %s';
 $_MODULE['<{mollie}prestashop>payment_history_6ecdeeece7dc4ee366197ea2e4b6b778'] = 'Maksājumu vēsture';
 $_MODULE['<{mollie}prestashop>payment_history_2a2d2c75ec43014500ef2d5f400cf7d1'] = 'Vēl nav notikumu';
 $_MODULE['<{mollie}prestashop>payment_history_b02dca32aecc6f71310f9e914757d56f'] = 'Mollie atsauce';

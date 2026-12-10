@@ -675,6 +675,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_82b42e286db6dd
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_1a31804ef0d9f385324fb8c9b3a55495'] = 'Uutta: Google Pay express';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_eb4c6f94efd55bbd1876df96448e2c60'] = 'Pikakassa (beta)';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0b06e7a6a8fdd7ebb1538faf7582aab8'] = 'Mollie Express -komponentti';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d94b42030b9785fd754d5c1754961269'] = 'Hylkää';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_136441f5bb4755a20cf21747423b403c'] = '%s: tallentamattomia muutoksia';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Kaikki muutokset tallennettu';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_1d58b191e9f110f857e558093a5a897a'] = 'Näytä Apple Pay, Google Pay ja PayPal pikamaksupainikkeina, jotta asiakkaat voivat maksaa yhdellä napautuksella. Valitse alla, missä ne näkyvät, ja Maksutavat-sivulla, mitkä painikkeet näytetään.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d8d0950b07b563ca7190363e69bf03f8'] = 'Express Component on beetavaiheessa. Mollie aktivoi sen tilikohtaisesti, joten ota yhteyttä Mollieen ennen kuin otat sen käyttöön. Se toimii vain live-API-avaimella live-tilassa ja pysyy piilossa testitilassa.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_bb54cce5a0fb4e80d1b2dce5a28d6efb'] = 'Ostoskorisivu';
@@ -684,6 +687,11 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_5e5682619927
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cd0a7141acd267dddc63b99afd8f34a6'] = '%s / %s tilaa kartoitettu';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_51523256f7c0583870d9304f6560341e'] = '%s / %s sähköpostia käytössä';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_fe1a8f570baa07aad594712eda82e45a'] = 'Yhtä valituista tilauksen tiloista ei enää ole tässä kaupassa. Valitse toinen tila ja tallenna uudelleen.';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_c227ad77f168e7fd3e21583b324eddf4'] = 'Tallentamattomia muutoksia';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Kaikki muutokset tallennettu';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d94b42030b9785fd754d5c1754961269'] = 'Hylkää';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0a544af560fe498b90bf16d94090e308'] = '1 asetus muutettu';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4f251b659885420ff9a9334d36b35326'] = '%s asetusta muutettu';
 $_MODULE['<{mollie}prestashop>payment_history_6ecdeeece7dc4ee366197ea2e4b6b778'] = 'Maksuhistoria';
 $_MODULE['<{mollie}prestashop>payment_history_2a2d2c75ec43014500ef2d5f400cf7d1'] = 'Ei vielä tapahtumia';
 $_MODULE['<{mollie}prestashop>payment_history_b02dca32aecc6f71310f9e914757d56f'] = 'Mollie-viite';

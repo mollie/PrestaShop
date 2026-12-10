@@ -26,6 +26,8 @@ interface PaymentMethodCardProps {
   onToggleExpanded: () => void
   onUpdateSettings: (settings: Partial<PaymentMethod["settings"]>) => void
   onSaveSettings: () => void
+  isDirty: boolean
+  onDiscardSettings: () => void
   onDragStart: (e: React.DragEvent) => void
   onDragOver: (e: React.DragEvent) => void
   onDrop: (e: React.DragEvent) => void
@@ -52,6 +54,8 @@ export function PaymentMethodCard({
   onToggleExpanded,
   onUpdateSettings,
   onSaveSettings,
+  isDirty,
+  onDiscardSettings,
   onDragStart,
   onDragOver,
   onDrop,
@@ -71,7 +75,8 @@ export function PaymentMethodCard({
       data-testid={`payment-method-${method.id}`}
       className={cn(
         "border border-gray-200 transition-all duration-300 ease-in-out transform-gpu",
-        "hover:shadow-md hover:-translate-y-0.5",
+        // An open card holds the sticky save footer, so it must not lift on hover
+        !method.isExpanded && "hover:shadow-md hover:-translate-y-0.5",
         isDragging && "opacity-60 scale-105 shadow-2xl rotate-1 z-50",
         isDragOver && "border-blue-400 bg-blue-50 scale-102 shadow-lg",
         !isDragging && !isDragOver && "hover:border-gray-300",
@@ -229,6 +234,8 @@ export function PaymentMethodCard({
                 onlyOrderMethods={onlyOrderMethods}
                 onUpdateSettings={onUpdateSettings}
                 onSaveSettings={onSaveSettings}
+                isDirty={isDirty}
+                onDiscardSettings={onDiscardSettings}
                 isSaving={isSaving}
               />
             )}

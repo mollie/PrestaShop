@@ -231,6 +231,9 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
 
                 'save' => $this->module->l('Save', self::FILE_NAME),
                 'saving' => $this->module->l('Saving...', self::FILE_NAME),
+                'discard' => $this->module->l('Discard', self::FILE_NAME),
+                'methodUnsavedChanges' => $this->module->l('%s: unsaved changes', self::FILE_NAME),
+                'allChangesSaved' => $this->module->l('All changes saved', self::FILE_NAME),
                 'loadingMethods' => $this->module->l('Loading payment methods...', self::FILE_NAME),
                 'loadingError' => $this->module->l('Failed to load payment methods', self::FILE_NAME),
                 'saveSettings' => $this->module->l('Save Settings', self::FILE_NAME),

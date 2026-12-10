@@ -674,6 +674,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c8a59e7135a20b
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_82b42e286db6dd9fcc69cd88157ef0f6'] = 'Novedad: Express checkout';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_1a31804ef0d9f385324fb8c9b3a55495'] = 'Novedad: Google Pay express';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_eb4c6f94efd55bbd1876df96448e2c60'] = 'Pago exprés (beta)';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d94b42030b9785fd754d5c1754961269'] = 'Descartar';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_136441f5bb4755a20cf21747423b403c'] = '%s: cambios sin guardar';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Todos los cambios guardados';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0b06e7a6a8fdd7ebb1538faf7582aab8'] = 'Mollie Express Component';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_1d58b191e9f110f857e558093a5a897a'] = 'Muestra Apple Pay, Google Pay y PayPal como botones de pago rápido, para que los clientes paguen con un solo toque. Elige abajo dónde aparecen y, en la página Métodos de pago, qué botones se muestran.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d8d0950b07b563ca7190363e69bf03f8'] = 'Express Component está en beta. Mollie lo activa para cada cuenta, así que contacte con Mollie antes de activarlo. Solo funciona con una clave API live en modo live y permanece oculto en modo de prueba.';
@@ -684,6 +687,11 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_5e5682619927
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cd0a7141acd267dddc63b99afd8f34a6'] = '%s de %s estados asignados';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_51523256f7c0583870d9304f6560341e'] = '%s de %s correos activados';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_fe1a8f570baa07aad594712eda82e45a'] = 'Uno de los estados de pedido seleccionados ya no existe en esta tienda. Elige otro estado y guarda de nuevo.';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_c227ad77f168e7fd3e21583b324eddf4'] = 'Cambios sin guardar';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Todos los cambios guardados';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d94b42030b9785fd754d5c1754961269'] = 'Descartar';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0a544af560fe498b90bf16d94090e308'] = '1 ajuste modificado';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4f251b659885420ff9a9334d36b35326'] = '%s ajustes modificados';
 $_MODULE['<{mollie}prestashop>payment_history_6ecdeeece7dc4ee366197ea2e4b6b778'] = 'Historial de pagos';
 $_MODULE['<{mollie}prestashop>payment_history_2a2d2c75ec43014500ef2d5f400cf7d1'] = 'Aún no hay eventos';
 $_MODULE['<{mollie}prestashop>payment_history_b02dca32aecc6f71310f9e914757d56f'] = 'Referencia de Mollie';

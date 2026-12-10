@@ -675,6 +675,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_82b42e286db6dd
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_1a31804ef0d9f385324fb8c9b3a55495'] = 'Novo: Google Pay express';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_eb4c6f94efd55bbd1876df96448e2c60'] = 'Brza naplata (beta)';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0b06e7a6a8fdd7ebb1538faf7582aab8'] = 'Mollie komponenta za brzu naplatu';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d94b42030b9785fd754d5c1754961269'] = 'Odbaci';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_136441f5bb4755a20cf21747423b403c'] = '%s: nespremljene promjene';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Sve promjene su spremljene';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_1d58b191e9f110f857e558093a5a897a'] = 'Prikažite Apple Pay, Google Pay i PayPal kao gumbe za brzo plaćanje kako bi kupci mogli platiti jednim dodirom. U nastavku odaberite gdje se prikazuju, a na stranici Načini plaćanja koji se gumbi prikazuju.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d8d0950b07b563ca7190363e69bf03f8'] = 'Express Component je u beta verziji. Mollie ga aktivira za svaki račun zasebno, stoga se obratite Mollieju prije nego što ga uključite. Radi samo s live API ključem u live načinu rada i ostaje skriven u testnom načinu rada.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_bb54cce5a0fb4e80d1b2dce5a28d6efb'] = 'Stranica košarice';
@@ -684,6 +687,11 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_5e5682619927
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cd0a7141acd267dddc63b99afd8f34a6'] = 'Mapirano %s od %s statusa';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_51523256f7c0583870d9304f6560341e'] = 'Uključeno %s od %s e-poruka';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_fe1a8f570baa07aad594712eda82e45a'] = 'Jedan od odabranih statusa narudžbe više ne postoji u ovoj trgovini. Odaberite drugi status i ponovno spremite.';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_c227ad77f168e7fd3e21583b324eddf4'] = 'Nespremljene promjene';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Sve promjene su spremljene';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d94b42030b9785fd754d5c1754961269'] = 'Odbaci';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0a544af560fe498b90bf16d94090e308'] = 'Promijenjena postavka: 1';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4f251b659885420ff9a9334d36b35326'] = 'Promijenjene postavke: %s';
 $_MODULE['<{mollie}prestashop>payment_history_6ecdeeece7dc4ee366197ea2e4b6b778'] = 'Povijest plaćanja';
 $_MODULE['<{mollie}prestashop>payment_history_2a2d2c75ec43014500ef2d5f400cf7d1'] = 'Još nema događaja';
 $_MODULE['<{mollie}prestashop>payment_history_b02dca32aecc6f71310f9e914757d56f'] = 'Mollie referenca';

@@ -47,7 +47,7 @@ export class PaymentMethodsPage {
         (els) =>
           els.filter((el) => {
             const id = el.getAttribute('data-testid') ?? '';
-            return !/-(toggle|status|save|enabled-switch)$/.test(id);
+            return !/-(toggle|status|save|discard|enabled-switch)$/.test(id);
           }).length
       );
   }
@@ -112,9 +112,10 @@ export class PaymentMethodsPage {
       await enabledSwitch.waitFor({ timeout: 10_000 });
     }
 
-    if ((await enabledSwitch.getAttribute('aria-checked')) !== String(enabled)) {
-      await enabledSwitch.click();
+    if ((await enabledSwitch.getAttribute('aria-checked')) === String(enabled)) {
+      return;
     }
+    await enabledSwitch.click();
 
     const saveResponse = this.page.waitForResponse(
       (r) =>

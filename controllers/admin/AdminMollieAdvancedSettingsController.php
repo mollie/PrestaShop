@@ -196,6 +196,11 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             'loadError' => $this->module->l('Failed to load settings', self::FILE_NAME),
             'multistoreRestrictedTitle' => $this->module->l('Select a specific shop', self::FILE_NAME),
             'multistoreRestrictedMessage' => $this->module->l('Mollie advanced settings are saved per shop. To manage them, switch from "All stores" to a single shop using the shop selector at the top of the page.', self::FILE_NAME),
+            'unsavedChanges' => $this->module->l('Unsaved changes', self::FILE_NAME),
+            'allChangesSaved' => $this->module->l('All changes saved', self::FILE_NAME),
+            'discard' => $this->module->l('Discard', self::FILE_NAME),
+            'oneSettingChanged' => $this->module->l('1 setting changed', self::FILE_NAME),
+            'settingsChanged' => $this->module->l('%s settings changed', self::FILE_NAME),
         ];
     }
 

@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useState, useRef, useEffect } from "react"
+import { useStickyPinned } from "../../shared/hooks/use-sticky-pinned"
 import { AlertCircle } from "lucide-react"
 import "./advanced-settings.css"
 import { advancedSettingsApiService, type CarrierData, type ExpressPlacements, type SaveCarrierData, type StatusMapping } from "../../services/AdvancedSettingsApiService"
@@ -309,10 +310,29 @@ interface OrderStatus {
   name: string
 }
 
+interface SettingsValues {
+  invoiceOption: string
+  confirmationEmail: string
+  autoShip: boolean
+  autoShipStatuses: string[]
+  carriers: CarrierRow[]
+  debugMode: boolean
+  psAccountsOnboarding: boolean
+  logLevel: string
+  logoDisplay: string
+  cssPath: string
+  translateMollie: string
+  expressComponent: boolean
+  expressPlacements: ExpressPlacements
+  statusMappings: StatusMapping[]
+  emailStatuses: EmailStatus[]
+}
+
 const AdvancedSettings: React.FC = () => {
   const { t } = useAdvancedSettingsTranslations()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [footerRef, footerPinned] = useStickyPinned<HTMLDivElement>()
   const [notConfigured, setNotConfigured] = useState(false)
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [invoiceOption, setInvoiceOption] = useState("default")
@@ -341,6 +361,48 @@ const AdvancedSettings: React.FC = () => {
   const [logLevelOptions, setLogLevelOptions] = useState<{ id: string; name: string }[]>([])
   const [logoDisplayOptions, setLogoDisplayOptions] = useState<{ id: string; name: string }[]>([])
   const [translateMollieOptions, setTranslateMollieOptions] = useState<{ id: string; name: string }[]>([])
+  const [savedValues, setSavedValues] = useState<SettingsValues | null>(null)
+
+  const values: SettingsValues = {
+    invoiceOption,
+    confirmationEmail,
+    autoShip,
+    autoShipStatuses,
+    carriers,
+    debugMode,
+    psAccountsOnboarding,
+    logLevel,
+    logoDisplay,
+    cssPath,
+    translateMollie,
+    expressComponent,
+    expressPlacements,
+    statusMappings,
+    emailStatuses,
+  }
+
+  const changedCount = savedValues
+    ? (Object.keys(values) as (keyof SettingsValues)[]).filter((key) => JSON.stringify(values[key]) !== JSON.stringify(savedValues[key])).length
+    : 0
+  const isDirty = changedCount > 0
+
+  const applyValues = (next: SettingsValues) => {
+    setInvoiceOption(next.invoiceOption)
+    setConfirmationEmail(next.confirmationEmail)
+    setAutoShip(next.autoShip)
+    setAutoShipStatuses(next.autoShipStatuses)
+    setCarriers(next.carriers)
+    setDebugMode(next.debugMode)
+    setPsAccountsOnboarding(next.psAccountsOnboarding)
+    setLogLevel(next.logLevel)
+    setLogoDisplay(next.logoDisplay)
+    setCssPath(next.cssPath)
+    setTranslateMollie(next.translateMollie)
+    setExpressComponent(next.expressComponent)
+    setExpressPlacements(next.expressPlacements)
+    setStatusMappings(next.statusMappings)
+    setEmailStatuses(next.emailStatuses)
+  }
 
   const expressPlacementToggles: { placement: keyof ExpressPlacements; label: string; description?: string }[] = [
     { placement: "cart", label: t('expressPlacementCart'), description: t('expressPlacementCollectInfo') },
@@ -394,19 +456,7 @@ const AdvancedSettings: React.FC = () => {
         setLogLevelOptions(logLevelOpts)
         setLogoDisplayOptions(logoDisplayOpts)
         setTranslateMollieOptions(translateMollieOpts)
-        setInvoiceOption(data.invoiceOption || invoiceOpts[0]?.id || "")
-        setConfirmationEmail(data.confirmationEmail || confirmEmailOpts[0]?.id || "")
-        setAutoShip(data.autoShip || false)
-        setAutoShipStatuses(data.autoShipStatuses || [])
-
-        setDebugMode(data.debugMode || false)
-        setPsAccountsOnboarding(data.psAccountsOnboarding || false)
-        setExpressComponent(data.expressComponent || false)
-        if (data.expressPlacements) {
-          setExpressPlacements(data.expressPlacements)
-        }
         setExpressLiveReady(data.expressLiveReady !== false)
-        setLogLevel(data.logLevel || logLevelOpts[0]?.id || "")
 
         const mappedCarriers = data.carriers.map((carrier: CarrierData) => ({
           id: carrier.id,
@@ -414,12 +464,25 @@ const AdvancedSettings: React.FC = () => {
           carrierUrl: carrier.urlSource || "",
           emptyInput: carrier.customUrl || "",
         }))
-        setCarriers(mappedCarriers)
-        setLogoDisplay(data.logoDisplay || logoDisplayOpts[0]?.id || "")
-        setCssPath(data.cssPath || "")
-        setTranslateMollie(data.translateMollie || translateMollieOpts[0]?.id || "")
-        setStatusMappings(data.statusMappings || [])
-        setEmailStatuses(data.emailStatuses || [])
+        const loaded: SettingsValues = {
+          invoiceOption: data.invoiceOption || invoiceOpts[0]?.id || "",
+          confirmationEmail: data.confirmationEmail || confirmEmailOpts[0]?.id || "",
+          autoShip: data.autoShip || false,
+          autoShipStatuses: data.autoShipStatuses || [],
+          carriers: mappedCarriers,
+          debugMode: data.debugMode || false,
+          psAccountsOnboarding: data.psAccountsOnboarding || false,
+          logLevel: data.logLevel || logLevelOpts[0]?.id || "",
+          logoDisplay: data.logoDisplay || logoDisplayOpts[0]?.id || "",
+          cssPath: data.cssPath || "",
+          translateMollie: data.translateMollie || translateMollieOpts[0]?.id || "",
+          expressComponent: data.expressComponent || false,
+          expressPlacements: data.expressPlacements || { cart: false, checkout: false, payment: true },
+          statusMappings: data.statusMappings || [],
+          emailStatuses: data.emailStatuses || [],
+        }
+        applyValues(loaded)
+        setSavedValues(loaded)
         setOrderStatuses(data.options?.orderStatuses || [])
       }
     } catch (error) {
@@ -459,6 +522,7 @@ const AdvancedSettings: React.FC = () => {
 
       if (response.success) {
         setNotification({ message: t('saveSuccess'), type: 'success' })
+        setSavedValues(values)
       } else {
         setNotification({ message: response.message || t('saveError'), type: 'error' })
         const fieldErrors = response.fieldErrors ?? []
@@ -935,15 +999,39 @@ const AdvancedSettings: React.FC = () => {
         </div>
       </CollapsibleSection>
 
-      <div className="settings-footer">
-        <button
-          data-testid="advanced-settings-save"
-          className="btn-save-settings"
-          onClick={saveSettings}
-          disabled={saving}
-        >
-          {saving ? t('saving') : t('saveSettings')}
-        </button>
+      <div ref={footerRef} className={cn("settings-footer", footerPinned && "is-pinned")}>
+        <div data-testid="advanced-settings-save-status" className="save-status">
+          <span className={cn("save-status-dot", isDirty && "save-status-dot-dirty")} />
+          {isDirty ? (
+            <>
+              <span className="save-status-label">{t('unsavedChanges')}</span>
+              <span className="save-status-detail">
+                {" · "}
+                {changedCount === 1 ? t('oneSettingChanged') : t('settingsChanged', String(changedCount))}
+              </span>
+            </>
+          ) : (
+            <span className="save-status-detail">{t('allChangesSaved')}</span>
+          )}
+        </div>
+        <div className="settings-footer-actions">
+          <button
+            data-testid="advanced-settings-discard"
+            className="btn-discard-settings"
+            onClick={() => savedValues && applyValues(savedValues)}
+            disabled={saving || !isDirty}
+          >
+            {t('discard')}
+          </button>
+          <button
+            data-testid="advanced-settings-save"
+            className="btn-save-settings"
+            onClick={saveSettings}
+            disabled={saving || !isDirty}
+          >
+            {saving ? t('saving') : t('saveSettings')}
+          </button>
+        </div>
       </div>
     </div>
   )

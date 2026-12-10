@@ -789,6 +789,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c8a59e7135a20b
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_82b42e286db6dd9fcc69cd88157ef0f6'] = 'Novinka: Express checkout';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_1a31804ef0d9f385324fb8c9b3a55495'] = 'Novinka: Google Pay express';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_eb4c6f94efd55bbd1876df96448e2c60'] = 'Expresná pokladňa (beta)';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d94b42030b9785fd754d5c1754961269'] = 'Zahodiť';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_136441f5bb4755a20cf21747423b403c'] = '%s: neuložené zmeny';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Všetky zmeny uložené';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0b06e7a6a8fdd7ebb1538faf7582aab8'] = 'Mollie Express Component';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_1d58b191e9f110f857e558093a5a897a'] = 'Zobrazte Apple Pay, Google Pay a PayPal ako tlačidlá rýchlej platby, aby zákazníci mohli zaplatiť jedným ťuknutím. Nižšie vyberte, kde sa zobrazia, a na stránke Platobné metódy, ktoré tlačidlá sa zobrazia.';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d8d0950b07b563ca7190363e69bf03f8'] = 'Express Component je vo verzii beta. Mollie ho aktivuje pre každý účet zvlášť, preto sa pred zapnutím obráťte na Mollie. Funguje iba so živým API kľúčom v živom režime a v testovacom režime zostáva skrytý.';
@@ -799,6 +802,11 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_5e5682619927
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cd0a7141acd267dddc63b99afd8f34a6'] = 'Namapované %s z %s stavov';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_51523256f7c0583870d9304f6560341e'] = 'Zapnuté %s z %s e-mailov';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_fe1a8f570baa07aad594712eda82e45a'] = 'Jeden z vybraných stavov objednávky už v tomto obchode neexistuje. Vyberte iný stav a uložte znova.';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_c227ad77f168e7fd3e21583b324eddf4'] = 'Neuložené zmeny';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_2d7d860c5dcec1aecdb4a28c6247855b'] = 'Všetky zmeny uložené';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_d94b42030b9785fd754d5c1754961269'] = 'Zahodiť';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0a544af560fe498b90bf16d94090e308'] = '1 zmenené nastavenie';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4f251b659885420ff9a9334d36b35326'] = 'Zmenené nastavenia: %s';
 $_MODULE['<{mollie}prestashop>payment_history_6ecdeeece7dc4ee366197ea2e4b6b778'] = 'História platieb';
 $_MODULE['<{mollie}prestashop>payment_history_2a2d2c75ec43014500ef2d5f400cf7d1'] = 'Zatiaľ žiadne udalosti';
 $_MODULE['<{mollie}prestashop>payment_history_b02dca32aecc6f71310f9e914757d56f'] = 'Referencia Mollie';
