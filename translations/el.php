@@ -1018,3 +1018,7 @@ $_MODULE['<{mollie}prestashop>subscriptiongriddefinitionfactory_0eede552438475bd
 $_MODULE['<{mollie}prestashop>refundservice_985c2e64f17adf41c26526f9847969a5'] = 'Μόλις διεκπεραιώθηκε αντίστοιχη επιστροφή χρημάτων για αυτήν την πληρωμή. Περιμένετε ένα λεπτό και δοκιμάστε ξανά.';
 $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] = 'Παρουσιάστηκε σφάλμα κατά την επεξεργασία της επιστροφής χρημάτων.';
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Η διεύθυνση δεν βρέθηκε. Δοκιμάστε ξανά. CartId %s';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Έχει αποθηκευτεί ένα κλειδί. Εισαγάγετε νέο κλειδί για να το αντικαταστήσετε.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Διένεξη πόρων';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Είστε βέβαιοι ότι θέλετε να εισπράξετε %1$s από %2$s;';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Είστε βέβαιοι ότι θέλετε να εισπράξετε %1$s από %2$s; Το υπόλοιπο ποσό %3$s θα αποδεσμευτεί και δεν θα μπορεί πλέον να εισπραχθεί.';

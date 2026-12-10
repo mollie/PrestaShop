@@ -691,3 +691,5 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f7
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'You can cancel the subscription at any time in your account.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Your subscription cannot be delivered to the selected address. Please choose another delivery address.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_c7ac2ccbe7121c452bd7eee13ca1de8b'] = 'This subscription cannot be ordered at the moment. Please contact the shop.';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'A key is saved. Enter a new key to replace it.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Resource conflict';

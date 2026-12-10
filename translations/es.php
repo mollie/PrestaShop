@@ -787,3 +787,5 @@ $_MODULE['<{mollie}prestashop>refundservice_985c2e64f17adf41c26526f9847969a5'] =
 $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] = 'Se ha producido un error al procesar el reembolso.';
 $_MODULE['<{mollie}prestashop>refundservice_7d4272540fdafa5fad96a0a6ec5166df'] = '¡No se ha podido reembolsar el pedido!';
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'No se ha encontrado la dirección. Inténtalo de nuevo. CartId %s';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Hay una clave guardada. Introduce una clave nueva para sustituirla.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Conflicto de recurso';
