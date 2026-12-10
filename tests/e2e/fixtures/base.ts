@@ -190,17 +190,20 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   },
 
   /**
-   * Failures already leave a video and an error-context snapshot behind;
+   * Failures already leave a trace and an error-context snapshot behind;
    * a PASSED test leaves nothing, so a reviewer cannot see what "passed"
    * actually looked like. This attaches the final page state to every
    * passing test in the report (`screenshot: 'on'` in the config would do
-   * the same but also duplicate the failure artifacts).
+   * the same but also duplicate the failure artifacts). A test that turns
+   * tracing off (NO_RECORDING) records nothing and gets none: `screenshot`
+   * alone cannot tell, it is 'off' by default.
    */
   screenshotOnSuccess: [
-    async ({ page }, use, testInfo) => {
+    async ({ page, trace }, use, testInfo) => {
       await use();
 
-      if (testInfo.status !== 'passed') return;
+      const traceMode = typeof trace === 'string' ? trace : trace.mode;
+      if (testInfo.status !== 'passed' || traceMode === 'off') return;
       // Best-effort: a page that is already closed (or wedged mid-navigation)
       // must not fail a test that has passed on its merits.
       try {

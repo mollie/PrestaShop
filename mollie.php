@@ -1834,6 +1834,13 @@ class Mollie extends PaymentModule
             return false;
         }
 
+        /** @var \Mollie\Repository\OrderRepositoryInterface $orderRepository */
+        $orderRepository = $module->getService(\Mollie\Repository\OrderRepositoryInterface::class);
+
+        if ($orderRepository->isCancelledByEmployee((int) $orderId)) {
+            return false;
+        }
+
         /** @var \Mollie\Presenter\OrderListActionBuilder $orderListActionBuilder */
         $orderListActionBuilder = $module->getService(\Mollie\Presenter\OrderListActionBuilder::class);
 
