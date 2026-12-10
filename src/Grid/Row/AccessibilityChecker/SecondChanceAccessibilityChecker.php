@@ -11,6 +11,7 @@
 
 namespace Mollie\Grid\Row\AccessibilityChecker;
 
+use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
 use PrestaShop\PrestaShop\Core\Grid\Action\Row\AccessibilityChecker\AccessibilityCheckerInterface;
 
@@ -26,9 +27,15 @@ final class SecondChanceAccessibilityChecker implements AccessibilityCheckerInte
     /** @var PaymentMethodRepositoryInterface */
     public $paymentMethodRepository;
 
-    public function __construct(PaymentMethodRepositoryInterface $paymentMethodRepository)
-    {
+    /** @var OrderRepositoryInterface */
+    private $orderRepository;
+
+    public function __construct(
+        PaymentMethodRepositoryInterface $paymentMethodRepository,
+        OrderRepositoryInterface $orderRepository
+    ) {
         $this->paymentMethodRepository = $paymentMethodRepository;
+        $this->orderRepository = $orderRepository;
     }
 
     /**
@@ -45,6 +52,7 @@ final class SecondChanceAccessibilityChecker implements AccessibilityCheckerInte
             return false;
         }
 
-        return !empty($record['transaction_id']);
+        return !empty($record['transaction_id'])
+            && !$this->orderRepository->isCancelledByEmployee((int) $record['id_order']);
     }
 }

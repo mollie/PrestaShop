@@ -21,6 +21,7 @@ use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
 use Mollie\Api\Types\PaymentStatus;
 use Mollie\Factory\ModuleFactory;
+use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepository;
 use Mollie\Utility\HashUtility;
 use Mollie\Utility\SecureKeyUtility;
@@ -50,18 +51,32 @@ class MolliePaymentMailService
      */
     private $mailService;
 
+    /**
+     * @var OrderRepositoryInterface
+     */
+    private $orderRepository;
+
     public function __construct(
         ModuleFactory $module,
         PaymentMethodRepository $paymentMethodRepository,
-        MailService $mailService
+        MailService $mailService,
+        OrderRepositoryInterface $orderRepository
     ) {
         $this->module = $module->getModule();
         $this->paymentMethodRepository = $paymentMethodRepository;
         $this->mailService = $mailService;
+        $this->orderRepository = $orderRepository;
     }
 
     public function sendSecondChanceMail($orderId)
     {
+        if ($this->orderRepository->isCancelledByEmployee((int) $orderId)) {
+            return [
+                'success' => false,
+                'message' => $this->module->l('This order was cancelled in the shop, so no payment link was sent.', self::FILE_NAME),
+            ];
+        }
+
         $order = new Order($orderId);
         $payment = $this->paymentMethodRepository->getPaymentBy('cart_id', $order->id_cart);
         if (!$payment) {

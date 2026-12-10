@@ -203,6 +203,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Utgången';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Återbetald';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Delvis återbetald';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Delvis fångad';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Frakt';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Återdebitering';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a206428462686af481cb072b8db11784'] = 'Auktoriserad';
@@ -280,6 +281,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Minsta orderbelopp';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Största orderbelopp';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Lägg till \"(payment_fee)\" i e-postöversättningar för att visa det i din e-postmall.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Avgiftsbelopp anges i butikens standardvaluta (%s). Kunder som betalar i en annan valuta debiteras det omräknade beloppet.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Orderrestriktioner';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Spara';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Sparar...';
@@ -527,6 +529,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Öppen';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'Avvaktande';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Delvis återbetalad';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Delvis fångad';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Återkrav';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Betalningsavgift';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Frakt';
@@ -537,6 +540,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Misslyckades med att skapa andra chans e-post - API-fel';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Misslyckades med att skicka andra chans e-post! Beställningen är redan betald!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'E-post för andra chans har skickats framgångsrikt!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Den här beställningen avbröts i butiken, så ingen betalningslänk skickades.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Misslyckades med att skicka andra chans e-post! Beställningen är redan betald eller utgått!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Delvis återbetalning av %s %s har behandlats.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Delvis återbetalning har behandlats.';
@@ -601,6 +605,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_12e55b884c48
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_45b6de29a9a31e50bdb57020108a8c5a'] = 'Mollie betalningsstatus';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0c573dd42480d097bee61cdc975e16d8'] = 'PrestaShop orderstatus';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9aadb017cc5b335be77ba090d5029259'] = 'Välj status';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_7aace0dc23ee8b74744bdf79c98a2605'] = 'Hoppa över denna status';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_4064200b2a98dad3bc6eb5f5d0b2920b'] = 'Om aktiverat, kommer kunder att få ett e-postmeddelande när orderstatusen ändras';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_817086a4925624b2bb044259bf7e0d6e'] = 'Skicka e-post vid status';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Sparar...';
@@ -641,6 +646,8 @@ $_MODULE['<{mollie}prestashop>order_info_0e22fe7d45f8e5632a4abf369b24e29c'] = 'A
 $_MODULE['<{mollie}prestashop>order_info_cc61945cbbf46721a053467c395c666f'] = 'Återbetald';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Frakt';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Återbetalning är tillgänglig efter att ordern har skickats (helt eller delvis).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Återbetalning är tillgänglig efter att betalningen har dragits.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Betalningsavgift';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Antal att återbetala';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Antal att skicka';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Antal att annullera';
@@ -702,3 +709,5 @@ $_MODULE['<{mollie}prestashop>mollie_643562a9ae7099c8aabfdc93478db117'] = 'Bearb
 $_MODULE['<{mollie}prestashop>payment_history_1571756d5a655fafc2ece57e3f28a54e'] = '%s händelser';
 $_MODULE['<{mollie}prestashop>mollie_76f0ed934de85cc7131910b32ede7714'] = 'Återbetalning';
 $_MODULE['<{mollie}prestashop>payment_history_0a8bd13aeb647d6e626d5e6090bf199a'] = '1 händelse';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Är du säker på att du vill dra %1$s av %2$s?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Är du säker på att du vill dra %1$s av %2$s? Återstående %3$s frigörs och kan inte längre dras.';

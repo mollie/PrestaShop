@@ -240,6 +240,8 @@ class Config
     const MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED = 'MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED';
     const MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_SHIPPED = 'MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_SHIPPED';
     const MOLLIE_STATUS_CHARGEBACK = 'MOLLIE_STATUS_CHARGEBACK';
+    const MOLLIE_STATUS_PARTIALLY_CAPTURED = 'MOLLIE_STATUS_PARTIALLY_CAPTURED';
+    const PARTIALLY_CAPTURED_CODE = 'partially_captured';
 
     // Status mappings a merchant may set to "Skip this status" (0). Orders are created in
     // Awaiting, Open, Authorized and Paid, so those always need a real order status.
@@ -555,6 +557,7 @@ class Config
             self::STATUS_ON_BACKORDER => Configuration::get('PS_OS_OUTOFSTOCK'),
             self::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_SHIPPED => Configuration::get(self::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_SHIPPED),
             self::MOLLIE_CHARGEBACK => Configuration::get(self::MOLLIE_STATUS_CHARGEBACK),
+            self::PARTIALLY_CAPTURED_CODE => Configuration::get(self::MOLLIE_STATUS_PARTIALLY_CAPTURED),
         ];
     }
 
@@ -578,6 +581,7 @@ class Config
             self::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED,
             self::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_SHIPPED,
             self::MOLLIE_STATUS_CHARGEBACK,
+            self::MOLLIE_STATUS_PARTIALLY_CAPTURED,
         ];
     }
 }

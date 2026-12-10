@@ -29,6 +29,7 @@ use Mollie\Service\CountryService;
 use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Utility\ExceptionUtility;
+use Mollie\Verification\Employee\DeniesAjaxWithoutTabRight;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -36,6 +37,8 @@ if (!defined('_PS_VERSION_')) {
 
 class AdminMolliePaymentMethodsController extends ModuleAdminController
 {
+    use DeniesAjaxWithoutTabRight;
+
     const FILE_NAME = 'AdminMolliePaymentMethodsController';
 
     /** @var Mollie */
@@ -129,6 +132,8 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
             'mollieAdvancedSettingsUrl' => $this->context->link->getAdminLink('AdminMollieAdvancedSettings'),
         ]);
 
+        $defaultCurrency = Currency::getDefaultCurrency();
+
         Media::addJsDef([
             'molliePaymentMethodsTranslations' => [
                 'paymentMethods' => $this->module->l('Payment Methods', self::FILE_NAME),
@@ -217,6 +222,10 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'minOrderAmount' => $this->module->l('Min order amount', self::FILE_NAME),
                 'maxOrderAmount' => $this->module->l('Max order amount', self::FILE_NAME),
                 'paymentFeeEmailHelp' => $this->module->l('Add "(payment_fee)" in email translations to display it in your email template.', self::FILE_NAME),
+                'paymentFeeCurrencyHelp' => sprintf(
+                    $this->module->l('Fee amounts are in the shop default currency (%s). Shoppers who pay in another currency are charged the converted amount.', self::FILE_NAME),
+                    $defaultCurrency ? $defaultCurrency->iso_code : ''
+                ),
 
                 'orderRestrictions' => $this->module->l('Order restrictions', self::FILE_NAME),
 
@@ -337,6 +346,12 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
             'uploadCustomLogo',
             'dismissExpressPromo',
         ];
+
+        $requiredRight = in_array($action, $settingsMutatingActions, true) ? 'edit' : 'view';
+
+        if ($this->denyAjaxWithoutTabRight($requiredRight, 'AdminMolliePaymentMethods')) {
+            return;
+        }
 
         if (in_array($action, $settingsMutatingActions, true) && !$this->multistoreSettingsContextGuard->canEditSettings()) {
             $this->ajaxRender(json_encode([

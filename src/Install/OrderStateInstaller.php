@@ -147,7 +147,26 @@ class OrderStateInstaller implements InstallerInterface
             $keepSkipped
         );
 
+        $this->installPartiallyCapturedState($keepSkipped);
+
         return true;
+    }
+
+    /**
+     * @throws CouldNotInstallModule
+     */
+    public function installPartiallyCapturedState(bool $keepSkipped = false): void
+    {
+        $this->installOrderState(
+            Config::MOLLIE_STATUS_PARTIALLY_CAPTURED,
+            new OrderStateData(
+                'Partially captured by Mollie',
+                '#E67E22',
+                false,
+                true
+            ),
+            $keepSkipped
+        );
     }
 
     /**
