@@ -9,9 +9,6 @@
  * @see        https://github.com/mollie/PrestaShop
  * @codingStandardsIgnoreStart
  */
-
-use Mollie\Install\OrderStateInstaller;
-
 if (!defined('_PS_VERSION_')) {
     exit;
 }
@@ -24,10 +21,81 @@ if (!defined('_PS_VERSION_')) {
 function upgrade_module_6_4_9($module)
 {
     // Only the new state: install() would also restore Mollie states the merchant deleted.
+    // A back office zip upload runs this with the 6.4.8 classmap still loaded (see Upgrade-6.4.6.php),
+    // so classes added in 6.4.9 cannot load and the service container fails to build. The state is
+    // created with core classes only, the same way OrderStateInstaller::installPartiallyCapturedState() does.
     try {
-        /** @var OrderStateInstaller $orderStateInstaller */
-        $orderStateInstaller = $module->getService(OrderStateInstaller::class);
-        $orderStateInstaller->installPartiallyCapturedState();
+        $stateKey = 'MOLLIE_STATUS_PARTIALLY_CAPTURED';
+        $stateColor = '#E67E22';
+        $shopIdsWithoutState = [];
+
+        foreach (Shop::getShops(false) as $shop) {
+            $shopId = (int) $shop['id_shop'];
+            $shopGroupId = (int) Shop::getGroupFromShop($shopId);
+            $orderState = new OrderState((int) Configuration::get($stateKey, null, $shopGroupId, $shopId));
+
+            if (!Validate::isLoadedObject($orderState) || ($orderState->deleted && $orderState->module_name !== $module->name)) {
+                $shopIdsWithoutState[] = $shopId;
+
+                continue;
+            }
+
+            if ($orderState->deleted) {
+                $orderState->deleted = false;
+                $orderState->save();
+            }
+        }
+
+        if (!empty($shopIdsWithoutState)) {
+            $orderStateId = (int) Db::getInstance()->getValue(
+                (new DbQuery())
+                    ->select('id_order_state')
+                    ->from('order_state')
+                    ->where('module_name = "' . pSQL($module->name) . '"')
+                    ->where('UPPER(color) = "' . pSQL($stateColor) . '"')
+                    ->where('send_email = 0 AND logable = 1 AND invoice = 0 AND delivery = 0 AND shipped = 0 AND paid = 0')
+                    ->orderBy('deleted ASC, id_order_state ASC')
+            );
+
+            $orderState = new OrderState($orderStateId ?: null);
+
+            if (!$orderStateId) {
+                $orderState->send_email = false;
+                $orderState->color = $stateColor;
+                $orderState->delivery = false;
+                $orderState->logable = true;
+                $orderState->invoice = false;
+                $orderState->module_name = $module->name;
+                $orderState->shipped = false;
+                $orderState->paid = false;
+                $orderState->template = '';
+                $orderState->pdf_invoice = false;
+                $orderState->hidden = false;
+                $orderState->unremovable = false;
+
+                foreach (Language::getLanguages() as $language) {
+                    $orderState->name[$language['id_lang']] = 'Partially captured by Mollie';
+                }
+
+                if (!$orderState->add()) {
+                    throw new Exception('OrderState::add() returned false');
+                }
+
+                @copy(
+                    _PS_MODULE_DIR_ . $module->name . '/views/img/logo_small.png',
+                    _PS_ORDER_STATE_IMG_DIR_ . (int) $orderState->id . '.gif'
+                );
+            }
+
+            if ($orderState->deleted) {
+                $orderState->deleted = false;
+                $orderState->save();
+            }
+
+            foreach ($shopIdsWithoutState as $shopId) {
+                Configuration::updateValue($stateKey, (int) $orderState->id, false, (int) Shop::getGroupFromShop($shopId), $shopId);
+            }
+        }
     } catch (Throwable $e) {
         PrestaShopLogger::addLog(
             'Mollie module upgrade to 6.4.9 could not add the Partially captured order state: ' . $e->getMessage(),
