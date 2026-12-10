@@ -795,3 +795,5 @@ $_MODULE['<{mollie}prestashop>refundservice_985c2e64f17adf41c26526f9847969a5'] =
 $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] = 'Apdorojant grąžinimą įvyko klaida.';
 $_MODULE['<{mollie}prestashop>refundservice_7d4272540fdafa5fad96a0a6ec5166df'] = 'Nepavyko grąžinti pinigų už užsakymą!';
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Adresas nerastas. Bandykite dar kartą. CartId %s';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Raktas išsaugotas. Įveskite naują raktą, kad jį pakeistumėte.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Išteklių konfliktas';

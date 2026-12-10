@@ -1028,3 +1028,7 @@ $_MODULE['<{mollie}prestashop>subscriptiongriddefinitionfactory_0eede552438475bd
 $_MODULE['<{mollie}prestashop>refundservice_985c2e64f17adf41c26526f9847969a5'] = 'Pre túto platbu bolo práve spracované rovnaké vrátenie peňazí. Počkajte minútu a skúste to znova.';
 $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] = 'Pri spracovaní vrátenia peňazí došlo k chybe.';
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Adresu sa nepodarilo nájsť. Skúste to znova. CartId %s';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Kľúč je uložený. Ak ho chcete nahradiť, zadajte nový kľúč.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Konflikt zdrojov';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Naozaj chcete zúčtovať %1$s z %2$s?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Naozaj chcete zúčtovať %1$s z %2$s? Zvyšných %3$s sa uvoľní a už ich nebude možné zúčtovať.';

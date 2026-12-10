@@ -1036,3 +1036,5 @@ $_MODULE['<{mollie}prestashop>applepaydirectajax_e0f2c16a2bf92513a8250b587084dde
 $_MODULE['<{mollie}prestashop>refundservice_985c2e64f17adf41c26526f9847969a5'] = 'Tocmai a fost procesată o rambursare identică pentru această plată. Vă rugăm să așteptați un minut și să încercați din nou.';
 $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] = 'A apărut o eroare la procesarea rambursării.';
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Adresa nu a fost găsită. Vă rugăm să încercați din nou. CartId %s';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'O cheie este salvată. Introduceți o cheie nouă pentru a o înlocui.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Conflict de resurse';
