@@ -409,6 +409,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Neizdevās izveidot nepabeigta maksājuma e-pastu - API kļūda';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Neizdevās nosūtīt nepabeigta maksājuma e-pastu! Pasūtījums jau ir samaksāts!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Nepabeigta maksājuma e-pasts tika veiksmīgi nosūtīts!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Šis pasūtījums tika atcelts veikalā, tāpēc maksājuma saite netika nosūtīta.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Neizdevās nosūtīt nepabeigta maksājuma e-pastu! Pasūtījums jau ir samaksāts vai ir beidzies!';
 $_MODULE['<{mollie}prestashop>mailservice_ed13b3693357ebed3751cb71cb639e65'] = 'Nav pārvadātāja';
 $_MODULE['<{mollie}prestashop>mailservice_fca7e8d1c86db11246e429e40aa10c81'] = 'Jauns kupons jūsu pasūtījumam %s';
@@ -543,6 +544,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Min. pasūtījuma summa';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Maks. pasūtījuma summa';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Pievienojiet \"(payment_fee)\" e-pasta tulkojumos, lai to parādītu savā e-pasta veidnē.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Maksu summas ir norādītas veikala noklusējuma valūtā (%s). Pircējiem, kuri maksā citā valūtā, tiek iekasēta konvertētā summa.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Pasūtījumu ierobežojumi';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Saglabāt';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Saglabā...';

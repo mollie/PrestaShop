@@ -409,6 +409,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Αποτυχία δημιουργίας email δεύτερης ευκαιρίας - σφάλμα API';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Αποτυχία αποστολής email δεύτερης ευκαιρίας! Η παραγγελία έχει ήδη πληρωθεί!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Το email δεύτερης ευκαιρίας εστάλη με επιτυχία!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Αυτή η παραγγελία ακυρώθηκε στο κατάστημα, οπότε δεν στάλθηκε σύνδεσμος πληρωμής.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Αποτυχία αποστολής email δεύτερης ευκαιρίας! Η παραγγελία έχει ήδη πληρωθεί ή έχει λήξει!';
 $_MODULE['<{mollie}prestashop>mailservice_ed13b3693357ebed3751cb71cb639e65'] = 'Δεν υπάρχει μεταφορέας';
 $_MODULE['<{mollie}prestashop>mailservice_fca7e8d1c86db11246e429e40aa10c81'] = 'Νέο κουπόνι για την παραγγελία σας %s';
@@ -543,6 +544,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Ελάχιστο ποσό παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Μέγιστο ποσό παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Προσθέστε \"(payment_fee)\" στις μεταφράσεις email για να το εμφανίσετε στο πρότυπο email σας.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Τα ποσά των χρεώσεων είναι στο προεπιλεγμένο νόμισμα του καταστήματος (%s). Στους πελάτες που πληρώνουν σε άλλο νόμισμα χρεώνεται το μετατρεπόμενο ποσό.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Περιορισμοί παραγγελίας';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Αποθήκευση';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Αποθήκευση...';
