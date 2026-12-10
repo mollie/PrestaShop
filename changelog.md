@@ -17,6 +17,7 @@
 + Fixed the payment fee VAT using the shop's default country rate instead of the customer's address, so customers in other countries were charged the wrong VAT on the fee
 + Fixed the fixed payment fee and the maximum fee being charged unconverted when the shopper pays in a currency other than the shop's default, and the Payment fees settings now say the amounts are in the shop's default currency
 + Fixed checkout showing a negative total and the payment failing to start when a payment method's negative fee (discount) was as large as the cart, such a method is now hidden for that cart
++ Fixed the order page offering a refund on a payment that was only authorized and not captured yet, for example a card payment with manual capture, which then failed with "The order could not be refunded!". The refund is now available once the payment is captured, and the page says so
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
