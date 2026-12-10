@@ -25,6 +25,7 @@ use Mollie\Repository\PaymentMethodRepositoryInterface;
 use Mollie\Service\ExceptionService;
 use Mollie\Service\MollieOrderCreationService;
 use Mollie\Service\MollieOrderNumberService;
+use Mollie\Service\OrderPaymentAmountService;
 use Mollie\Service\OrderStatusService;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Service\TransactionService;
@@ -141,7 +142,8 @@ class TransactionServiceTest extends TestCase
             $this->createMock(ConfigurationAdapter::class),
             $this->createMock(OrderRepositoryInterface::class),
             $this->createMock(MollieOrderNumberService::class),
-            $this->createMock(OrderPaymentAmountValidator::class)
+            $this->createMock(OrderPaymentAmountValidator::class),
+            $this->createMock(OrderPaymentAmountService::class)
         );
     }
 

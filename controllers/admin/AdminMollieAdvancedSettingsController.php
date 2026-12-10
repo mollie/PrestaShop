@@ -470,6 +470,7 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             Config::MOLLIE_STATUS_OPEN => $this->module->l('Open', self::FILE_NAME),
             Config::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED => $this->module->l('Authorized', self::FILE_NAME),
             Config::MOLLIE_STATUS_PAID => $this->module->l('Paid', self::FILE_NAME),
+            Config::MOLLIE_STATUS_PARTIALLY_CAPTURED => $this->module->l('Partially captured', self::FILE_NAME),
             Config::MOLLIE_STATUS_COMPLETED => $this->module->l('Completed', self::FILE_NAME),
             Config::MOLLIE_STATUS_CANCELED => $this->module->l('Canceled', self::FILE_NAME),
             Config::MOLLIE_STATUS_EXPIRED => $this->module->l('Expired', self::FILE_NAME),

@@ -122,7 +122,25 @@ class OrderStateInstaller implements InstallerInterface
             )
         );
 
+        $this->installPartiallyCapturedState();
+
         return true;
+    }
+
+    /**
+     * @throws CouldNotInstallModule
+     */
+    public function installPartiallyCapturedState(): void
+    {
+        $this->installOrderState(
+            Config::MOLLIE_STATUS_PARTIALLY_CAPTURED,
+            new OrderStateData(
+                'Partially captured by Mollie',
+                '#E67E22',
+                false,
+                true
+            )
+        );
     }
 
     /**
