@@ -3,6 +3,18 @@
 # Changelog #
 
 ## Changes in release 6.4.9
++ Fixed the order confirmation email sent after payment showing the main product reference for every size or color, instead of the reference of the combination the customer ordered
++ Fixed the order confirmation email sent when the order is paid not including the invoice PDF, also for each order of a split cart, when invoices are enabled
++ Fixed subscription emails (payment failed, subscription cancelled, carrier updated) showing the product and total price as 0 or cut off, for example €1 instead of €1.234,56
++ Fixed "Resend payment link" in the Orders list showing an error page on PrestaShop 9 instead of emailing the customer a new payment link
++ Fixed "Resend payment link" still being offered on orders cancelled in the back office, which emailed the customer a link to pay a cancelled order. Orders cancelled because the payment expired or failed keep the option
++ Fixed the Mollie payment history in the order page and the date in the order emails showing the date without the time on PrestaShop 8
++ Fixed the payment webhook failing on every retry, and the order never being updated, when Mollie reports a payment without a payment method, for example before the shopper picked one on the Mollie payment page
++ Improved payment validation when updating orders
++ Improved back office permission handling for order actions
++ Improved protection of API credentials in the back office
++ Improved back office permission handling for the module's pages
++ Fixed the payment fee VAT using the shop's default country rate instead of the customer's address, so customers in other countries were charged the wrong VAT on the fee
 + Fixed the fixed payment fee and the maximum fee being charged unconverted when the shopper pays in a currency other than the shop's default, and the Payment fees settings now say the amounts are in the shop's default currency
 
 ## Changes in release 6.4.8

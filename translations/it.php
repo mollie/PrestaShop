@@ -538,6 +538,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Non è stato possibile creare un\'email di seconda possibilità - errore API';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Non è stato possibile inviare l\'email di seconda possibilità! L\'ordine è già stato pagato!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'L\'email di seconda possibilità è stata inviata con successo!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Questo ordine è stato annullato nel negozio, quindi non è stato inviato alcun link di pagamento.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Non è stato possibile inviare l\'email di seconda possibilità! L\'ordine è già stato pagato o è scaduto!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Rimborso parziale di %s %s elaborato con successo.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Rimborso parziale elaborato con successo.';

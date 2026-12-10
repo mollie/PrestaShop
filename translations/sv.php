@@ -538,6 +538,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Misslyckades med att skapa andra chans e-post - API-fel';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Misslyckades med att skicka andra chans e-post! Beställningen är redan betald!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'E-post för andra chans har skickats framgångsrikt!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Den här beställningen avbröts i butiken, så ingen betalningslänk skickades.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Misslyckades med att skicka andra chans e-post! Beställningen är redan betald eller utgått!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Delvis återbetalning av %s %s har behandlats.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Delvis återbetalning har behandlats.';

@@ -411,6 +411,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Nepodarilo sa vytvoriť e-mail s druhou šancou – chyba API';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Nepodarilo sa odoslať e-mail s druhou šancou! Objednávka je už zaplatená!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'E-mail s druhou šancou bol úspešne odoslaný!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Táto objednávka bola zrušená v obchode, preto nebol odoslaný odkaz na platbu.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Nepodarilo sa odoslať e-mail s druhou šancou! Objednávka je už zaplatená alebo vypršala!';
 $_MODULE['<{mollie}prestashop>mailservice_ed13b3693357ebed3751cb71cb639e65'] = 'Žiadny prepravca';
 $_MODULE['<{mollie}prestashop>mailservice_fca7e8d1c86db11246e429e40aa10c81'] = 'Nový poukaz pre vašu objednávku %s';
