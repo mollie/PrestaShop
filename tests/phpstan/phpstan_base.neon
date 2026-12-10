@@ -63,6 +63,9 @@ parameters:
       message: '#Parameter \#2 \$type of static method TaxManagerFactoryCore::getManager\(\) expects int, string given.#'
       path: %currentWorkingDirectory%/src/Provider/PaymentMethod/PaymentMethodConfigProvider.php
     -
+      message: '#Parameter \#2 \$type of static method TaxManagerFactoryCore::getManager\(\) expects int, string given.#'
+      path: %currentWorkingDirectory%/src/Provider/TaxCalculatorProvider.php
+    -
       message: '#Unreachable statement - code above always terminates.#'
       path: %currentWorkingDirectory%/src/Utility/NumberUtility.php
 

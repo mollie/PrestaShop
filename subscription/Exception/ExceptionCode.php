@@ -46,6 +46,8 @@ class ExceptionCode
     public const CART_ALREADY_HAS_SUBSCRIPTION_PRODUCT = 2002;
     public const CART_SUBSCRIPTION_SERVICE_DISABLED = 2003;
     public const CART_SUBSCRIPTION_CARRIER_INVALID = 2004;
+    public const CART_FAILED_TO_PROVIDE_RENEWAL_SUMMARY = 2005;
+    public const CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER = 2006;
 
     //Recurring order error codes starts from 3000
 
