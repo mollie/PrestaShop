@@ -92,9 +92,9 @@ class PaymentFeeProvider implements PaymentFeeProviderInterface
     public function getPaymentFee(MolPaymentMethod $paymentMethod, float $totalCartPriceTaxIncl, ?Cart $cart = null): PaymentFeeData
     {
         try {
-            $surchargeFixedPriceTaxExcl = (float) $paymentMethod->surcharge_fixed_amount_tax_excl;
+            $surchargeFixedPriceTaxExcl = $this->context->convertFromDefaultCurrency((float) $paymentMethod->surcharge_fixed_amount_tax_excl);
             $surchargePercentage = (float) $paymentMethod->surcharge_percentage;
-            $surchargeLimit = (float) $paymentMethod->surcharge_limit;
+            $surchargeLimit = $this->context->convertFromDefaultCurrency((float) $paymentMethod->surcharge_limit);
 
             $taxCalculator = $this->taxCalculatorProvider->getCartTaxCalculator(
                 (int) $paymentMethod->tax_rules_group_id,
