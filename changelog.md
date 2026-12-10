@@ -21,6 +21,7 @@
 + Fixed the Mollie block on the order page leaving out the payment fee for Payments API orders, a negative fee is shown as a discount
 + Fixed the order page asking to confirm a capture of the full order amount when a smaller amount was entered. The confirmation now names the amount, and for card payments warns that the rest of the authorization will be released
 + Fixed a partial capture of a card or Klarna payment marking the order as Payment accepted. The order now moves to the new "Partially captured by Mollie" status, which can be mapped in Advanced Settings, and its payment shows the amount actually captured
++ Restored the "Skip this status" choice in the Advanced Settings order status mapping (all statuses except Awaiting, Open, Authorized and Paid, which orders are created in), so the module can again leave the order status unchanged for a Mollie payment status
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
