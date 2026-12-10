@@ -14,6 +14,7 @@
 + Improved back office permission handling for order actions
 + Improved protection of API credentials in the back office
 + Improved back office permission handling for the module's pages
++ Fixed the payment fee VAT using the shop's default country rate instead of the customer's address, so customers in other countries were charged the wrong VAT on the fee
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
