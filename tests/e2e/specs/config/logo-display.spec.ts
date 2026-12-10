@@ -12,6 +12,8 @@ import {
   getGlobalConfig,
   methodImages,
   restoreGlobalConfig,
+  isMethodEnabled,
+  setMethodConfig,
 } from '../../helpers/config';
 import { skipIfDisconnected } from '../../helpers/module-state';
 
@@ -51,6 +53,12 @@ test.afterAll(() => {
  */
 test('in3 carries Mollie\'s image set once it has been saved through the BO form', async ({ page }) => {
   test.setTimeout(120_000);
+
+  // Save stays disabled until the form changes, so in3 starts switched off:
+  // enabling it is then a real change to save.
+  if (isMethodEnabled(IN3.id)) {
+    setMethodConfig(IN3.id, { enabled: false });
+  }
 
   const methods = new PaymentMethodsPage(page);
   await methods.goto();
