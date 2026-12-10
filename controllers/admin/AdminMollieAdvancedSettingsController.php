@@ -20,6 +20,7 @@ use Mollie\Service\ExpressComponent\ExpressApplePayDomainFileService;
 use Mollie\Service\ExpressComponent\ExpressComponentAvailabilityService;
 use Mollie\Service\MolCarrierInformationService;
 use Mollie\Service\MultistoreSettingsContextGuard;
+use Mollie\Verification\Employee\DeniesAjaxWithoutTabRight;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -27,7 +28,17 @@ if (!defined('_PS_VERSION_')) {
 
 class AdminMollieAdvancedSettingsController extends ModuleAdminController
 {
+    use DeniesAjaxWithoutTabRight;
+
     const FILE_NAME = 'AdminMollieAdvancedSettingsController';
+
+    // Orders are created in these statuses, so "Skip this status" (0) would make order creation fail.
+    const STATUSES_WITHOUT_SKIP = [
+        Config::MOLLIE_STATUS_AWAITING,
+        Config::MOLLIE_STATUS_OPEN,
+        Config::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED,
+        Config::MOLLIE_STATUS_PAID,
+    ];
 
     /** @var Mollie */
     public $module;
@@ -177,6 +188,7 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             'molliePaymentStatus' => $this->module->l('Mollie Payment Status', self::FILE_NAME),
             'prestashopOrderStatus' => $this->module->l('PrestaShop order status', self::FILE_NAME),
             'selectStatus' => $this->module->l('Select status', self::FILE_NAME),
+            'skipThisStatus' => $this->module->l('Skip this status', self::FILE_NAME),
             'emailStatusInfo' => $this->module->l('If enabled, customers will receive an email when the order status changes', self::FILE_NAME),
             'sendEmailOnStatus' => $this->module->l('Send email on status', self::FILE_NAME),
             'saving' => $this->module->l('Saving...', self::FILE_NAME),
@@ -194,6 +206,12 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
         }
 
         $action = $this->tools->getValue('action');
+
+        $requiredRight = 'saveSettings' === $action ? 'edit' : 'view';
+
+        if ($this->denyAjaxWithoutTabRight($requiredRight, 'AdminMollieAdvancedSettings')) {
+            return;
+        }
 
         if ('saveSettings' === $action && !$this->multistoreSettingsContextGuard->canEditSettings()) {
             $this->ajaxRender(json_encode([
@@ -475,6 +493,7 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             Config::MOLLIE_STATUS_OPEN => $this->module->l('Open', self::FILE_NAME),
             Config::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED => $this->module->l('Authorized', self::FILE_NAME),
             Config::MOLLIE_STATUS_PAID => $this->module->l('Paid', self::FILE_NAME),
+            Config::MOLLIE_STATUS_PARTIALLY_CAPTURED => $this->module->l('Partially captured', self::FILE_NAME),
             Config::MOLLIE_STATUS_COMPLETED => $this->module->l('Completed', self::FILE_NAME),
             Config::MOLLIE_STATUS_CANCELED => $this->module->l('Canceled', self::FILE_NAME),
             Config::MOLLIE_STATUS_EXPIRED => $this->module->l('Expired', self::FILE_NAME),
@@ -490,6 +509,7 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
                 'mollieStatus' => $name,
                 'prestashopStatus' => (string) $prestashopStatusId,
                 'configKey' => $key,
+                'allowSkip' => !in_array($key, self::STATUSES_WITHOUT_SKIP, true),
             ];
         }
 
@@ -508,8 +528,12 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
 
             $statusId = (int) $mapping['prestashopStatus'];
 
-            // Unmapped and already stored values are accepted as before, so an old mapping to a deleted state does not block every save.
-            if ($statusId === 0 || $statusId === (int) $this->configuration->get($mapping['configKey'])) {
+            // Already stored values are accepted as before, so an old mapping to a deleted state does not block every save.
+            if ($statusId === (int) $this->configuration->get($mapping['configKey'])) {
+                continue;
+            }
+
+            if ($statusId === 0 && !in_array($mapping['configKey'], self::STATUSES_WITHOUT_SKIP, true)) {
                 continue;
             }
 

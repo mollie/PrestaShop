@@ -40,16 +40,21 @@ use Mollie\Service\SegmentOrderStatusHandler;
 use Mollie\Service\ShipService;
 use Mollie\ServiceProvider\LeagueServiceContainerProvider;
 use Mollie\Subscription\Config\Config as SubscriptionConfig;
+use Mollie\Subscription\Exception\CouldNotProvideSubscriptionRenewalSummary;
+use Mollie\Subscription\Exception\ExceptionCode as SubscriptionExceptionCode;
 use Mollie\Subscription\Handler\CustomerAddressUpdateHandler;
+use Mollie\Subscription\Handler\SubscriptionPaymentOptionsHandler;
 use Mollie\Subscription\Handler\UpdateSubscriptionCarrierHandler;
 use Mollie\Subscription\Install\AttributeInstaller;
 use Mollie\Subscription\Install\DatabaseTableInstaller;
 use Mollie\Subscription\Install\HookInstaller;
 use Mollie\Subscription\Install\Installer;
 use Mollie\Subscription\Provider\SubscriptionProductProvider;
+use Mollie\Subscription\Provider\SubscriptionRenewalSummaryProvider;
 use Mollie\Subscription\Repository\LanguageRepository as LanguageAdapter;
 use Mollie\Subscription\Repository\RecurringOrderRepositoryInterface;
 use Mollie\Subscription\Validator\CanProductBeAddedToCartValidator;
+use Mollie\Subscription\Validator\SubscriptionOrderValidator;
 use Mollie\Utility\ExceptionUtility;
 use Mollie\Utility\LocaleUtility;
 use Mollie\Utility\TabTranslationUtility;
@@ -96,8 +101,6 @@ class Mollie extends PaymentModule
     const ADMIN_MOLLIE_PAYMENT_METHODS_CONTROLLER = 'AdminMolliePaymentMethods';
     const ADMIN_MOLLIE_SUBSCRIPTION_ORDERS_PARENT_CONTROLLER = 'AdminMollieSubscriptionOrdersParent';
     const ADMIN_MOLLIE_SUBSCRIPTION_ORDERS_CONTROLLER = 'AdminMollieSubscriptionOrders';
-    const ADMIN_MOLLIE_SUBSCRIPTION_FAQ_PARENT_CONTROLLER = 'AdminMollieSubscriptionFAQParent';
-    const ADMIN_MOLLIE_SUBSCRIPTION_FAQ_CONTROLLER = 'AdminMollieSubscriptionFAQ';
 
     const ADMIN_MOLLIE_LOGS_CONTROLLER = 'AdminMollieLogs';
 
@@ -410,9 +413,11 @@ class Mollie extends PaymentModule
         $this->context->controller->registerJavascript(
             'mollie_iframe_js',
             'https://js.mollie.com/v1/mollie.js',
-            ['server' => 'remote', 'position' => 'bottom', 'priority' => 150]
+            ['server' => 'remote', 'position' => 'bottom', 'priority' => 150, 'attributes' => 'async']
         );
-        $this->context->controller->addJS("{$this->_path}views/js/front/mollie_iframe.js");
+        // Registered before the SDK tags, so it also sees an SDK script that fails early.
+        $this->registerVersionedScript('mollie-sdk-wait', 'views/js/front/mollie_sdk_wait.js');
+        $this->registerVersionedScript('mollie-card-fields', 'views/js/front/mollie_card_fields.js');
         $this->context->controller->addJS("{$this->_path}views/js/front/mollie_single_click.js");
         $this->context->controller->addJS("{$this->_path}views/js/front/bancontact/qr_code.js");
         $this->context->controller->addCSS($this->getPathUri() . 'views/css/front/bancontact_qr_code.css');
@@ -449,15 +454,15 @@ class Mollie extends PaymentModule
     }
 
     /**
-     * Mollie.js v2 is loaded in compatibility mode (`Mollie2`) because the card iframe above
-     * already owns the v1 `Mollie` global on this page.
+     * Mollie.js v2 is loaded in compatibility mode, which always exposes it as `Mollie2`, so the
+     * v1 `Mollie` global of the card iframe above is kept whichever async tag runs first.
      */
     private function registerExpressComponentAssets(): void
     {
         $this->context->controller->registerJavascript(
             'mollie_js_v2',
             Config::MOLLIE_JS_V2_URL,
-            ['server' => 'remote', 'position' => 'bottom', 'priority' => 151]
+            ['server' => 'remote', 'position' => 'bottom', 'priority' => 151, 'attributes' => 'async']
         );
         $this->registerVersionedScript('mollie-express-component', 'views/js/front/expressComponent/expressComponent.js', 160);
         $this->context->controller->addCSS($this->getPathUri() . 'views/css/front/express_component.css');
@@ -484,6 +489,84 @@ class Mollie extends PaymentModule
             return '';
         }
 
+        return $this->renderSubscriptionRenewal($this->context->cart) . $this->renderExpressComponent();
+    }
+
+    /**
+     * The renewal amount, frequency and start date of a subscription cart, or a warning when the
+     * subscription carrier cannot deliver to its address. Empty for any other cart.
+     */
+    private function addSubscriptionRenewalScript(): void
+    {
+        /** @var SubscriptionOrderValidator $subscriptionOrderValidator */
+        $subscriptionOrderValidator = $this->getService(SubscriptionOrderValidator::class);
+
+        if (!$subscriptionOrderValidator->validate($this->context->cart)) {
+            return;
+        }
+
+        Media::addJsDef([
+            'mollieSubscriptionRenewalUrl' => $this->context->link->getModuleLink('mollie', 'ajax', ['action' => 'getSubscriptionRenewal']),
+        ]);
+        $this->registerVersionedScript('mollie-subscription-renewal', 'views/js/front/subscription/subscriptionRenewal.js');
+    }
+
+    public function renderSubscriptionRenewal(Cart $cart): string
+    {
+        /** @var SubscriptionOrderValidator $subscriptionOrderValidator */
+        $subscriptionOrderValidator = $this->getService(SubscriptionOrderValidator::class);
+
+        if (!$subscriptionOrderValidator->validate($cart)) {
+            return '';
+        }
+
+        /** @var SubscriptionRenewalSummaryProvider $renewalSummaryProvider */
+        $renewalSummaryProvider = $this->getService(SubscriptionRenewalSummaryProvider::class);
+
+        $this->context->smarty->assign([
+            'mollieRenewalProblem' => '',
+            'mollieRenewalInterval' => '',
+        ]);
+
+        try {
+            $renewalSummary = $renewalSummaryProvider->get($cart);
+        } catch (CouldNotProvideSubscriptionRenewalSummary $exception) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->getService(LoggerInterface::class);
+
+            if ($exception->getCode() === SubscriptionExceptionCode::CART_SUBSCRIPTION_CARRIER_CANNOT_DELIVER) {
+                $logger->debug(sprintf('%s - Subscription carrier cannot deliver to the delivery address', self::FILE_NAME), [
+                    'exceptions' => ExceptionUtility::getExceptions($exception),
+                ]);
+                $this->context->smarty->assign('mollieRenewalProblem', 'address');
+
+                return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
+            }
+
+            $logger->error(sprintf('%s - Subscription cannot be priced, check the subscription carrier settings', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($exception),
+            ]);
+            $this->context->smarty->assign('mollieRenewalProblem', 'setup');
+
+            return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
+        }
+
+        if ($renewalSummary) {
+            /** @var ToolsAdapter $tools */
+            $tools = $this->getService(ToolsAdapter::class);
+
+            $this->context->smarty->assign([
+                'mollieRenewalAmount' => $tools->displayPrice($renewalSummary->getAmount(), $this->context->currency),
+                'mollieRenewalInterval' => $renewalSummary->getInterval(),
+                'mollieRenewalStartDate' => $tools->displayDate($renewalSummary->getStartDate()),
+            ]);
+        }
+
+        return $this->display(__FILE__, 'views/templates/hook/subscription_renewal.tpl');
+    }
+
+    private function renderExpressComponent(): string
+    {
         /** @var ExpressComponentAvailabilityService $expressAvailability */
         $expressAvailability = $this->getService(ExpressComponentAvailabilityService::class);
 
@@ -616,6 +699,10 @@ class Mollie extends PaymentModule
             $errorDisplayService->showCookieError('mollie_payment_canceled_error');
         }
 
+        if ($controller instanceof OrderControllerCore) {
+            $this->addSubscriptionRenewalScript();
+        }
+
         if ($controller instanceof ProductControllerCore) {
             $this->context->controller->addJS("{$this->_path}views/js/front/subscription/product.js");
             $this->context->controller->addJqueryPlugin('growl');
@@ -736,6 +823,7 @@ class Mollie extends PaymentModule
                         'transaction_id' => $mollieTransactionId,
                         'resource' => $mollieApiType,
                         'order_id' => $orderId,
+                        'mollie_payment_method' => isset($transaction['method']) ? $transaction['method'] : null,
                         'orderLines' => $order->getProducts(),
                         'trans' => [
                             'processing' => $this->l('Processing...'),
@@ -744,6 +832,8 @@ class Mollie extends PaymentModule
                             'refundPartialConfirm' => $this->l('Are you sure you want to refund %s? This action cannot be undone.'),
                             'refundOrderConfirm' => $this->l('Are you sure you want to refund this order? This action cannot be undone.'),
                             'captureFullOrderConfirm' => $this->l('Are you sure you want to capture the full order amount?'),
+                            'capturePartialConfirm' => $this->l('Are you sure you want to capture %1$s of %2$s?'),
+                            'capturePartialReleaseConfirm' => $this->l('Are you sure you want to capture %1$s of %2$s? The remaining %3$s will be released and can no longer be captured.'),
                             'capturePaymentConfirm' => $this->l('Are you sure you want to capture this payment?'),
                             'cancelFullOrderConfirm' => $this->l('Are you sure you want to cancel the entire order? This action cannot be undone.'),
                             'cancelOrderLineConfirm' => $this->l('Are you sure you want to cancel this order line? This action cannot be undone.'),
@@ -973,6 +1063,7 @@ class Mollie extends PaymentModule
             $shippingAmount = 0.0;
             $shippingRefunded = false;
             $discounts = [];
+            $paymentFee = null;
             if ($mollieApiType === 'payments') {
                 // Refunds were embedded in the payment fetched above, no second round trip
                 $embeddedRefunds = isset($mollieApiResource->_embedded->refunds) && is_array($mollieApiResource->_embedded->refunds)
@@ -1028,6 +1119,15 @@ class Mollie extends PaymentModule
                         'name' => (string) $orderCartRule['name'],
                         'amount' => number_format(-(float) $orderCartRule['value'], 2, '.', ''),
                     ];
+                }
+
+                /** @var MolOrderPaymentFeeRepositoryInterface $molOrderPaymentFeeRepository */
+                $molOrderPaymentFeeRepository = $this->getService(MolOrderPaymentFeeRepositoryInterface::class);
+                /** @var MolOrderPaymentFee|null $molOrderPaymentFee */
+                $molOrderPaymentFee = $molOrderPaymentFeeRepository->findOneBy(['id_order' => (int) $order->id]);
+                $feeTaxIncl = $molOrderPaymentFee ? round((float) $molOrderPaymentFee->fee_tax_incl, 2) : 0.0;
+                if (0.0 !== $feeTaxIncl) {
+                    $paymentFee = number_format($feeTaxIncl, 2, '.', '');
                 }
             }
 
@@ -1106,6 +1206,7 @@ class Mollie extends PaymentModule
                 'hasAnyShipment' => $hasAnyShipment,
                 'shipping_amount' => number_format($shippingAmount, 2, '.', ''),
                 'discounts' => $discounts,
+                'payment_fee' => $paymentFee,
                 'shipping_refunded' => $shippingRefunded,
                 'canShipAny' => $canShipAny,
                 'canCancelAny' => $canCancelAny,
@@ -1129,6 +1230,19 @@ class Mollie extends PaymentModule
     }
 
     /**
+     * PS 8.0+ only, 1.7 does not have this hook.
+     *
+     * @param array{paymentOptions: array<string, array>} $params
+     */
+    public function hookActionPresentPaymentOptions(array $params): void
+    {
+        /** @var SubscriptionPaymentOptionsHandler $subscriptionPaymentOptionsHandler */
+        $subscriptionPaymentOptionsHandler = $this->getService(SubscriptionPaymentOptionsHandler::class);
+
+        $params['paymentOptions'] = $subscriptionPaymentOptionsHandler->handle($params['paymentOptions'], $this->context->cart);
+    }
+
+    /**
      * @param array $params
      *
      * @return array|null
@@ -1139,6 +1253,13 @@ class Mollie extends PaymentModule
     public function hookPaymentOptions($params)
     {
         if (version_compare(_PS_VERSION_, '1.7.0.0', '<')) {
+            return [];
+        }
+
+        /** @var SubscriptionRenewalSummaryProvider $renewalSummaryProvider */
+        $renewalSummaryProvider = $this->getService(SubscriptionRenewalSummaryProvider::class);
+
+        if (!$renewalSummaryProvider->isRenewable($this->context->cart)) {
             return [];
         }
 
@@ -1585,20 +1706,6 @@ class Mollie extends PaymentModule
                 'class_name' => self::ADMIN_MOLLIE_SUBSCRIPTION_ORDERS_CONTROLLER,
                 'parent_class_name' => self::ADMIN_MOLLIE_TAB_CONTROLLER,
             ],
-            // Subscription FAQ - sidebar entry (parent)
-            [
-                'name' => $this->getTabTranslations('Subscription FAQ'),
-                'class_name' => self::ADMIN_MOLLIE_SUBSCRIPTION_FAQ_PARENT_CONTROLLER,
-                'parent_class_name' => self::ADMIN_MOLLIE_CONTROLLER,
-                'module_tab' => true,
-            ],
-            // Subscription FAQ - horizontal tab (child)
-            [
-                'name' => $this->getTabTranslations('Subscription FAQ'),
-                'class_name' => self::ADMIN_MOLLIE_SUBSCRIPTION_FAQ_CONTROLLER,
-                'parent_class_name' => self::ADMIN_MOLLIE_TAB_CONTROLLER,
-                'module_tab' => true,
-            ],
             // Logs - sidebar entry (parent)
             [
                 'name' => $this->getTabTranslations('Logs'),
@@ -1936,6 +2043,13 @@ class Mollie extends PaymentModule
         $molPayment = $molliePaymentRepo->getPaymentBy('cart_id', (string) Cart::getCartIdByOrderId($orderId));
 
         if (\Mollie\Utility\MollieStatusUtility::isPaymentFinished($molPayment['bank_status'])) {
+            return false;
+        }
+
+        /** @var \Mollie\Repository\OrderRepositoryInterface $orderRepository */
+        $orderRepository = $module->getService(\Mollie\Repository\OrderRepositoryInterface::class);
+
+        if ($orderRepository->isCancelledByEmployee((int) $orderId)) {
             return false;
         }
 

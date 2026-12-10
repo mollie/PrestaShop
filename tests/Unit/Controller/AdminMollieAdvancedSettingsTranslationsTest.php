@@ -31,12 +31,16 @@ class AdminMollieAdvancedSettingsTranslationsTest extends TestCase
         'Here the wallet collects the address and shipping choice, so the shopper skips the checkout steps.',
     ];
 
+    const SKIP_STATUS_SOURCES = [
+        'Skip this status',
+    ];
+
     /**
      * @dataProvider provideCatalogs
      */
     public function testOnboardingSwitchStringsAreTranslated(string $locale, array $catalog): void
     {
-        $this->assertTranslated($locale, $catalog, self::SOURCES);
+        $this->assertSourcesTranslated(self::SOURCES, $locale, $catalog);
     }
 
     /**
@@ -44,10 +48,18 @@ class AdminMollieAdvancedSettingsTranslationsTest extends TestCase
      */
     public function testExpressPlacementStringsAreTranslated(string $locale, array $catalog): void
     {
-        $this->assertTranslated($locale, $catalog, self::EXPRESS_PLACEMENT_SOURCES);
+        $this->assertSourcesTranslated(self::EXPRESS_PLACEMENT_SOURCES, $locale, $catalog);
     }
 
-    private function assertTranslated(string $locale, array $catalog, array $sources): void
+    /**
+     * @dataProvider provideCatalogs
+     */
+    public function testSkipStatusOptionIsTranslated(string $locale, array $catalog): void
+    {
+        $this->assertSourcesTranslated(self::SKIP_STATUS_SOURCES, $locale, $catalog);
+    }
+
+    private function assertSourcesTranslated(array $sources, string $locale, array $catalog): void
     {
         foreach ($sources as $source) {
             $key = '<{mollie}prestashop>adminmollieadvancedsettingscontroller_' . md5($source);
