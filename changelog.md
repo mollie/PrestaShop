@@ -9,6 +9,7 @@
 + Fixed "Resend payment link" in the Orders list showing an error page on PrestaShop 9 instead of emailing the customer a new payment link
 + Fixed "Resend payment link" still being offered on orders cancelled in the back office, which emailed the customer a link to pay a cancelled order. Orders cancelled because the payment expired or failed keep the option
 + Fixed the Mollie payment history in the order page and the date in the order emails showing the date without the time on PrestaShop 8
++ Fixed the payment webhook failing on every retry, and the order never being updated, when Mollie reports a payment without a payment method, for example before the shopper picked one on the Mollie payment page
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
