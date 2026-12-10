@@ -193,7 +193,7 @@ class PaymentFeeProviderTest extends TestCase
         $this->taxCalculator->method('addTaxes')->willReturnArgument(0);
         $this->taxCalculator->method('removeTaxes')->willReturnArgument(0);
         $this->taxCalculator->method('getTotalRate')->willReturn(0);
-        $this->taxCalculatorProvider->method('getTaxCalculator')->willReturn($this->taxCalculator);
+        $this->taxCalculatorProvider->method('getCartTaxCalculator')->willReturn($this->taxCalculator);
         $this->context->method('getComputingPrecision')->willReturn(2);
 
         $paymentFeeProvider = new PaymentFeeProvider(

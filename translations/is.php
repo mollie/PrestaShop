@@ -1019,3 +1019,7 @@ $_MODULE['<{mollie}prestashop>subscriptiongriddefinitionfactory_0eede552438475bd
 $_MODULE['<{mollie}prestashop>refundservice_985c2e64f17adf41c26526f9847969a5'] = 'Samsvarandi endurgreiðsla var rétt í þessu afgreidd fyrir þessa greiðslu. Bíddu í mínútu og reyndu aftur.';
 $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] = 'Villa kom upp við afgreiðslu endurgreiðslunnar.';
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Heimilisfangið fannst ekki. Reyndu aftur. CartId %s';
+$_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Lykill er vistaður. Sláðu inn nýjan lykil til að skipta honum út.';
+$_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Árekstur auðlinda';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Ertu viss um að þú viljir innheimta %1$s af %2$s?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Ertu viss um að þú viljir innheimta %1$s af %2$s? Eftirstöðvarnar, %3$s, verða losaðar og ekki verður lengur hægt að innheimta þær.';
