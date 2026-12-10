@@ -411,6 +411,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Nepodarilo sa vytvoriť e-mail s druhou šancou – chyba API';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Nepodarilo sa odoslať e-mail s druhou šancou! Objednávka je už zaplatená!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'E-mail s druhou šancou bol úspešne odoslaný!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Táto objednávka bola zrušená v obchode, preto nebol odoslaný odkaz na platbu.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Nepodarilo sa odoslať e-mail s druhou šancou! Objednávka je už zaplatená alebo vypršala!';
 $_MODULE['<{mollie}prestashop>mailservice_ed13b3693357ebed3751cb71cb639e65'] = 'Žiadny prepravca';
 $_MODULE['<{mollie}prestashop>mailservice_fca7e8d1c86db11246e429e40aa10c81'] = 'Nový poukaz pre vašu objednávku %s';
@@ -545,6 +546,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Min. suma objednávky';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Max. suma objednávky';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Pridajte \"(payment_fee)\" v prekladoch e-mailov, aby sa zobrazilo vo vašej e-mailovej šablóne.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Sumy poplatkov sú v predvolenej mene obchodu (%s). Zákazníkom, ktorí platia v inej mene, sa účtuje prepočítaná suma.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Obmedzenia objednávok';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Uložiť';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Ukladanie...';
@@ -719,6 +721,8 @@ $_MODULE['<{mollie}prestashop>return_df0a9d9ea4e1dc6edd2b9a10607daa4c'] = 'Vaša
 $_MODULE['<{mollie}prestashop>return_b4199bc53810851932428ef00f9042b1'] = 'Nemáte oprávnenie na zobrazenie tejto stránky.';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Doprava';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Vrátenie peňazí je dostupné po odoslaní objednávky (úplnom alebo čiastočnom).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Vrátenie peňazí je dostupné po zachytení platby.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Poplatok za platbu';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Množstvo na vrátenie peňazí';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Množstvo na odoslanie';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Množstvo na zrušenie';
