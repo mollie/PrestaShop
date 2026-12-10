@@ -28,6 +28,8 @@
 + The payment step now shows how much a subscription will charge on each renewal, how often and from which date, delivery included, so shoppers know the recurring amount before they pay. When the subscription carrier cannot deliver to the shopper's address, checkout says so and Mollie payment methods are not offered, instead of taking a payment for a subscription that could never be created
 + Fixed the back office Orders page taking minutes to load on PrestaShop 1.7.7 and later for shops with a large order history and only a few Mollie payments, and listing an order twice when its cart had more than one Mollie payment
 + Fixed the checkout staying unresponsive for several seconds after the page appeared, for example ignoring a carrier change, while the Mollie card and Express Component scripts were loading
++ Express checkout (beta) can now show on the cart page and at the start of checkout, where the wallet collects the shopper's email, addresses and carrier, so a visitor can pay without filling in the checkout. New installs show it everywhere, shops that upgrade keep it on the payment step only and can turn on the new places in Advanced Settings
++ Express checkout now follows the module limits set in Payment > Preferences (currencies, countries, customer groups and carriers)
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5
