@@ -203,6 +203,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Expiré';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Remboursé';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Partiellement remboursé';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Partiellement capturé';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Expédition';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Rétrofacturation';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a206428462686af481cb072b8db11784'] = 'Autorisé';
@@ -280,6 +281,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Montant minimum de commande';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Montant maximum de commande';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Ajoutez \"(payment_fee)\" dans les traductions d\'e-mail pour l\'afficher dans votre modèle d\'e-mail.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Les montants des frais sont exprimés dans la devise par défaut de la boutique (%s). Les clients qui paient dans une autre devise sont facturés du montant converti.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Restrictions de commande';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Enregistrer';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Enregistrement...';
@@ -527,6 +529,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Ouvert';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'En attente';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Partiellement remboursé';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Partiellement capturé';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Rétrofacturation';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Frais à payer';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Expédition';
@@ -537,6 +540,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Échec à la création du courriel de la deuxième chance - erreur API !';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Le courriel de la deuxième chance n\'a pas été envoyée! La commande a déjà été payée!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Le courrier de la deuxième chance a bien été envoyé!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Cette commande a été annulée dans la boutique, aucun lien de paiement n\'a donc été envoyé.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Le courriel de la deuxième chance n\'a pas été envoyée! La commande a déjà été payée, ou elle est expirée!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Remboursement partiel de %s %s traité avec succès.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Remboursement partiel traité avec succès.';
@@ -642,6 +646,8 @@ $_MODULE['<{mollie}prestashop>order_info_0e22fe7d45f8e5632a4abf369b24e29c'] = 'A
 $_MODULE['<{mollie}prestashop>order_info_cc61945cbbf46721a053467c395c666f'] = 'Remboursé';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Expédition';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Le remboursement est disponible une fois la commande expédiée (totalement ou partiellement).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Le remboursement est disponible une fois le paiement capturé.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Frais à payer';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Quantité à rembourser';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Quantité à expédier';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Quantité à annuler';
@@ -703,3 +709,5 @@ $_MODULE['<{mollie}prestashop>mollie_643562a9ae7099c8aabfdc93478db117'] = 'En co
 $_MODULE['<{mollie}prestashop>payment_history_1571756d5a655fafc2ece57e3f28a54e'] = '%s événements';
 $_MODULE['<{mollie}prestashop>mollie_76f0ed934de85cc7131910b32ede7714'] = 'Remboursement';
 $_MODULE['<{mollie}prestashop>payment_history_0a8bd13aeb647d6e626d5e6090bf199a'] = '1 événement';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Êtes-vous sûr de vouloir capturer %1$s sur %2$s ?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Êtes-vous sûr de vouloir capturer %1$s sur %2$s ? Les %3$s restants seront libérés et ne pourront plus être capturés.';

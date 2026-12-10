@@ -21,6 +21,7 @@ use Mollie\Logger\LoggerInterface;
 use Mollie\Service\MolCarrierInformationService;
 use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Utility\ExceptionUtility;
+use Mollie\Verification\Employee\DeniesAjaxWithoutTabRight;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -28,6 +29,8 @@ if (!defined('_PS_VERSION_')) {
 
 class AdminMollieAdvancedSettingsController extends ModuleAdminController
 {
+    use DeniesAjaxWithoutTabRight;
+
     const FILE_NAME = 'AdminMollieAdvancedSettingsController';
 
     // Orders are created in these statuses, so "Skip this status" (0) would make order creation fail.
@@ -200,6 +203,12 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
         }
 
         $action = $this->tools->getValue('action');
+
+        $requiredRight = 'saveSettings' === $action ? 'edit' : 'view';
+
+        if ($this->denyAjaxWithoutTabRight($requiredRight, 'AdminMollieAdvancedSettings')) {
+            return;
+        }
 
         if ('saveSettings' === $action && !$this->multistoreSettingsContextGuard->canEditSettings()) {
             $this->ajaxRender(json_encode([
@@ -470,6 +479,7 @@ class AdminMollieAdvancedSettingsController extends ModuleAdminController
             Config::MOLLIE_STATUS_OPEN => $this->module->l('Open', self::FILE_NAME),
             Config::MOLLIE_AUTHORIZABLE_PAYMENT_STATUS_AUTHORIZED => $this->module->l('Authorized', self::FILE_NAME),
             Config::MOLLIE_STATUS_PAID => $this->module->l('Paid', self::FILE_NAME),
+            Config::MOLLIE_STATUS_PARTIALLY_CAPTURED => $this->module->l('Partially captured', self::FILE_NAME),
             Config::MOLLIE_STATUS_COMPLETED => $this->module->l('Completed', self::FILE_NAME),
             Config::MOLLIE_STATUS_CANCELED => $this->module->l('Canceled', self::FILE_NAME),
             Config::MOLLIE_STATUS_EXPIRED => $this->module->l('Expired', self::FILE_NAME),

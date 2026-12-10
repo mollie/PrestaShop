@@ -203,6 +203,7 @@ $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_0e22fe7d45f8
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_24fe48030f7d3097d5882535b04c3fa8'] = 'Udløbet';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_cc61945cbbf46721a053467c395c666f'] = 'Refunderet';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_9f004157e4c148dac71da3ae5906351f'] = 'Delvist refunderet';
+$_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ddddc7b485139bf49ce650db7283b3b2'] = 'Delvist indfanget';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Forsendelse';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a7b2273fe3a1293885769855e2f3e6ba'] = 'Tilbageførsel';
 $_MODULE['<{mollie}prestashop>adminmollieadvancedsettingscontroller_a206428462686af481cb072b8db11784'] = 'Autoriseret';
@@ -280,6 +281,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_dcd700acd4c672
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_538566013720550a531fbbf3a1b420ad'] = 'Min. ordrebeløb';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_56a9d0bdafae909817588f9c58de83a0'] = 'Maks. ordrebeløb';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a11219319fe9b07e73866d600ad2e3ce'] = 'Tilføj \"(payment_fee)\" i e-mailoversættelser for at vise det i din e-mailskabelon.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_0284429f7030b4a9f77451dd57936e07'] = 'Gebyrbeløb er i butikkens standardvaluta (%s). Kunder, der betaler i en anden valuta, opkræves det omregnede beløb.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_a64602905a89a4a1621e416286a8b3e8'] = 'Ordrebegrænsninger';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_c9cc8cce247e49bae79f15173ce97354'] = 'Gem';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_575f5f86d2c7ea113c6710c1037c4465'] = 'Gemmer...';
@@ -527,6 +529,7 @@ $_MODULE['<{mollie}prestashop>languageservice_cc61945cbbf46721a053467c395c666f']
 $_MODULE['<{mollie}prestashop>languageservice_c3bf447eabe632720a3aa1a7ce401274'] = 'Åben';
 $_MODULE['<{mollie}prestashop>languageservice_c7bece6685d4556fcb8dfdcd72d720f5'] = 'Afventer';
 $_MODULE['<{mollie}prestashop>languageservice_9f004157e4c148dac71da3ae5906351f'] = 'Delvist refunderet';
+$_MODULE['<{mollie}prestashop>languageservice_ddddc7b485139bf49ce650db7283b3b2'] = 'Delvist indfanget';
 $_MODULE['<{mollie}prestashop>languageservice_a7b2273fe3a1293885769855e2f3e6ba'] = 'Tilbageførsel';
 $_MODULE['<{mollie}prestashop>languageservice_020c2091aec3019d02193cef080bcf97'] = 'Betalingsgebyr';
 $_MODULE['<{mollie}prestashop>languageservice_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Forsendelse';
@@ -537,6 +540,7 @@ $_MODULE['<{mollie}prestashop>molliepaymentmailservice_4c35c2333b8091a076a4c2d1d
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_0c278e7f327f2058a1b759691f838de2'] = 'Det mislykkedes at oprette anden chance e-mail - API-fejl';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_f8347b8a83efc618a7d74089a58a351d'] = 'Det mislykkedes at sende anden chance e-mail! Ordren er allerede betalt!';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_21ca2c7b403a7963dc174b3892a10bc7'] = 'Anden chance e-mail blev sendt!';
+$_MODULE['<{mollie}prestashop>molliepaymentmailservice_b436756dd7346589c6aa6565ea50c99b'] = 'Denne ordre blev annulleret i butikken, så der blev ikke sendt et betalingslink.';
 $_MODULE['<{mollie}prestashop>molliepaymentmailservice_7d4e9f222469e74d17fde11ca66e587e'] = 'Det mislykkedes at sende anden chance e-mail! Ordren er allerede betalt eller udløbet!';
 $_MODULE['<{mollie}prestashop>refundservice_cb192d9df57e720af086f9e138b10e54'] = 'Delvis refusion af %s %s behandlet.';
 $_MODULE['<{mollie}prestashop>refundservice_d9b1f2daeb21d645eec87a60a8667212'] = 'Delvis refusion behandlet.';
@@ -642,6 +646,8 @@ $_MODULE['<{mollie}prestashop>order_info_0e22fe7d45f8e5632a4abf369b24e29c'] = 'A
 $_MODULE['<{mollie}prestashop>order_info_cc61945cbbf46721a053467c395c666f'] = 'Refunderet';
 $_MODULE['<{mollie}prestashop>order_info_ea9cf7e47ff33b2be14e6dd07cbcefc6'] = 'Forsendelse';
 $_MODULE['<{mollie}prestashop>order_info_deb1f82e928b7555f4630a0f358cdfcb'] = 'Refundering er tilgængelig, efter at ordren er blevet afsendt (helt eller delvist).';
+$_MODULE['<{mollie}prestashop>order_info_2e44c77892be130d9a1552039e4e38a5'] = 'Refundering er tilgængelig, efter at betalingen er blevet registreret.';
+$_MODULE['<{mollie}prestashop>order_info_020c2091aec3019d02193cef080bcf97'] = 'Betalingsgebyr';
 $_MODULE['<{mollie}prestashop>modal_refund_ee095b00f8c055edf94c8d723aa390c1'] = 'Antal til refundering';
 $_MODULE['<{mollie}prestashop>modal_ship_03a1c16d4054ebcf6ff88e19a612ae80'] = 'Antal til forsendelse';
 $_MODULE['<{mollie}prestashop>modal_cancel_292f3463c1b27f10ce0cca5122e3d732'] = 'Antal til annullering';
@@ -703,3 +709,5 @@ $_MODULE['<{mollie}prestashop>mollie_643562a9ae7099c8aabfdc93478db117'] = 'Behan
 $_MODULE['<{mollie}prestashop>payment_history_1571756d5a655fafc2ece57e3f28a54e'] = '%s hændelser';
 $_MODULE['<{mollie}prestashop>mollie_76f0ed934de85cc7131910b32ede7714'] = 'Refundering';
 $_MODULE['<{mollie}prestashop>payment_history_0a8bd13aeb647d6e626d5e6090bf199a'] = '1 hændelse';
+$_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Er du sikker på, at du vil registrere %1$s af %2$s?';
+$_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Er du sikker på, at du vil registrere %1$s af %2$s? De resterende %3$s frigives og kan ikke længere registreres.';

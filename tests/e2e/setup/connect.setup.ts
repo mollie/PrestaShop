@@ -1,7 +1,9 @@
 import { test as setup, expect } from '@playwright/test';
 import { AuthorizationPage } from '../pages/admin/authorization-page';
 import { hasApiKeyConfigured } from '../helpers/config';
-import { envTestApiKey } from '../helpers/mollie-key';
+import { envTestApiKey, NO_RECORDING } from '../helpers/mollie-key';
+
+setup.use(NO_RECORDING);
 
 /**
  * Connects the module's test API key, so no later project has to discover for
@@ -29,10 +31,7 @@ setup('connect the Mollie test API key', async ({ page }) => {
 
   const auth = new AuthorizationPage(page);
   await auth.goto();
-  await auth.connect(apiKey!, 'test');
-  await expect
-    .poll(() => auth.isConnected(), { timeout: 15_000 })
-    .toBe(true);
+  await auth.connectAndWaitForConnected(apiKey!, 'test');
 
   // The UI reporting success is not the same as the key being stored — the
   // rest of the suite reads it straight out of ps_configuration.
