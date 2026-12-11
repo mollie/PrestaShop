@@ -19,6 +19,7 @@ export interface MollieAuthTranslations {
   testApiKey: string;
   liveApiKey: string;
   apiKeyPlaceholder: string;
+  apiKeySavedPlaceholder: string;
   apiKeyDescription: string;
   connect: string;
   connecting: string;
@@ -152,6 +153,7 @@ export interface MolliePaymentMethodsTranslations {
   minOrderAmount: string;
   maxOrderAmount: string;
   paymentFeeEmailHelp: string;
+  paymentFeeCurrencyHelp: string;
 
   // Order Restrictions
   orderRestrictions: string;
@@ -159,6 +161,9 @@ export interface MolliePaymentMethodsTranslations {
   // Actions
   save: string;
   saving: string;
+  discard: string;
+  methodUnsavedChanges: string;
+  allChangesSaved: string;
   loadingMethods: string;
   loadingError: string;
   saveSettings: string;
@@ -261,6 +266,10 @@ export interface MollieAdvancedSettingsTranslations {
   expressCheckoutEnable: string;
   expressCheckoutInfo: string;
   expressCheckoutLiveOnly: string;
+  expressPlacementCart: string;
+  expressPlacementCheckout: string;
+  expressPlacementPayment: string;
+  expressPlacementCollectInfo: string;
   orderStatusMapping: string;
   orderStatusEmails: string;
   statusMappingSummary: string;
@@ -313,6 +322,7 @@ export interface MollieAdvancedSettingsTranslations {
   molliePaymentStatus: string;
   prestashopOrderStatus: string;
   selectStatus: string;
+  skipThisStatus: string;
   emailStatusInfo: string;
   sendEmailOnStatus: string;
   saving: string;
@@ -320,6 +330,11 @@ export interface MollieAdvancedSettingsTranslations {
   loadError: string;
   multistoreRestrictedTitle: string;
   multistoreRestrictedMessage: string;
+  unsavedChanges: string;
+  allChangesSaved: string;
+  discard: string;
+  oneSettingChanged: string;
+  settingsChanged: string;
 }
 
 // Extend global Window interface

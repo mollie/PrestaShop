@@ -12,6 +12,7 @@
 
 namespace Mollie\Adapter;
 
+use Cart;
 use Configuration as PrestashopConfiguration;
 use Context as PrestashopContext;
 
@@ -39,6 +40,11 @@ class Context
         }
 
         return (string) PrestashopContext::getContext()->currency->iso_code;
+    }
+
+    public function convertFromDefaultCurrency(float $amount): float
+    {
+        return (float) \Tools::convertPrice($amount);
     }
 
     public function getCustomerId(): int
@@ -118,6 +124,12 @@ class Context
     public function getInvoiceAddressId(): int
     {
         return (int) PrestashopContext::getContext()->cart->id_address_invoice;
+    }
+
+    public function getCart(): ?Cart
+    {
+        /* @phpstan-ignore-next-line */
+        return PrestashopContext::getContext()->cart ?: null;
     }
 
     public function getCountryId(): int

@@ -12,6 +12,7 @@
 
 namespace Mollie\Tests\Unit\Provider;
 
+use Cart;
 use Mollie;
 use Mollie\Adapter\Context;
 use Mollie\Config\Config;
@@ -50,11 +51,17 @@ class PaymentFeeProviderTest extends TestCase
     /** @var TaxCalculatorProvider */
     private $taxCalculatorProvider;
 
+    /** @var float */
+    private $conversionRate = 1.0;
+
     public function setUp()
     {
         parent::setUp();
 
         $this->context = $this->createMock(Context::class);
+        $this->context->method('convertFromDefaultCurrency')->willReturnCallback(function (float $amount) {
+            return $amount * $this->conversionRate;
+        });
         $this->molPaymentMethod = $this->createMock(MolPaymentMethod::class);
         $this->taxCalculator = $this->createMock(TaxCalculator::class);
 
@@ -77,17 +84,11 @@ class PaymentFeeProviderTest extends TestCase
         $this->taxCalculator->method('addTaxes')->willReturn(11.0);
         $this->taxCalculator->method('getTotalRate')->willReturn(10);
 
-        $this->taxCalculatorProvider->method('getTaxCalculator')->willReturn($this->taxCalculator);
+        $this->taxCalculatorProvider->method('getCartTaxCalculator')->willReturn($this->taxCalculator);
 
         $this->context->method('getComputingPrecision')->willReturn(2);
 
-        $paymentFeeProvider = new PaymentFeeProvider(
-            $this->context,
-            $this->moduleFactory,
-            $this->paymentFeeValidator,
-            $this->logger,
-            $this->taxCalculatorProvider
-        );
+        $paymentFeeProvider = $this->createProvider();
 
         $result = $paymentFeeProvider->getPaymentFee($this->molPaymentMethod, 10);
 
@@ -108,17 +109,11 @@ class PaymentFeeProviderTest extends TestCase
         $this->taxCalculator->method('removeTaxes')->willReturn(0.9);
         $this->taxCalculator->method('getTotalRate')->willReturn(10);
 
-        $this->taxCalculatorProvider->method('getTaxCalculator')->willReturn($this->taxCalculator);
+        $this->taxCalculatorProvider->method('getCartTaxCalculator')->willReturn($this->taxCalculator);
 
         $this->context->method('getComputingPrecision')->willReturn(2);
 
-        $paymentFeeProvider = new PaymentFeeProvider(
-            $this->context,
-            $this->moduleFactory,
-            $this->paymentFeeValidator,
-            $this->logger,
-            $this->taxCalculatorProvider
-        );
+        $paymentFeeProvider = $this->createProvider();
 
         $result = $paymentFeeProvider->getPaymentFee($this->molPaymentMethod, 10);
 
@@ -140,17 +135,11 @@ class PaymentFeeProviderTest extends TestCase
         $this->taxCalculator->method('removeTaxes')->willReturn(10.8);
         $this->taxCalculator->method('getTotalRate')->willReturn(10);
 
-        $this->taxCalculatorProvider->method('getTaxCalculator')->willReturn($this->taxCalculator);
+        $this->taxCalculatorProvider->method('getCartTaxCalculator')->willReturn($this->taxCalculator);
 
         $this->context->method('getComputingPrecision')->willReturn(2);
 
-        $paymentFeeProvider = new PaymentFeeProvider(
-            $this->context,
-            $this->moduleFactory,
-            $this->paymentFeeValidator,
-            $this->logger,
-            $this->taxCalculatorProvider
-        );
+        $paymentFeeProvider = $this->createProvider();
 
         $result = $paymentFeeProvider->getPaymentFee($this->molPaymentMethod, 10);
 
@@ -168,8 +157,43 @@ class PaymentFeeProviderTest extends TestCase
         $this->molPaymentMethod->surcharge_fixed_amount_tax_excl = 0;
         $this->molPaymentMethod->tax_rules_group_id = 0;
 
-        $this->taxCalculatorProvider->method('getTaxCalculator')->willReturn($this->taxCalculator);
+        $this->taxCalculatorProvider->method('getCartTaxCalculator')->willReturn($this->taxCalculator);
 
+        $this->context->method('getComputingPrecision')->willReturn(2);
+
+        $paymentFeeProvider = $this->createProvider();
+
+        $result = $paymentFeeProvider->getPaymentFee($this->molPaymentMethod, 10);
+
+        $this->assertEquals(0.0, $result->getPaymentFeeTaxIncl());
+        $this->assertEquals(0.0, $result->getPaymentFeeTaxExcl());
+        $this->assertEquals(0.0, $result->getTaxRate());
+        $this->assertEquals(false, $result->isActive());
+    }
+
+    /**
+     * @dataProvider feeAmountsInCartCurrencyProvider
+     */
+    public function testItConvertsFeeAmountsToCartCurrency(
+        int $feeType,
+        float $percentage,
+        float $limit,
+        float $fixedFee,
+        float $conversionRate,
+        float $cartTotal,
+        float $expectedFee
+    ): void {
+        $this->molPaymentMethod->surcharge = $feeType;
+        $this->molPaymentMethod->surcharge_percentage = $percentage;
+        $this->molPaymentMethod->surcharge_limit = $limit;
+        $this->molPaymentMethod->surcharge_fixed_amount_tax_excl = $fixedFee;
+        $this->molPaymentMethod->tax_rules_group_id = 0;
+        $this->conversionRate = $conversionRate;
+
+        $this->taxCalculator->method('addTaxes')->willReturnArgument(0);
+        $this->taxCalculator->method('removeTaxes')->willReturnArgument(0);
+        $this->taxCalculator->method('getTotalRate')->willReturn(0);
+        $this->taxCalculatorProvider->method('getCartTaxCalculator')->willReturn($this->taxCalculator);
         $this->context->method('getComputingPrecision')->willReturn(2);
 
         $paymentFeeProvider = new PaymentFeeProvider(
@@ -180,12 +204,18 @@ class PaymentFeeProviderTest extends TestCase
             $this->taxCalculatorProvider
         );
 
-        $result = $paymentFeeProvider->getPaymentFee($this->molPaymentMethod, 10);
+        $result = $paymentFeeProvider->getPaymentFee($this->molPaymentMethod, $cartTotal);
 
-        $this->assertEquals(0.0, $result->getPaymentFeeTaxIncl());
-        $this->assertEquals(0.0, $result->getPaymentFeeTaxExcl());
-        $this->assertEquals(0.0, $result->getTaxRate());
-        $this->assertEquals(false, $result->isActive());
+        $this->assertEquals($expectedFee, $result->getPaymentFeeTaxIncl());
+    }
+
+    public function feeAmountsInCartCurrencyProvider(): array
+    {
+        return [
+            'fixed fee' => [Config::FEE_FIXED_FEE, 0, 0, 10, 0.834578, 19.15, 8.35],
+            'fixed part of combined fee' => [Config::FEE_FIXED_FEE_AND_PERCENTAGE, 10, 0, 10, 10, 200, 120.0],
+            'percentage fee limit' => [Config::FEE_PERCENTAGE, 10, 10, 0, 0.834578, 200, 8.35],
+        ];
     }
 
     public function testItReturnsCorrectTextForPositivePaymentFee(): void
@@ -194,13 +224,7 @@ class PaymentFeeProviderTest extends TestCase
             ->with('Payment Fee: %1s', 'PaymentFeeProvider')
             ->willReturn('Payment Fee: %1s');
 
-        $paymentFeeProvider = new PaymentFeeProvider(
-            $this->context,
-            $this->moduleFactory,
-            $this->paymentFeeValidator,
-            $this->logger,
-            $this->taxCalculatorProvider
-        );
+        $paymentFeeProvider = $this->createProvider();
 
         $result = $paymentFeeProvider->getPaymentFeeText(10.0);
 
@@ -213,13 +237,7 @@ class PaymentFeeProviderTest extends TestCase
             ->with('Discount: %1s', 'PaymentFeeProvider')
             ->willReturn('Discount: %1s');
 
-        $paymentFeeProvider = new PaymentFeeProvider(
-            $this->context,
-            $this->moduleFactory,
-            $this->paymentFeeValidator,
-            $this->logger,
-            $this->taxCalculatorProvider
-        );
+        $paymentFeeProvider = $this->createProvider();
 
         $result = $paymentFeeProvider->getPaymentFeeText(-5.0);
 
@@ -232,16 +250,62 @@ class PaymentFeeProviderTest extends TestCase
             ->withAnyParameters()
             ->willReturn('');
 
-        $paymentFeeProvider = new PaymentFeeProvider(
+        $paymentFeeProvider = $this->createProvider();
+
+        $result = $paymentFeeProvider->getPaymentFeeText(0.0);
+
+        $this->assertEquals('', $result);
+    }
+
+    public function testItTaxesTheFeeByTheGivenCart(): void
+    {
+        $this->setFixedFeeMethod();
+
+        $cart = $this->createMock(Cart::class);
+
+        $this->context->expects($this->never())->method('getCart');
+        $this->taxCalculatorProvider->expects($this->once())
+            ->method('getCartTaxCalculator')
+            ->with(12, $cart)
+            ->willReturn($this->taxCalculator);
+
+        $this->createProvider()->getPaymentFee($this->molPaymentMethod, 10, $cart);
+    }
+
+    public function testItTaxesTheFeeByTheContextCartWhenNoCartIsGiven(): void
+    {
+        $this->setFixedFeeMethod();
+
+        $contextCart = $this->createMock(Cart::class);
+
+        $this->context->method('getCart')->willReturn($contextCart);
+        $this->taxCalculatorProvider->expects($this->once())
+            ->method('getCartTaxCalculator')
+            ->with(12, $contextCart)
+            ->willReturn($this->taxCalculator);
+
+        $this->createProvider()->getPaymentFee($this->molPaymentMethod, 10);
+    }
+
+    private function setFixedFeeMethod(): void
+    {
+        $this->molPaymentMethod->surcharge = Config::FEE_FIXED_FEE;
+        $this->molPaymentMethod->surcharge_percentage = 0;
+        $this->molPaymentMethod->surcharge_limit = 0;
+        $this->molPaymentMethod->surcharge_fixed_amount_tax_excl = 2;
+        $this->molPaymentMethod->tax_rules_group_id = 12;
+
+        $this->context->method('getComputingPrecision')->willReturn(2);
+    }
+
+    private function createProvider(): PaymentFeeProvider
+    {
+        return new PaymentFeeProvider(
             $this->context,
             $this->moduleFactory,
             $this->paymentFeeValidator,
             $this->logger,
             $this->taxCalculatorProvider
         );
-
-        $result = $paymentFeeProvider->getPaymentFeeText(0.0);
-
-        $this->assertEquals('', $result);
     }
 }

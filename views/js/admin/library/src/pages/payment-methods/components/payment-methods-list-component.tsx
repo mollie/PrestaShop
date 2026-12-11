@@ -28,6 +28,8 @@ interface PaymentMethodsListProps {
   onToggleExpanded: (id: string) => void
   onUpdateSettings: (id: string, settings: Partial<PaymentMethod["settings"]>) => void
   onSaveSettings: (id: string) => void
+  isMethodDirty: (method: PaymentMethod) => boolean
+  onDiscardSettings: (id: string) => void
   onReorder: (methods: PaymentMethod[]) => void
   savingMethodId?: string
   isDragEnabled?: boolean
@@ -48,6 +50,8 @@ export function PaymentMethodsList({
   onToggleExpanded,
   onUpdateSettings,
   onSaveSettings,
+  isMethodDirty,
+  onDiscardSettings,
   onReorder,
   savingMethodId,
   isDragEnabled = true,
@@ -329,6 +333,8 @@ export function PaymentMethodsList({
             onToggleExpanded={() => onToggleExpanded(method.id)}
             onUpdateSettings={(settings) => onUpdateSettings(method.id, settings)}
             onSaveSettings={() => onSaveSettings(method.id)}
+            isDirty={isMethodDirty(method)}
+            onDiscardSettings={() => onDiscardSettings(method.id)}
             onDragStart={(e) => handleDragStart(e, method.id)}
             onDragOver={handleDragOver}
             onDrop={handleDrop}

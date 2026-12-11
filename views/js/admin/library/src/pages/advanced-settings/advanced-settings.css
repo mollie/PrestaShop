@@ -538,6 +538,23 @@ input:checked + .toggle-slider:before {
   transform: translateX(20px);
 }
 
+/* Rows stacked under each other keep their switches in one column, whatever the text length. */
+.toggle-content--aligned > div:first-child {
+  flex: 1;
+}
+
+.toggle-content--aligned .toggle-status {
+  min-width: 64px;
+}
+
+.toggle-group.is-disabled {
+  opacity: 0.5;
+}
+
+.toggle-switch input:disabled + .toggle-slider {
+  cursor: not-allowed;
+}
+
 .tag-container {
   display: flex;
   flex-wrap: wrap;
@@ -752,33 +769,95 @@ input:checked + .toggle-slider:before {
 
 /* Settings Footer and Save Button */
 .settings-footer {
+  position: sticky;
+  bottom: -1px;
+  /* Above the select wrappers (.relative, 100), below an open dropdown (.dropdown-open, 1000) */
+  z-index: 500;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
   display: flex;
-  justify-content: flex-end;
-  padding: 20px 0;
-  margin-top: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* Bleeds to the panel edges so at rest it closes the panel instead of floating inside it */
+  padding: 12px 24px 13px;
+  margin: 24px -24px -24px;
+  transition: box-shadow 0.2s ease-out;
 }
 
-.btn-save-settings {
-  padding: 12px 32px;
+.settings-footer.is-pinned {
+  box-shadow: 0 -6px 16px -6px rgba(15, 23, 42, 0.18);
+}
+
+.settings-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.save-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
+  color: #64748b;
+}
+
+.save-status-label {
   font-weight: 600;
-  border: none;
-  border-radius: 6px;
-  background-color: #2563eb;
-  color: #ffffff;
-  cursor: pointer;
-  transition: all 0.2s;
-  min-width: 150px;
+  color: #1e293b;
 }
 
-.btn-save-settings:hover:not(:disabled) {
-  background-color: #1d4ed8;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-.btn-save-settings:disabled {
+.save-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background-color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.save-status-dot-dirty {
+  background-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.btn-discard-settings,
+.btn-save-settings {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-discard-settings:disabled,
+.btn-save-settings:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
+}
+.btn-discard-settings {
+  padding: 7px 24px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #374151;
+}
+.btn-discard-settings:hover:not(:disabled) {
+  background-color: #f9fafb;
+}
+.btn-save-settings {
+  padding: 8px 24px;
+  border: none;
+  /* Tailwind blue-600, as the Payment Methods Save button */
+  background-color: oklch(0.546 0.245 262.881);
+  color: #ffffff;
+}
+.btn-save-settings:hover:not(:disabled) {
+  background-color: oklch(0.488 0.243 264.376);
+}
+.btn-discard-settings:focus-visible,
+.btn-save-settings:focus-visible {
+  outline: 2px solid oklch(0.546 0.245 262.881);
+  outline-offset: 2px;
 }
 
 /* Collapsible status sections */
@@ -904,6 +983,20 @@ input:checked + .toggle-slider:before {
   .email-status-toggle {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .settings-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 16px 13px;
+    margin: 24px -16px -16px;
+  }
+
+  .settings-footer-actions .btn-discard-settings,
+  .settings-footer-actions .btn-save-settings {
+    flex: 1;
+    padding: 10px 16px;
   }
 }
 

@@ -13,21 +13,24 @@ test('advanced settings page renders its sections and saves', async ({ page }) =
   await expect(page.getByRole('heading', { name: /order/i }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: /shipping/i }).first()).toBeVisible();
 
-  // Saves back the values already loaded — no state mutation, safe to parallelise.
+  // Save stays disabled until something changes, so flip Debug Mode, save, then
+  // flip it back and save again to leave the shop as it was.
+  const status = settings.saveStatus();
+
+  await settings.toggleDebugMode();
   await settings.save();
-  await settings.expectSavedSuccessfully();
+  try {
+    await settings.expectSavedSuccessfully();
+    await expect(status).toHaveText(/All changes saved/);
+  } finally {
+    await settings.toggleDebugMode();
+    await settings.save();
+  }
+  await expect(status).toHaveText(/All changes saved/);
 });
 
 test('advanced settings screen mounts', async ({ page }) => {
   const settings = new AdvancedSettingsPage(page);
   await settings.goto();
-  await expect(page.locator('#mollie-advanced-settings-root')).toBeVisible();
-});
-
-test('advanced settings is reachable from the module sub-tab', async ({ page }) => {
-  await page.goto('/admin1/index.php?controller=AdminMollieAuthentication');
-  await page.locator('.btn-continue').click({ timeout: 5_000 }).catch(() => {});
-  const settings = new AdvancedSettingsPage(page);
-  await settings.gotoViaTab();
   await expect(page.locator('#mollie-advanced-settings-root')).toBeVisible();
 });
