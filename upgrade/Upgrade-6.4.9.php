@@ -162,11 +162,12 @@ function upgrade_module_6_4_9($module)
 
     // Shops that upgrade keep Express on the payment step only; the cart page and the top of checkout
     // stay off until the merchant switches them on. The master switch and the buttons stay as they are.
+    // Plain keys: the 6.4.8 Config class can already be loaded and has no such constants.
     try {
         $placementDefaults = [
-            \Mollie\Config\Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_PAYMENT => 1,
-            \Mollie\Config\Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CART => 0,
-            \Mollie\Config\Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CHECKOUT => 0,
+            'MOLLIE_EXPRESS_COMPONENT_PLACEMENT_PAYMENT' => 1,
+            'MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CART' => 0,
+            'MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CHECKOUT' => 0,
         ];
 
         foreach ($placementDefaults as $key => $value) {
