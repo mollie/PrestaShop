@@ -73,7 +73,7 @@ function upgrade_module_6_4_9($module)
                 $orderState->hidden = false;
                 $orderState->unremovable = false;
 
-                foreach (Language::getLanguages() as $language) {
+                foreach (Language::getLanguages(false) as $language) {
                     $orderState->name[$language['id_lang']] = 'Partially captured by Mollie';
                 }
 
