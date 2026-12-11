@@ -28,22 +28,33 @@ function upgrade_module_6_4_9($module)
         $stateKey = 'MOLLIE_STATUS_PARTIALLY_CAPTURED';
         $stateColor = '#E67E22';
         $shopIdsWithoutState = [];
+        $restoreOrderState = function (OrderState $orderState) {
+            if (!$orderState->deleted) {
+                return;
+            }
+
+            $orderState->deleted = false;
+            $orderState->save();
+        };
 
         foreach (Shop::getShops(false) as $shop) {
             $shopId = (int) $shop['id_shop'];
             $shopGroupId = (int) Shop::getGroupFromShop($shopId);
-            $orderState = new OrderState((int) Configuration::get($stateKey, null, $shopGroupId, $shopId));
+            $storedValue = Configuration::get($stateKey, null, $shopGroupId, $shopId);
+
+            if ((string) $storedValue === '0') {
+                continue;
+            }
+
+            $orderState = new OrderState((int) $storedValue);
 
             if (!Validate::isLoadedObject($orderState) || ($orderState->deleted && $orderState->module_name !== $module->name)) {
-                $shopIdsWithoutState[] = $shopId;
+                $shopIdsWithoutState[$shopId] = $shopGroupId;
 
                 continue;
             }
 
-            if ($orderState->deleted) {
-                $orderState->deleted = false;
-                $orderState->save();
-            }
+            $restoreOrderState($orderState);
         }
 
         if (!empty($shopIdsWithoutState)) {
@@ -57,7 +68,7 @@ function upgrade_module_6_4_9($module)
                     ->orderBy('deleted ASC, id_order_state ASC')
             );
 
-            $orderState = new OrderState($orderStateId ?: null);
+            $orderState = new OrderState($orderStateId);
 
             if (!$orderStateId) {
                 $orderState->send_email = false;
@@ -87,13 +98,10 @@ function upgrade_module_6_4_9($module)
                 );
             }
 
-            if ($orderState->deleted) {
-                $orderState->deleted = false;
-                $orderState->save();
-            }
+            $restoreOrderState($orderState);
 
-            foreach ($shopIdsWithoutState as $shopId) {
-                Configuration::updateValue($stateKey, (int) $orderState->id, false, (int) Shop::getGroupFromShop($shopId), $shopId);
+            foreach ($shopIdsWithoutState as $shopId => $shopGroupId) {
+                Configuration::updateValue($stateKey, (int) $orderState->id, false, $shopGroupId, $shopId);
             }
         }
     } catch (Throwable $e) {

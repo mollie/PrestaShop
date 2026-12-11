@@ -14,6 +14,7 @@ namespace Mollie\Tests\Integration\Install;
 
 use Mollie\Config\Config;
 use Mollie\Install\OrderStateInstaller;
+use Mollie\Service\OrderStateImageService;
 use Mollie\Tests\Integration\BaseTestCase;
 
 require_once __DIR__ . '/../../../upgrade/Upgrade-6.4.9.php';
@@ -58,7 +59,7 @@ class Upgrade649PartiallyCapturedStateTest extends BaseTestCase
         $createdStates->where('id_order_state', '>', $this->lastOrderStateId);
 
         foreach ($createdStates as $orderState) {
-            @unlink(_PS_ORDER_STATE_IMG_DIR_ . (int) $orderState->id . '.gif');
+            $this->getService(OrderStateImageService::class)->deleteOrderStateLogo((int) $orderState->id);
             $orderState->delete();
         }
 
@@ -102,10 +103,7 @@ class Upgrade649PartiallyCapturedStateTest extends BaseTestCase
 
     public function testUpgradeFindsTheModuleStateWhenTheSettingIsMissing()
     {
-        $this->hideExistingPartiallyCapturedStates();
-        \Configuration::deleteByName(Config::MOLLIE_STATUS_PARTIALLY_CAPTURED);
-        upgrade_module_6_4_9(\Module::getInstanceByName('mollie'));
-        $createdStateId = (int) $this->storedStateId();
+        $createdStateId = $this->createStateThroughUpgrade();
 
         \Configuration::deleteByName(Config::MOLLIE_STATUS_PARTIALLY_CAPTURED);
         upgrade_module_6_4_9(\Module::getInstanceByName('mollie'));
@@ -116,10 +114,7 @@ class Upgrade649PartiallyCapturedStateTest extends BaseTestCase
 
     public function testInstallerReusesTheStateTheUpgradeCreated()
     {
-        $this->hideExistingPartiallyCapturedStates();
-        \Configuration::deleteByName(Config::MOLLIE_STATUS_PARTIALLY_CAPTURED);
-        upgrade_module_6_4_9(\Module::getInstanceByName('mollie'));
-        $createdStateId = (int) $this->storedStateId();
+        $createdStateId = $this->createStateThroughUpgrade();
 
         \Configuration::deleteByName(Config::MOLLIE_STATUS_PARTIALLY_CAPTURED);
         $this->getService(OrderStateInstaller::class)->installPartiallyCapturedState();
@@ -136,6 +131,24 @@ class Upgrade649PartiallyCapturedStateTest extends BaseTestCase
         upgrade_module_6_4_9(\Module::getInstanceByName('mollie'));
 
         $this->assertSame($mappedStateId, (int) $this->storedStateId());
+    }
+
+    public function testUpgradeKeepsAShopThatSkipsTheStatus()
+    {
+        $this->configuration->updateValue(Config::MOLLIE_STATUS_PARTIALLY_CAPTURED, 0);
+
+        upgrade_module_6_4_9(\Module::getInstanceByName('mollie'));
+
+        $this->assertSame('0', (string) $this->storedStateId());
+    }
+
+    private function createStateThroughUpgrade(): int
+    {
+        $this->hideExistingPartiallyCapturedStates();
+        \Configuration::deleteByName(Config::MOLLIE_STATUS_PARTIALLY_CAPTURED);
+        upgrade_module_6_4_9(\Module::getInstanceByName('mollie'));
+
+        return (int) $this->storedStateId();
     }
 
     private function storedStateId()
@@ -162,13 +175,10 @@ class Upgrade649PartiallyCapturedStateTest extends BaseTestCase
 
     private function countPartiallyCapturedStates(): int
     {
-        return (int) \Db::getInstance()->getValue(
-            (new \DbQuery())
-                ->select('COUNT(*)')
-                ->from('order_state')
-                ->where('module_name = "mollie"')
-                ->where('UPPER(color) = "' . self::COLOR . '"')
-                ->where('deleted = 0')
-        );
+        return (int) $this->getCountFromDatabase(\OrderState::class, [
+            'module_name' => 'mollie',
+            'color' => self::COLOR,
+            'deleted' => 0,
+        ]);
     }
 }
