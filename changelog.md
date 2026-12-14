@@ -14,6 +14,7 @@
 + Improved back office permission handling for order actions
 + Improved protection of API credentials in the back office
 + Improved back office permission handling for the module's pages
++ Fixed Riverty and Billink orders being marked as paid before the payment was captured, and added the option to capture them automatically when the order reaches a chosen status, like for card and Klarna payments
 + Fixed the payment fee VAT using the shop's default country rate instead of the customer's address, so customers in other countries were charged the wrong VAT on the fee
 + Fixed the fixed payment fee and the maximum fee being charged unconverted when the shopper pays in a currency other than the shop's default, and the Payment fees settings now say the amounts are in the shop's default currency
 + Fixed checkout showing a negative total and the payment failing to start when a payment method's negative fee (discount) was as large as the cart, such a method is now hidden for that cart

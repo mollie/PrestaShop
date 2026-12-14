@@ -60,13 +60,15 @@ class AutoCaptureService
         $transactionId = $payment['transaction_id'];
         $methodId = $payment['method'] ?? '';
 
-        if (!in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
+        $isAlwaysManual = in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_METHODS);
+
+        if (!$isAlwaysManual && !in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
             return;
         }
 
         $environment = (int) $this->configurationAdapter->get(Config::MOLLIE_ENVIRONMENT);
 
-        if (!$this->paymentMethodRepository->isManualCapture($methodId, $environment)) {
+        if (!$isAlwaysManual && !$this->paymentMethodRepository->isManualCapture($methodId, $environment)) {
             return;
         }
 
