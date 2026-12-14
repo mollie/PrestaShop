@@ -50,10 +50,18 @@ class AutoCaptureServiceTest extends TestCase
         ];
     }
 
-    private function service(CaptureService $captureService, string $method, bool $manualCaptureSelected): AutoCaptureService
+    public function testSkipsOrdersApiTransactionOfAlwaysManualMethod(): void
+    {
+        $captureService = $this->createMock(CaptureService::class);
+        $captureService->expects($this->never())->method('handleCapture');
+
+        $this->service($captureService, 'riverty', false, 'ord_test')->handleAutoCaptureOnStatusChange(7, self::SHIPPED);
+    }
+
+    private function service(CaptureService $captureService, string $method, bool $manualCaptureSelected, string $transactionId = 'tr_test'): AutoCaptureService
     {
         $repository = $this->createMock(PaymentMethodRepositoryInterface::class);
-        $repository->method('getPaymentBy')->willReturn(['transaction_id' => 'tr_test', 'method' => $method]);
+        $repository->method('getPaymentBy')->willReturn(['transaction_id' => $transactionId, 'method' => $method]);
         $repository->method('isManualCapture')->willReturn($manualCaptureSelected);
 
         $configuration = $this->createMock(ConfigurationAdapter::class);

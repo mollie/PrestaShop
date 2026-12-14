@@ -422,6 +422,7 @@ class Config
         PaymentMethod::KLARNA_PAY_NOW,
         PaymentMethod::KLARNA_ONE,
         PaymentMethod::BILLIE,
+        self::RIVERTY,
     ];
 
     const ORDER_API_ONLY_METHODS = [];
