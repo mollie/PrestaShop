@@ -615,7 +615,7 @@ class PaymentMethodSettingsHandler
 
     private function handleCaptureSettings(string $methodId, array $settings): void
     {
-        if (!in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS) && !in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_METHODS)) {
+        if (!Config::supportsManualCapture($methodId)) {
             return;
         }
 

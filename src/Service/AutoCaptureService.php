@@ -67,13 +67,12 @@ class AutoCaptureService
             return;
         }
 
-        if (!$isAlwaysManual && !in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
-            return;
-        }
+        $isManual = $isAlwaysManual || (
+            Config::supportsManualCapture($methodId)
+            && $this->paymentMethodRepository->isManualCapture($methodId, (int) $this->configurationAdapter->get(Config::MOLLIE_ENVIRONMENT))
+        );
 
-        $environment = (int) $this->configurationAdapter->get(Config::MOLLIE_ENVIRONMENT);
-
-        if (!$isAlwaysManual && !$this->paymentMethodRepository->isManualCapture($methodId, $environment)) {
+        if (!$isManual) {
             return;
         }
 
