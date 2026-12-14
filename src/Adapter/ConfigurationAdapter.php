@@ -85,6 +85,14 @@ class ConfigurationAdapter
     /**
      * @param string|array{production: string, sandbox: string} $key
      */
+    public function updateGlobalValue($key, $value): void
+    {
+        \Configuration::updateGlobalValue($this->parseKeyByEnvironment($key), $value);
+    }
+
+    /**
+     * @param string|array{production: string, sandbox: string} $key
+     */
     public function delete($key): void
     {
         \Configuration::deleteByName($this->parseKeyByEnvironment($key));

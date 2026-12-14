@@ -64,4 +64,55 @@ class InstallerTest extends TestCase
             $this->assertSame(1, $saved[$key], sprintf('%s is not on after install', $key));
         }
     }
+
+    public function testInstallWritesTheDefaultsForAllShopsAndEveryShop(): void
+    {
+        $globalKeys = [];
+        $shopIdsByKey = [];
+        $configuration = $this->createMock(ConfigurationAdapter::class);
+        $configuration->method('updateGlobalValue')->willReturnCallback(function ($key) use (&$globalKeys) {
+            if (!is_string($key)) {
+                return;
+            }
+
+            $globalKeys[] = $key;
+        });
+        $configuration->method('updateValue')->willReturnCallback(function ($key, $value, $idShop = null) use (&$shopIdsByKey) {
+            if (!is_string($key)) {
+                return;
+            }
+
+            $shopIdsByKey[$key][] = $idShop;
+        });
+
+        $installer = $this->getMockBuilder(Installer::class)
+            ->disableOriginalConstructor()
+            ->setMethods(null)
+            ->getMock();
+
+        $property = new ReflectionProperty(Installer::class, 'configurationAdapter');
+        $property->setAccessible(true);
+        $property->setValue($installer, $configuration);
+
+        $initConfig = new ReflectionMethod(Installer::class, 'initConfig');
+        $initConfig->setAccessible(true);
+        $initConfig->invoke($installer);
+        $installer->setDefaultCarrierStatuses();
+
+        $shopIds = array_values(array_map('intval', \Shop::getShops(false, null, true)));
+
+        foreach ([
+            Config::MOLLIE_STATUS_OPEN,
+            Config::MOLLIE_STATUS_PAID,
+            Config::MOLLIE_STATUS_CANCELED,
+            Config::MOLLIE_MAIL_WHEN_PAID,
+            Config::MOLLIE_API,
+            Config::MOLLIE_PAYMENTSCREEN_LOCALE,
+            Config::MOLLIE_EXPRESS_COMPONENT_ENABLED,
+            Config::MOLLIE_AUTO_SHIP_STATUSES,
+        ] as $key) {
+            $this->assertContains($key, $globalKeys, sprintf('%s has no default for all shops', $key));
+            $this->assertSame($shopIds, $shopIdsByKey[$key] ?? [], sprintf('%s is not set in every shop', $key));
+        }
+    }
 }
