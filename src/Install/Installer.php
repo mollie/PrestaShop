@@ -213,13 +213,13 @@ class Installer implements InstallerInterface
         $this->updateValueInAllShops(Config::MOLLIE_METHOD_COUNTRIES_DISPLAY, 0);
         $this->updateValueInAllShops(Config::MOLLIE_DISPLAY_ERRORS, false);
         $this->updateValueInAllShops(Config::MOLLIE_PS_ACCOUNTS_ONBOARDING_ENABLED, 0);
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_OPEN, $this->configurationAdapter->get(Config::MOLLIE_STATUS_AWAITING));
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_PAID, $this->configurationAdapter->get('PS_OS_PAYMENT'));
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_COMPLETED, $this->configurationAdapter->get(Config::MOLLIE_STATUS_ORDER_COMPLETED));
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_CANCELED, $this->configurationAdapter->get('PS_OS_CANCELED'));
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_EXPIRED, $this->configurationAdapter->get('PS_OS_CANCELED'));
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_REFUNDED, $this->configurationAdapter->get('PS_OS_REFUND'));
-        $this->updateValueInAllShops(Config::MOLLIE_STATUS_SHIPPING, $this->configurationAdapter->get(Config::MOLLIE_STATUS_PARTIALLY_SHIPPED));
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_OPEN, Config::MOLLIE_STATUS_AWAITING);
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_PAID, 'PS_OS_PAYMENT');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_COMPLETED, Config::MOLLIE_STATUS_ORDER_COMPLETED);
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_CANCELED, 'PS_OS_CANCELED');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_EXPIRED, 'PS_OS_CANCELED');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_REFUNDED, 'PS_OS_REFUND');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_SHIPPING, Config::MOLLIE_STATUS_PARTIALLY_SHIPPED);
         $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_SHIPPING, true);
         $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_PAID, true);
         $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_COMPLETED, true);
@@ -273,6 +273,22 @@ class Installer implements InstallerInterface
 
         foreach (\Shop::getShops(false) as $shop) {
             $this->configurationAdapter->updateValue($key, $value, (int) $shop['id_shop'], false, (int) $shop['id_shop_group']);
+        }
+    }
+
+    /**
+     * Like updateValueInAllShops(), with each shop mapped to the order status that shop itself uses,
+     * since the module's own order statuses can differ per shop.
+     */
+    private function updateStatusInAllShops(string $key, string $statusKey): void
+    {
+        $this->configurationAdapter->updateGlobalValue($key, $this->configurationAdapter->get($statusKey));
+
+        foreach (\Shop::getShops(false) as $shop) {
+            $shopId = (int) $shop['id_shop'];
+            $shopGroupId = (int) $shop['id_shop_group'];
+
+            $this->configurationAdapter->updateValue($key, $this->configurationAdapter->get($statusKey, $shopId, null, $shopGroupId), $shopId, false, $shopGroupId);
         }
     }
 

@@ -115,4 +115,41 @@ class InstallerTest extends TestCase
             $this->assertSame($shopIds, $shopIdsByKey[$key] ?? [], sprintf('%s is not set in every shop', $key));
         }
     }
+
+    public function testInstallMapsEveryShopToTheStatusOfThatShop(): void
+    {
+        $savedByShop = [];
+        $configuration = $this->createMock(ConfigurationAdapter::class);
+        $configuration->method('get')->willReturnCallback(function ($key, $idShop = null) {
+            return $key . '@' . (int) $idShop;
+        });
+        $configuration->method('updateValue')->willReturnCallback(function ($key, $value, $idShop = null) use (&$savedByShop) {
+            if (!is_string($key)) {
+                return;
+            }
+
+            $savedByShop[$key][(int) $idShop] = $value;
+        });
+
+        $installer = $this->getMockBuilder(Installer::class)
+            ->disableOriginalConstructor()
+            ->setMethods(null)
+            ->getMock();
+
+        $property = new ReflectionProperty(Installer::class, 'configurationAdapter');
+        $property->setAccessible(true);
+        $property->setValue($installer, $configuration);
+
+        $initConfig = new ReflectionMethod(Installer::class, 'initConfig');
+        $initConfig->setAccessible(true);
+        $initConfig->invoke($installer);
+
+        foreach (\Shop::getShops(false, null, true) as $shopId) {
+            $shopId = (int) $shopId;
+
+            $this->assertSame(Config::MOLLIE_STATUS_AWAITING . '@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_OPEN][$shopId]);
+            $this->assertSame('PS_OS_PAYMENT@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_PAID][$shopId]);
+            $this->assertSame(Config::MOLLIE_STATUS_PARTIALLY_SHIPPED . '@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_SHIPPING][$shopId]);
+        }
+    }
 }
