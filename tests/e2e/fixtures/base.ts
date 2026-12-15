@@ -24,6 +24,8 @@ const ALLOWED_CONSOLE_ERRORS = [
   /ChunkLoadError/,
   /Loading chunk/,
   /Failed to fetch.*segment/i,
+  /^Pusher connection error /,
+  /^WebSocket connection to 'wss:\/\/ws-[a-z0-9-]+\.pusher\.com\//,
 ];
 
 /**
