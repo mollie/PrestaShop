@@ -83,6 +83,18 @@ class ConfigurationAdapter
     }
 
     /**
+     * The value stored for all shops, or false when there is none.
+     *
+     * @param string|array{production: string, sandbox: string} $key
+     *
+     * @return string|false
+     */
+    public function getGlobalValue($key)
+    {
+        return \Configuration::getGlobalValue($this->parseKeyByEnvironment($key));
+    }
+
+    /**
      * @param string|array{production: string, sandbox: string} $key
      */
     public function updateGlobalValue($key, $value): void
