@@ -38,18 +38,7 @@ class InstallerTest extends TestCase
             $saved[$key] = $value;
         });
 
-        $installer = $this->getMockBuilder(Installer::class)
-            ->disableOriginalConstructor()
-            ->setMethods(null)
-            ->getMock();
-
-        $property = new ReflectionProperty(Installer::class, 'configurationAdapter');
-        $property->setAccessible(true);
-        $property->setValue($installer, $configuration);
-
-        $initConfig = new ReflectionMethod(Installer::class, 'initConfig');
-        $initConfig->setAccessible(true);
-        $initConfig->invoke($installer);
+        $this->runInitConfig($configuration);
 
         foreach ([
             Config::MOLLIE_EXPRESS_COMPONENT_ENABLED,
@@ -85,18 +74,7 @@ class InstallerTest extends TestCase
             $shopIdsByKey[$key][] = $idShop;
         });
 
-        $installer = $this->getMockBuilder(Installer::class)
-            ->disableOriginalConstructor()
-            ->setMethods(null)
-            ->getMock();
-
-        $property = new ReflectionProperty(Installer::class, 'configurationAdapter');
-        $property->setAccessible(true);
-        $property->setValue($installer, $configuration);
-
-        $initConfig = new ReflectionMethod(Installer::class, 'initConfig');
-        $initConfig->setAccessible(true);
-        $initConfig->invoke($installer);
+        $installer = $this->runInitConfig($configuration);
         $installer->setDefaultCarrierStatuses();
 
         $shopIds = array_values(array_map('intval', \Shop::getShops(false, null, true)));
@@ -131,6 +109,19 @@ class InstallerTest extends TestCase
             $savedByShop[$key][(int) $idShop] = $value;
         });
 
+        $this->runInitConfig($configuration);
+
+        foreach (\Shop::getShops(false, null, true) as $shopId) {
+            $shopId = (int) $shopId;
+
+            $this->assertSame(Config::MOLLIE_STATUS_AWAITING . '@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_OPEN][$shopId]);
+            $this->assertSame('PS_OS_PAYMENT@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_PAID][$shopId]);
+            $this->assertSame(Config::MOLLIE_STATUS_PARTIALLY_SHIPPED . '@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_SHIPPING][$shopId]);
+        }
+    }
+
+    private function runInitConfig(ConfigurationAdapter $configuration): Installer
+    {
         $installer = $this->getMockBuilder(Installer::class)
             ->disableOriginalConstructor()
             ->setMethods(null)
@@ -144,12 +135,6 @@ class InstallerTest extends TestCase
         $initConfig->setAccessible(true);
         $initConfig->invoke($installer);
 
-        foreach (\Shop::getShops(false, null, true) as $shopId) {
-            $shopId = (int) $shopId;
-
-            $this->assertSame(Config::MOLLIE_STATUS_AWAITING . '@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_OPEN][$shopId]);
-            $this->assertSame('PS_OS_PAYMENT@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_PAID][$shopId]);
-            $this->assertSame(Config::MOLLIE_STATUS_PARTIALLY_SHIPPED . '@' . $shopId, $savedByShop[Config::MOLLIE_STATUS_SHIPPING][$shopId]);
-        }
+        return $installer;
     }
 }

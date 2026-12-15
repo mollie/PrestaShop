@@ -179,18 +179,12 @@ class OrderStateInstaller implements InstallerInterface
         foreach (\Shop::getShops(false) as $shop) {
             $shopId = (int) $shop['id_shop'];
 
-            if ($keepSkipped && $this->isSkippedValue($orderStatus, $this->configurationAdapter->getStored($orderStatus, $shopId))) {
-                continue;
-            }
-
-            if (!$this->hasUsableOrderState($this->configurationAdapter->getStored($orderStatus, $shopId))) {
+            if ($this->needsOrderState($orderStatus, $this->configurationAdapter->getStored($orderStatus, $shopId), $keepSkipped)) {
                 $shopIdsWithoutState[] = $shopId;
             }
         }
 
-        $globalValue = $this->configurationAdapter->getGlobalValue($orderStatus);
-        $globalNeedsState = !($keepSkipped && $this->isSkippedValue($orderStatus, $globalValue))
-            && !$this->hasUsableOrderState($globalValue);
+        $globalNeedsState = $this->needsOrderState($orderStatus, $this->configurationAdapter->getGlobalValue($orderStatus), $keepSkipped);
 
         if (empty($shopIdsWithoutState) && !$globalNeedsState) {
             return;
@@ -213,31 +207,26 @@ class OrderStateInstaller implements InstallerInterface
     }
 
     /**
-     * An empty value written by old installs is not a skip, only an explicit 0 is.
+     * An empty value written by old installs is not a skip, only an explicit 0 is. A deleted module
+     * state is restored on the way, as a reinstall should bring it back.
      *
      * @param string|int|false $storedValue
      */
-    private function isSkippedValue(string $key, $storedValue): bool
+    private function needsOrderState(string $key, $storedValue, bool $keepSkipped): bool
     {
-        return in_array($key, Config::ORDER_STATUSES_WITH_SKIP, true) && (string) $storedValue === '0';
-    }
+        if ($keepSkipped && in_array($key, Config::ORDER_STATUSES_WITH_SKIP, true) && (string) $storedValue === '0') {
+            return false;
+        }
 
-    /**
-     * Restores a deleted module state on the way, as a reinstall should bring it back.
-     *
-     * @param string|int|false $storedValue
-     */
-    private function hasUsableOrderState($storedValue): bool
-    {
         $orderState = new OrderState((int) $storedValue);
 
         if (!\Validate::isLoadedObject($orderState) || ($orderState->deleted && !$this->isModuleOrderState($orderState))) {
-            return false;
+            return true;
         }
 
         $this->restoreIfDeleted($orderState);
 
-        return true;
+        return false;
     }
 
     /**

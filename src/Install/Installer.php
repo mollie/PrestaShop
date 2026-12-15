@@ -269,11 +269,9 @@ class Installer implements InstallerInterface
      */
     private function updateValueInAllShops($key, $value): void
     {
-        $this->configurationAdapter->updateGlobalValue($key, $value);
-
-        foreach (\Shop::getShops(false) as $shop) {
-            $this->configurationAdapter->updateValue($key, $value, (int) $shop['id_shop'], false, (int) $shop['id_shop_group']);
-        }
+        $this->writeForAllShops($key, function () use ($value) {
+            return $value;
+        });
     }
 
     /**
@@ -282,13 +280,24 @@ class Installer implements InstallerInterface
      */
     private function updateStatusInAllShops(string $key, string $statusKey): void
     {
-        $this->configurationAdapter->updateGlobalValue($key, $this->configurationAdapter->get($statusKey));
+        $this->writeForAllShops($key, function (?int $shopId, ?int $shopGroupId) use ($statusKey) {
+            return $this->configurationAdapter->get($statusKey, $shopId, null, $shopGroupId);
+        });
+    }
+
+    /**
+     * @param string|array{production: string, sandbox: string} $key
+     * @param callable(int|null, int|null): mixed $valueForShop gets null, null for the global row
+     */
+    private function writeForAllShops($key, callable $valueForShop): void
+    {
+        $this->configurationAdapter->updateGlobalValue($key, $valueForShop(null, null));
 
         foreach (\Shop::getShops(false) as $shop) {
             $shopId = (int) $shop['id_shop'];
             $shopGroupId = (int) $shop['id_shop_group'];
 
-            $this->configurationAdapter->updateValue($key, $this->configurationAdapter->get($statusKey, $shopId, null, $shopGroupId), $shopId, false, $shopGroupId);
+            $this->configurationAdapter->updateValue($key, $valueForShop($shopId, $shopGroupId), $shopId, false, $shopGroupId);
         }
     }
 
