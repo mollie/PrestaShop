@@ -5,9 +5,9 @@ import { ChevronDown } from "lucide-react"
 import { cn } from "../../lib/utils"
 
 interface MultiSelectProps {
-  value: string[]
+  value: Array<string | number>
   onValueChange: (value: string[]) => void
-  options: { value: string; label: string }[]
+  options: { value: string | number; label: string }[]
   placeholder?: string
   className?: string
 }
@@ -15,7 +15,9 @@ interface MultiSelectProps {
 export function MultiSelect({ value, onValueChange, options, placeholder, className }: MultiSelectProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
-  const selectedOptions = options.filter((opt) => value.includes(opt.value))
+  const selected = value.map(String)
+  const isSelected = (optionValue: string | number) => selected.includes(String(optionValue))
+  const selectedOptions = options.filter((opt) => isSelected(opt.value))
   const dropdownRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -23,17 +25,18 @@ export function MultiSelect({ value, onValueChange, options, placeholder, classN
     ? options.filter((opt) => opt.label.toLowerCase().includes(search.toLowerCase()))
     : options
 
-  const toggleOption = (optionValue: string) => {
-    if (value.includes(optionValue)) {
-      onValueChange(value.filter((v) => v !== optionValue))
+  const toggleOption = (optionValue: string | number) => {
+    const key = String(optionValue)
+    if (selected.includes(key)) {
+      onValueChange(selected.filter((v) => v !== key))
     } else {
-      onValueChange([...value, optionValue])
+      onValueChange([...selected, key])
     }
   }
 
-  const removeOption = (optionValue: string, e: React.MouseEvent) => {
+  const removeOption = (optionValue: string | number, e: React.MouseEvent) => {
     e.stopPropagation()
-    onValueChange(value.filter((v) => v !== optionValue))
+    onValueChange(selected.filter((v) => v !== String(optionValue)))
   }
 
   useEffect(() => {
@@ -111,10 +114,10 @@ export function MultiSelect({ value, onValueChange, options, placeholder, classN
                     <div
                       className={cn(
                         "w-4 h-4 rounded-sm border-2 flex items-center justify-center transition-colors",
-                        value.includes(option.value) ? "border-blue-600 bg-blue-600" : "border-input",
+                        isSelected(option.value) ? "border-blue-600 bg-blue-600" : "border-input",
                       )}
                     >
-                      {value.includes(option.value) && (
+                      {isSelected(option.value) && (
                         <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fillRule="evenodd"

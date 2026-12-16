@@ -883,7 +883,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
 
             foreach ($groups as $group) {
                 $taxRulesGroups[] = [
-                    'value' => $group['id_tax_rules_group'],
+                    'value' => (string) $group['id_tax_rules_group'],
                     'label' => $group['name'],
                 ];
             }
