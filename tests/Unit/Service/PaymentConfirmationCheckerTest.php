@@ -84,38 +84,29 @@ class PaymentConfirmationCheckerTest extends BaseTestCase
         ];
     }
 
-    public function testItReadsTheLastPaymentOfAnOrdersApiTransaction(): void
+    /**
+     * @dataProvider ordersApiPaymentsProvider
+     */
+    public function testItReadsTheLastPaymentOfAnOrdersApiTransaction(array $paymentStatuses, bool $expected): void
     {
         $this->paymentBelongsToCart('ord_test_fake');
 
         $order = new Order($this->apiClient);
-        $order->resource = 'order';
-        $order->status = 'created';
-        $order->_embedded = (object) ['payments' => [
-            (object) ['status' => 'failed'],
-            (object) ['status' => 'authorized'],
-        ]];
+        $order->_embedded = (object) ['payments' => array_map(function (string $status) {
+            return (object) ['status' => $status];
+        }, $paymentStatuses)];
 
         $this->apiClient->orders->method('get')->willReturn($order);
 
-        $this->assertTrue($this->checker->isAwaitingConfirmation('ord_test_fake', self::CART_ID));
+        $this->assertSame($expected, $this->checker->isAwaitingConfirmation('ord_test_fake', self::CART_ID));
     }
 
-    public function testItShowsAFailureWhenTheLastOrdersApiPaymentFailed(): void
+    public function ordersApiPaymentsProvider(): array
     {
-        $this->paymentBelongsToCart('ord_test_fake');
-
-        $order = new Order($this->apiClient);
-        $order->resource = 'order';
-        $order->status = 'created';
-        $order->_embedded = (object) ['payments' => [
-            (object) ['status' => 'authorized'],
-            (object) ['status' => 'expired'],
-        ]];
-
-        $this->apiClient->orders->method('get')->willReturn($order);
-
-        $this->assertFalse($this->checker->isAwaitingConfirmation('ord_test_fake', self::CART_ID));
+        return [
+            'failed then authorized' => [['failed', 'authorized'], true],
+            'authorized then expired' => [['authorized', 'expired'], false],
+        ];
     }
 
     public function testItDoesNotAskMollieWithoutATransactionId(): void

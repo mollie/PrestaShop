@@ -433,8 +433,7 @@ class MollieReturnModuleFrontController extends AbstractMollieController
     }
 
     /**
-     * The wait page gave up, but unless Mollie confirms the payment failed, the order is only
-     * waiting for its webhook. The shopper must not be told it failed, or they pay for the same cart again.
+     * A shopper told "not successful" for a payment that only lacks its webhook pays the same cart again.
      */
     private function redirectIfAwaitingConfirmation(): void
     {
@@ -456,17 +455,7 @@ class MollieReturnModuleFrontController extends AbstractMollieController
             'cart_id' => $cartId,
         ]);
 
-        Tools::redirect($this->context->link->getModuleLink(
-            $this->module->name,
-            'return',
-            [
-                'cart_id' => $cartId,
-                'key' => Tools::getValue('key'),
-                'transaction_id' => $transactionId,
-                'awaiting_confirmation' => 1,
-            ],
-            true
-        ));
+        Tools::redirect($this->getReturnLink($cartId, ['awaiting_confirmation' => 1]));
     }
 
     private function showAwaitingConfirmation(int $idCart): void
@@ -478,16 +467,7 @@ class MollieReturnModuleFrontController extends AbstractMollieController
         }
 
         if (Order::getIdByCartId($idCart)) {
-            Tools::redirect($this->context->link->getModuleLink(
-                $this->module->name,
-                'return',
-                [
-                    'cart_id' => $idCart,
-                    'key' => Tools::getValue('key'),
-                    'transaction_id' => Tools::getValue('transaction_id'),
-                ],
-                true
-            ));
+            Tools::redirect($this->getReturnLink($idCart));
         }
 
         parent::initContent();
@@ -498,6 +478,20 @@ class MollieReturnModuleFrontController extends AbstractMollieController
         ]);
 
         $this->setTemplate('mollie_return.tpl');
+    }
+
+    private function getReturnLink(int $cartId, array $extraParams = []): string
+    {
+        return $this->context->link->getModuleLink(
+            $this->module->name,
+            'return',
+            array_merge([
+                'cart_id' => $cartId,
+                'key' => Tools::getValue('key'),
+                'transaction_id' => Tools::getValue('transaction_id'),
+            ], $extraParams),
+            true
+        );
     }
 
     private function setWarning($message)

@@ -29,6 +29,12 @@ class PaymentConfirmationChecker
 {
     const FILE_NAME = 'PaymentConfirmationChecker';
 
+    const FAILED_STATUSES = [
+        PaymentStatus::STATUS_FAILED,
+        PaymentStatus::STATUS_CANCELED,
+        PaymentStatus::STATUS_EXPIRED,
+    ];
+
     /** @var Mollie */
     private $module;
     /** @var PaymentMethodRepositoryInterface */
@@ -69,16 +75,18 @@ class PaymentConfirmationChecker
             return true;
         }
 
-        return !in_array($status, [PaymentStatus::STATUS_FAILED, PaymentStatus::STATUS_CANCELED, PaymentStatus::STATUS_EXPIRED], true);
+        return !in_array($status, self::FAILED_STATUSES, true);
     }
 
     private function getPaymentStatus(string $transactionId): string
     {
+        $apiClient = $this->module->getApiClient();
+
         if (!TransactionUtility::isOrderTransaction($transactionId)) {
-            return (string) $this->module->getApiClient()->payments->get($transactionId)->status;
+            return (string) $apiClient->payments->get($transactionId)->status;
         }
 
-        $order = $this->module->getApiClient()->orders->get($transactionId, ['embed' => 'payments']);
+        $order = $apiClient->orders->get($transactionId, ['embed' => 'payments']);
 
         return (string) ArrayUtility::getLastElement($order->_embedded->payments)->status;
     }
