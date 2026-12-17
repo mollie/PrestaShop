@@ -20,6 +20,7 @@ use Mollie\Logger\Logger;
 use Mollie\Logger\LoggerInterface;
 use Mollie\Repository\PaymentMethodRepository;
 use Mollie\Service\MailService;
+use Mollie\Service\PaymentConfirmationChecker;
 use Mollie\Service\PaymentReturnService;
 use Mollie\Utility\ArrayUtility;
 use Mollie\Utility\ExceptionUtility;
@@ -79,6 +80,12 @@ class MollieReturnModuleFrontController extends AbstractMollieController
         if (Tools::getValue('ajax')) {
             $this->processAjax();
             exit;
+        }
+
+        if (Tools::getValue('awaiting_confirmation')) {
+            $this->showAwaitingConfirmation($idCart);
+
+            return;
         }
 
         parent::initContent();
@@ -278,6 +285,8 @@ class MollieReturnModuleFrontController extends AbstractMollieController
         $wrongAmountMessage = $this->module->l('The payment failed because the order and payment amounts are different. Try again.', self::FILE_NAME);
 
         if (Tools::getValue('failed')) {
+            $this->redirectIfAwaitingConfirmation();
+
             /** @var MailService $mailService */
             $mailService = $this->module->getService(MailService::class);
 
@@ -421,6 +430,74 @@ class MollieReturnModuleFrontController extends AbstractMollieController
         }
 
         exit(json_encode($response));
+    }
+
+    /**
+     * The wait page gave up, but unless Mollie confirms the payment failed, the order is only
+     * waiting for its webhook. The shopper must not be told it failed, or they pay for the same cart again.
+     */
+    private function redirectIfAwaitingConfirmation(): void
+    {
+        $transactionId = (string) Tools::getValue('transaction_id');
+        $cartId = (int) Tools::getValue('cart_id');
+
+        /** @var PaymentConfirmationChecker $paymentConfirmationChecker */
+        $paymentConfirmationChecker = $this->module->getService(PaymentConfirmationChecker::class);
+
+        if (!$paymentConfirmationChecker->isAwaitingConfirmation($transactionId, $cartId)) {
+            return;
+        }
+
+        /** @var Logger $logger */
+        $logger = $this->module->getService(LoggerInterface::class);
+
+        $logger->info(sprintf('%s - Payment is not confirmed as failed at Mollie, waiting for its webhook to create the order', self::FILE_NAME), [
+            'transaction_id' => $transactionId,
+            'cart_id' => $cartId,
+        ]);
+
+        Tools::redirect($this->context->link->getModuleLink(
+            $this->module->name,
+            'return',
+            [
+                'cart_id' => $cartId,
+                'key' => Tools::getValue('key'),
+                'transaction_id' => $transactionId,
+                'awaiting_confirmation' => 1,
+            ],
+            true
+        ));
+    }
+
+    private function showAwaitingConfirmation(int $idCart): void
+    {
+        $cart = new Cart($idCart);
+
+        if ((int) $cart->id_customer !== (int) $this->context->customer->id) {
+            Tools::redirect($this->context->link->getPageLink('index', true));
+        }
+
+        if (Order::getIdByCartId($idCart)) {
+            Tools::redirect($this->context->link->getModuleLink(
+                $this->module->name,
+                'return',
+                [
+                    'cart_id' => $idCart,
+                    'key' => Tools::getValue('key'),
+                    'transaction_id' => Tools::getValue('transaction_id'),
+                ],
+                true
+            ));
+        }
+
+        parent::initContent();
+
+        $this->context->smarty->assign([
+            'msg_details' => $this->module->l('We have not received the payment confirmation yet. If you were charged, your order will appear once the confirmation arrives.', self::FILE_NAME),
+            'link' => $this->context->link,
+        ]);
+
+        $this->setTemplate('mollie_return.tpl');
     }
 
     private function setWarning($message)
