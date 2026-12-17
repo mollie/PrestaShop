@@ -236,6 +236,7 @@ $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Þú 
 $_MODULE['<{mollie}prestashop>return_4eb09eb8686ff437b3d31cd5aa2f5bbf'] = 'Greiðslan þín mistókst. Reyndu aftur.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Greiðslan mistókst vegna þess að pöntun og upphæð greiðslu eru mismunandi. Reyndu aftur.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Við höfum ekki fengið ákveðna greiðslustöðu. Þú færð tilkynningu um leið og við fáum staðfestingu frá bankanum/söluaðilanum.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Við höfum ekki enn fengið staðfestingu á greiðslunni. Ef þú hefur verið rukkaður birtist pöntunin þín um leið og staðfestingin berst.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Heildarupphæð';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Heildarupphæð (að meðtöldum skatti)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Heildarupphæð (skattur ekki meðtalinn)';

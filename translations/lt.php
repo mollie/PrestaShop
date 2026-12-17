@@ -333,6 +333,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Jūs�
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Neturite leidimo peržiūrėti šį puslapį.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Mokėjimas nepavyko, nes užsakymo ir mokėjimo sumos skiriasi. Bandykite dar kartą.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Nepavyko gauti tikslios mokėjimo būsenos. Būsite informuoti, kai tik gausime banko/prekybininko patvirtinimą.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Mokėjimo patvirtinimo dar negavome. Jei pinigai buvo nuskaičiuoti, jūsų užsakymas atsiras, kai tik gausime patvirtinimą.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Iš viso';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Iš viso (įskaitant mokesčius)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Iš viso (be mokesčių)';

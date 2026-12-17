@@ -235,6 +235,7 @@ $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Sa ei
 $_MODULE['<{mollie}prestashop>return_4eb09eb8686ff437b3d31cd5aa2f5bbf'] = 'Sinu makse ebaõnnestus. Palun proovi uuesti.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Makse ebaõnnestus, kuna tellimus ja makse summad on erinevad. Proovi uuesti.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Me ei ole saanud kindlat maksestaatust. Sind teavitatakse kohe, kui saame kinnituse pangalt/kaupmehelt.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Me ei ole veel makse kinnitust saanud. Kui sinult on raha maha võetud, ilmub sinu tellimus kohe, kui kinnitus saabub.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Kokku';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Kokku (sh. maksud)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Kokku (ilma maksudeta)';

@@ -358,6 +358,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Twoja
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Nie masz uprawnień do zobaczenia tej strony.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Płatność nie powiodła się, ponieważ kwoty zamówienia i płatności różnią się. Spróbuj ponownie.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Nie otrzymaliśmy jeszcze ostatecznego statusu płatności. Zostaniesz powiadomiony, gdy tylko otrzymamy potwierdzenie od banku/sprzedawcy.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Nie otrzymaliśmy jeszcze potwierdzenia płatności. Jeśli środki zostały pobrane, Twoje zamówienie pojawi się, gdy tylko dotrze potwierdzenie.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Łącznie';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Łącznie (w tym podatek)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Łącznie (bez podatku)';

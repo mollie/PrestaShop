@@ -358,6 +358,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Din b
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Du er ikke autoriseret til at se denne side.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Betalingen mislykkedes, fordi ordre- og betalingsbeløbene er forskellige. Prøv igen.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Vi har ikke modtaget en endelig betalingsstatus. Du vil blive underrettet, så snart vi modtager en bekræftelse fra banken/sælgeren.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Vi har endnu ikke modtaget betalingsbekræftelsen. Hvis du er blevet trukket, vises din ordre, så snart bekræftelsen kommer.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Total';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Total (inkl. skat)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Total (ekskl. skat)';

@@ -358,6 +358,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Maksu
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Sinulla ei ole valtuuksia nähdä tätä sivua.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Maksu epäonnistui, koska tilaus- ja maksusummat eroavat. Yritä uudelleen.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Emme ole saaneet lopullista maksutilaa. Saat ilmoituksen heti, kun saamme pankin/kauppiaan vahvistuksen.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Emme ole vielä saaneet maksun vahvistusta. Jos sinua on veloitettu, tilauksesi näkyy heti, kun vahvistus saapuu.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Yhteensä';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Yhteensä (sis. verot)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Yhteensä (ilman veroja)';
