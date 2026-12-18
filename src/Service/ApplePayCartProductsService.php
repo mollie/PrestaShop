@@ -7,6 +7,7 @@
  * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
  *
  * @see        https://github.com/mollie/PrestaShop
+ *
  * @codingStandardsIgnoreStart
  */
 
@@ -26,7 +27,7 @@ class ApplePayCartProductsService
      *
      * @return array{product: Product, belowMinimalQuantity: bool}|null the first product the cart refused, null when every product is in the cart
      */
-    public function addWantedProducts(Cart $cart, array $products)
+    public function addWantedProducts(\Cart $cart, array $products)
     {
         foreach ($products as $product) {
             $customizationId = $product->getCustomizationId();
@@ -57,7 +58,7 @@ class ApplePayCartProductsService
         return null;
     }
 
-    private function getQuantityInCart(Cart $cart, Product $product, int $customizationId = 0): int
+    private function getQuantityInCart(\Cart $cart, Product $product, int $customizationId = 0): int
     {
         $inCart = $cart->getProductQuantity($product->getProductId(), $product->getProductAttribute(), $customizationId);
 

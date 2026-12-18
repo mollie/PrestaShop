@@ -7,6 +7,7 @@
  * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
  *
  * @see        https://github.com/mollie/PrestaShop
+ *
  * @codingStandardsIgnoreStart
  */
 
@@ -24,12 +25,12 @@ use PHPUnit\Framework\TestCase;
  */
 class ApplePayCartProductsServiceTest extends TestCase
 {
-    const PRODUCT_ID = 19;
-    const CUSTOMIZATION_ID = 4;
+    public const PRODUCT_ID = 19;
+    public const CUSTOMIZATION_ID = 4;
 
     public function testItLeavesACustomizedLineThatIsAlreadyInTheCartAlone()
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->willReturnMap([
             [self::PRODUCT_ID, 0, self::CUSTOMIZATION_ID, 0, ['quantity' => 2]],
             [self::PRODUCT_ID, 0, 0, 0, ['quantity' => 0]],
@@ -43,7 +44,7 @@ class ApplePayCartProductsServiceTest extends TestCase
 
     public function testItLeavesAPlainLineWithTheWantedQuantityAlone()
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->with(self::PRODUCT_ID, 3, 0)->willReturn(['quantity' => 2]);
 
         $cart->expects($this->never())->method('deleteProduct');
@@ -54,7 +55,7 @@ class ApplePayCartProductsServiceTest extends TestCase
 
     public function testItReplacesAPlainLineWithAnotherQuantity()
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->with(self::PRODUCT_ID, 3, 0)->willReturn(['quantity' => 1]);
 
         $cart->expects($this->once())->method('deleteProduct')->with(self::PRODUCT_ID, 3);
@@ -69,7 +70,7 @@ class ApplePayCartProductsServiceTest extends TestCase
      */
     public function testItAddsTheProductPlainWhenTheCartDoesNotHoldTheCustomization()
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->willReturn(['quantity' => 0]);
 
         $cart->expects($this->once())->method('deleteProduct')->with(self::PRODUCT_ID, 0);
@@ -81,7 +82,7 @@ class ApplePayCartProductsServiceTest extends TestCase
     public function testItReturnsTheProductTheCartRefused()
     {
         $product = new Product(self::PRODUCT_ID, 3, 2);
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->willReturn(['quantity' => 0]);
         $cart->method('updateQty')->willReturn(false);
 
@@ -92,7 +93,7 @@ class ApplePayCartProductsServiceTest extends TestCase
 
     public function testItFlagsAProductBelowItsMinimalQuantity()
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->willReturn(['quantity' => 0]);
         $cart->method('updateQty')->willReturn(-1);
 
@@ -103,7 +104,7 @@ class ApplePayCartProductsServiceTest extends TestCase
 
     public function testItReturnsNullWhenEveryProductIsInTheCart()
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->method('getProductQuantity')->willReturn(['quantity' => 0]);
         $cart->method('updateQty')->willReturn(true);
 

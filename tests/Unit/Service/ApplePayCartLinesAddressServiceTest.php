@@ -7,6 +7,7 @@
  * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
  *
  * @see        https://github.com/mollie/PrestaShop
+ *
  * @codingStandardsIgnoreStart
  */
 
@@ -25,9 +26,9 @@ use PHPUnit\Framework\TestCase;
  */
 class ApplePayCartLinesAddressServiceTest extends TestCase
 {
-    const CART_ID = 7;
-    const REAL_ADDRESS_ID = 2;
-    const TEMPORARY_ADDRESS_ID = 9;
+    public const CART_ID = 7;
+    public const REAL_ADDRESS_ID = 2;
+    public const TEMPORARY_ADDRESS_ID = 9;
 
     /** @var CartRepositoryInterface|\PHPUnit\Framework\MockObject\MockObject */
     private $cartRepository;
@@ -113,9 +114,9 @@ class ApplePayCartLinesAddressServiceTest extends TestCase
         return new ApplePayCartLinesAddressService($this->cartRepository, $this->addressRepository);
     }
 
-    private function createCart(int $deliveryAddressId): Cart
+    private function createCart(int $deliveryAddressId): \Cart
     {
-        $cart = $this->createMock(Cart::class);
+        $cart = $this->createMock(\Cart::class);
         $cart->id = self::CART_ID;
         $cart->id_address_delivery = $deliveryAddressId;
 
