@@ -422,6 +422,7 @@ class Config
         PaymentMethod::KLARNA_PAY_NOW,
         PaymentMethod::KLARNA_ONE,
         PaymentMethod::BILLIE,
+        self::RIVERTY,
     ];
 
     const ORDER_API_ONLY_METHODS = [];
@@ -521,6 +522,12 @@ class Config
     public static function isMethodSupported($methodId): bool
     {
         return isset(self::$methods[$methodId]);
+    }
+
+    public static function supportsManualCapture(string $methodId): bool
+    {
+        return in_array($methodId, self::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS, true)
+            || in_array($methodId, self::MOLLIE_MANUAL_CAPTURE_METHODS, true);
     }
 
     public const LOG_SEVERITY_LEVEL_INFORMATIVE = 1;

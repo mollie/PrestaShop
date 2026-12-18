@@ -786,6 +786,10 @@ class TransactionService
             return false;
         }
 
+        if (in_array($apiPayment->method, Config::MOLLIE_MANUAL_CAPTURE_METHODS)) {
+            return true;
+        }
+
         if (!in_array($apiPayment->method, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
             return false;
         }

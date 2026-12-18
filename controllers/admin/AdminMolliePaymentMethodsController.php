@@ -468,6 +468,8 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                         continue;
                     }
 
+                    $isManualCaptureOnly = in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_METHODS, true);
+
                     $formattedMethods[] = [
                         'id' => $methodId,
                         'name' => $method['name'],
@@ -525,9 +527,10 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                             'bankTransferDueDays' => $methodId === 'banktransfer'
                                 ? (string) ($this->configuration->get(Config::MOLLIE_BANKTRANSFER_DUE_DAYS) ?: Config::MOLLIE_BANKTRANSFER_DUE_DAYS_DEFAULT)
                                 : null,
-                            'captureMode' => !empty($methodObj->is_manual_capture) ? 'manual' : 'automatic',
+                            'captureMode' => !empty($methodObj->is_manual_capture) || $isManualCaptureOnly ? 'manual' : 'automatic',
                             'isManualCaptureEligible' => in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS),
-                            'autoCapture' => in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS) ? [
+                            'isManualCaptureOnly' => $isManualCaptureOnly,
+                            'autoCapture' => Config::supportsManualCapture($methodId) ? [
                                 'enabled' => (bool) $this->configuration->get(Config::MOLLIE_METHOD_AUTO_CAPTURE_ENABLED . $methodId),
                                 'statuses' => json_decode($this->configuration->get(Config::MOLLIE_METHOD_AUTO_CAPTURE_STATUSES . $methodId) ?: '[]', true),
                             ] : null,

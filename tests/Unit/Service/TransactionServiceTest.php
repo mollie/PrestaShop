@@ -158,6 +158,34 @@ class TransactionServiceTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider authorizedPaymentProvider
+     */
+    public function testAuthorizedPaymentCreatesAuthorizedOrder(string $method, string $status, bool $manualCaptureSelected, bool $expected): void
+    {
+        $this->paymentMethodRepository->method('isManualCapture')->willReturn($manualCaptureSelected);
+        $payment = $this->apiPayment('tr_test');
+        $payment->method = $method;
+        $payment->status = $status;
+
+        $isManualCapturePayment = new \ReflectionMethod(TransactionService::class, 'isManualCapturePayment');
+        $isManualCapturePayment->setAccessible(true);
+
+        $this->assertSame($expected, $isManualCapturePayment->invoke($this->service(), $payment));
+    }
+
+    public function authorizedPaymentProvider(): array
+    {
+        return [
+            'riverty authorized' => ['riverty', 'authorized', false, true],
+            'billink authorized' => ['billink', 'authorized', false, true],
+            'billink paid' => ['billink', 'paid', false, false],
+            'klarna authorized, manual capture selected' => ['klarna', 'authorized', true, true],
+            'klarna authorized, automatic capture' => ['klarna', 'authorized', false, false],
+            'ideal authorized' => ['ideal', 'authorized', true, false],
+        ];
+    }
+
     private function service(): TransactionService
     {
         $module = $this->getMockBuilder(\Mollie::class)->disableOriginalConstructor()->getMock();
