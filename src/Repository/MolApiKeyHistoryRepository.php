@@ -1,0 +1,45 @@
+<?php
+/**
+ * Mollie       https://www.mollie.nl
+ *
+ * @author      Mollie B.V. <info@mollie.nl>
+ * @copyright   Mollie B.V.
+ * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
+ *
+ * @see        https://github.com/mollie/PrestaShop
+ * @codingStandardsIgnoreStart
+ */
+
+namespace Mollie\Repository;
+
+use Mollie\Shared\Infrastructure\Repository\AbstractRepository;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+class MolApiKeyHistoryRepository extends AbstractRepository implements MolApiKeyHistoryRepositoryInterface
+{
+    public function __construct()
+    {
+        parent::__construct(\MolApiKeyHistory::class);
+    }
+
+    public function existsForShop(int $shopId, string $apiKeyRef): bool
+    {
+        return null !== $this->findOneBy(['id_shop' => $shopId, 'api_key_ref' => $apiKeyRef]);
+    }
+
+    public function findByShop(int $shopId): array
+    {
+        return (new \PrestaShopCollection(\MolApiKeyHistory::class))
+            ->where('id_shop', '=', $shopId)
+            ->orderBy('id_mol_api_key_history', 'desc')
+            ->getResults();
+    }
+
+    public function persist(\MolApiKeyHistory $entry): void
+    {
+        $entry->save();
+    }
+}

@@ -52,6 +52,8 @@ class RefundService
      */
     public function handleRefund(string $transactionId, ?float $amount = null, ?string $orderLineId = null, ?int $quantity = null, ?int $orderId = null, ?string $refundType = null)
     {
+        $this->module->setApiClientForTransaction($transactionId);
+
         try {
             $payment = TransactionUtility::isOrderTransaction($transactionId)
                 ? $this->module->getApiClient()->orders->get($transactionId, ['embed' => 'payments,refunds'])
@@ -104,14 +106,14 @@ class RefundService
         } catch (ApiException $e) {
             if ($e->getCode() === 409 && stripos($e->getMessage(), 'duplicate refund') !== false) {
                 return $this->createErrorResponse(
-                    'A matching refund was just processed on this payment. Please wait a minute and try again.',
+                    $this->module->l('A matching refund was just processed on this payment. Please wait a minute and try again.', self::FILE_NAME),
                     $e
                 );
             }
 
-            return $this->createErrorResponse('The order could not be refunded!', $e);
+            return $this->createErrorResponse($this->module->l('The order could not be refunded!', self::FILE_NAME), $e);
         } catch (Throwable $e) {
-            return $this->createErrorResponse('Something went wrong while processing the refund.', $e);
+            return $this->createErrorResponse($this->module->l('Something went wrong while processing the refund.', self::FILE_NAME), $e);
         }
     }
 
@@ -221,7 +223,7 @@ class RefundService
 
         return [
             'success' => false,
-            'message' => $this->module->l($message, self::FILE_NAME),
+            'message' => $message,
             'error' => $e ? $e->getMessage() : 'NaN',
         ];
     }

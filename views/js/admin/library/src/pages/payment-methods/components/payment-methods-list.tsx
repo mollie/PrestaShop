@@ -50,6 +50,7 @@ export default function PaymentMethodsPage() {
   const notificationIdRef = useRef(0)
   const [enabledMethods, setEnabledMethods] = useState<PaymentMethod[]>([])
   const [disabledMethods, setDisabledMethods] = useState<PaymentMethod[]>([])
+  const [savedSettings, setSavedSettings] = useState<Record<string, PaymentMethod["settings"]>>({})
   const [countries, setCountries] = useState<Country[]>([])
   const [carriers, setCarriers] = useState<Carrier[]>([])
   const [customerGroups, setCustomerGroups] = useState<CustomerGroup[]>([])
@@ -94,6 +95,7 @@ export default function PaymentMethodsPage() {
 
         setEnabledMethods(enabled)
         setDisabledMethods(disabled)
+        setSavedSettings(Object.fromEntries(methods.map((m) => [m.id, m.settings])))
         setCountries(response.data.countries || [])
         setCarriers(response.data.carriers || [])
         setCustomerGroups(response.data.customerGroups || [])
@@ -154,6 +156,14 @@ export default function PaymentMethodsPage() {
       setDisabledMethods(updateMethods(disabledMethods))
     }
   }
+
+  // Untouched cards still share the saved settings object, so only edited ones are serialized
+  const isMethodDirty = (method: PaymentMethod) =>
+    method.id in savedSettings
+    && method.settings !== savedSettings[method.id]
+    && JSON.stringify(method.settings) !== JSON.stringify(savedSettings[method.id])
+
+  const discardMethodSettings = (id: string) => updateMethodSettings(id, savedSettings[id])
 
   const handleReorder = async (newMethods: PaymentMethod[]) => {
     // Update UI immediately for better UX
@@ -216,6 +226,8 @@ export default function PaymentMethodsPage() {
       if (response.success) {
         // Show success notification FIRST (before any updates)
         showNotification({ message: response.message || t('settingsSavedSuccessfully'), type: 'success' })
+        // The server already holds these values even if the refetch below fails
+        setSavedSettings(prev => ({ ...prev, [methodId]: method.settings }))
 
         // Reload ONLY the saved payment method data from server to ensure fresh state
         // This is more efficient than reloading all methods
@@ -227,6 +239,7 @@ export default function PaymentMethodsPage() {
           if (freshMethod) {
             // Preserve the expanded state after save
             freshMethod.isExpanded = true
+            setSavedSettings(prev => ({ ...prev, [methodId]: freshMethod.settings }))
 
             // Update method and move between tabs based on enabled status
             if (freshMethod.settings.enabled) {
@@ -419,6 +432,8 @@ export default function PaymentMethodsPage() {
           onToggleExpanded={toggleExpanded}
           onUpdateSettings={updateMethodSettings}
           onSaveSettings={saveMethodSettings}
+          isMethodDirty={isMethodDirty}
+          onDiscardSettings={discardMethodSettings}
           onReorder={handleReorder}
           savingMethodId={savingMethodId || undefined}
           isDragEnabled={activeTab === "enabled" && !isReorderingSaving}

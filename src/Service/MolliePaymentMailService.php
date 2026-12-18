@@ -21,7 +21,9 @@ use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
 use Mollie\Api\Types\PaymentStatus;
 use Mollie\Factory\ModuleFactory;
+use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepository;
+use Mollie\Service\Api\MollieApiClientProvider;
 use Mollie\Utility\HashUtility;
 use Mollie\Utility\SecureKeyUtility;
 use Mollie\Utility\TransactionUtility;
@@ -50,18 +52,39 @@ class MolliePaymentMailService
      */
     private $mailService;
 
+    /**
+     * @var OrderRepositoryInterface
+     */
+    private $orderRepository;
+
+    /**
+     * @var MollieApiClientProvider
+     */
+    private $apiClientProvider;
+
     public function __construct(
         ModuleFactory $module,
         PaymentMethodRepository $paymentMethodRepository,
-        MailService $mailService
+        MailService $mailService,
+        OrderRepositoryInterface $orderRepository,
+        MollieApiClientProvider $apiClientProvider
     ) {
         $this->module = $module->getModule();
         $this->paymentMethodRepository = $paymentMethodRepository;
         $this->mailService = $mailService;
+        $this->orderRepository = $orderRepository;
+        $this->apiClientProvider = $apiClientProvider;
     }
 
     public function sendSecondChanceMail($orderId)
     {
+        if ($this->orderRepository->isCancelledByEmployee((int) $orderId)) {
+            return [
+                'success' => false,
+                'message' => $this->module->l('This order was cancelled in the shop, so no payment link was sent.', self::FILE_NAME),
+            ];
+        }
+
         $order = new Order($orderId);
         $payment = $this->paymentMethodRepository->getPaymentBy('cart_id', $order->id_cart);
         if (!$payment) {
@@ -77,7 +100,7 @@ class MolliePaymentMailService
 
         $customer = new Customer($order->id_customer);
 
-        $this->module->updateApiKey((int) $order->id_shop);
+        $this->module->setApiClientForTransaction($transactionId);
         /** @var MollieApiClient $api */
         $api = $this->module->getApiClient();
 
@@ -195,8 +218,17 @@ class MolliePaymentMailService
             $cart->id_shop
         );
 
+        // A new payment belongs to the shop's current key, not the key of the old payment.
+        $shopApi = $this->apiClientProvider->getForShop((int) $cart->id_shop);
+        $apiKeyRef = null;
+
+        if ($shopApi) {
+            $api = $shopApi;
+            $apiKeyRef = $this->apiClientProvider->resolveApiKeyRefForShop((int) $cart->id_shop);
+        }
+
         $newPayment = $api->payments->create($paymentData);
-        $updateTransactionId = $this->paymentMethodRepository->updateTransactionId($transactionId, $newPayment->id);
+        $updateTransactionId = $this->paymentMethodRepository->updateTransactionId($transactionId, $newPayment->id, $apiKeyRef);
 
         if ($updateTransactionId) {
             $checkoutUrl = $newPayment->getCheckoutUrl();

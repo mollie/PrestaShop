@@ -18,9 +18,12 @@ use Mollie\Builder\ApiTestFeedbackBuilder;
 use Mollie\Config\Config;
 use Mollie\Exception\MollieException;
 use Mollie\Logger\LoggerInterface;
+use Mollie\Service\Api\ApiKeyHistoryService;
+use Mollie\Service\ExpressComponent\ExpressApplePayDomainFileService;
 use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Service\PaymentMethod\EnvironmentSettingsCopyService;
 use Mollie\Utility\ExceptionUtility;
+use Mollie\Verification\Employee\DeniesAjaxWithoutTabRight;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -28,6 +31,8 @@ if (!defined('_PS_VERSION_')) {
 
 class AdminMollieAuthenticationController extends ModuleAdminController
 {
+    use DeniesAjaxWithoutTabRight;
+
     const FILE_NAME = 'AdminMollieAuthenticationController';
 
     /** @var Mollie */
@@ -89,6 +94,7 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                 'testApiKey' => $this->module->l('Test API Key', self::FILE_NAME),
                 'liveApiKey' => $this->module->l('Live API Key', self::FILE_NAME),
                 'apiKeyPlaceholder' => $this->module->l('Enter your API key here', self::FILE_NAME),
+                'apiKeySavedPlaceholder' => $this->module->l('A key is saved. Enter a new key to replace it.', self::FILE_NAME),
                 'apiKeyDescription' => $this->module->l('Required for connecting to the %s mode.', self::FILE_NAME),
                 'connect' => $this->module->l('Connect', self::FILE_NAME),
                 'connecting' => $this->module->l('Connecting...', self::FILE_NAME),
@@ -234,6 +240,12 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
         $settingsMutatingActions = ['saveApiKey', 'switchEnvironment', 'copyTestSettingsToLive'];
 
+        $requiredRight = in_array($action, $settingsMutatingActions, true) ? 'edit' : 'view';
+
+        if ($this->denyAjaxWithoutTabRight($requiredRight, 'AdminMollieAuthentication')) {
+            return;
+        }
+
         if (in_array($action, $settingsMutatingActions, true) && !$this->multistoreSettingsContextGuard->canEditSettings()) {
             $this->ajaxRender(json_encode([
                 'success' => false,
@@ -335,8 +347,11 @@ class AdminMollieAuthenticationController extends ModuleAdminController
         $this->ajaxRender(json_encode([
             'success' => true,
             'data' => [
-                'test_api_key' => $testApiKey ?: '',
-                'live_api_key' => $liveApiKey ?: '',
+                // An admin bundle from an earlier version reads these as strings and fails to render without them
+                'test_api_key' => '',
+                'live_api_key' => '',
+                'has_test_key' => !empty($testApiKey),
+                'has_live_key' => !empty($liveApiKey),
                 'environment' => $environment ? 'live' : 'test',
                 'is_configured' => !empty($testApiKey) || !empty($liveApiKey),
                 'is_connected' => $environment ? $liveKeyValid : $testKeyValid,
@@ -417,10 +432,19 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
             $configKey = ($environment === 'live') ? Config::MOLLIE_API_KEY : Config::MOLLIE_API_KEY_TEST;
 
+            $previousApiKey = (string) $this->configuration->get($configKey);
+            if ($previousApiKey && $previousApiKey !== $apiKey) {
+                $this->recordPreviousApiKey($previousApiKey);
+            }
+
             $this->configuration->updateValue($configKey, $apiKey);
 
             $environmentValue = ($environment === 'live') ? Config::ENVIRONMENT_LIVE : Config::ENVIRONMENT_TEST;
             $this->configuration->updateValue(Config::MOLLIE_ENVIRONMENT, $environmentValue);
+
+            if ($environment === 'live') {
+                $this->placeExpressApplePayDomainFile();
+            }
 
             /** @var \Mollie\Service\SegmentTracker $segmentTracker */
             $segmentTracker = $this->module->getService(\Mollie\Service\SegmentTracker::class);
@@ -450,6 +474,29 @@ class AdminMollieAuthenticationController extends ModuleAdminController
         }
     }
 
+    private function recordPreviousApiKey(string $previousApiKey): void
+    {
+        /** @var ApiKeyHistoryService $apiKeyHistoryService */
+        $apiKeyHistoryService = $this->module->getService(ApiKeyHistoryService::class);
+
+        try {
+            $apiKeyHistoryService->record((int) $this->context->shop->id, $previousApiKey);
+        } catch (\Throwable $e) {
+            /** @var LoggerInterface $logger */
+            $logger = $this->module->getService(LoggerInterface::class);
+            $logger->error(sprintf('%s - Failed to keep the previous API key', self::FILE_NAME), [
+                'exceptions' => ExceptionUtility::getExceptions($e),
+            ]);
+        }
+    }
+
+    private function placeExpressApplePayDomainFile(): void
+    {
+        /** @var ExpressApplePayDomainFileService $domainFileService */
+        $domainFileService = $this->module->getService(ExpressApplePayDomainFileService::class);
+        $domainFileService->placeForExpress();
+    }
+
     private function ajaxSwitchEnvironment(): void
     {
         try {
@@ -476,7 +523,6 @@ class AdminMollieAuthenticationController extends ModuleAdminController
                     'message' => $this->module->l('The stored API key for this mode is not accepted. Enter a new key and connect to switch.', self::FILE_NAME),
                     'data' => [
                         'environment' => $environment,
-                        'api_key' => $apiKey,
                     ],
                 ]));
 
@@ -485,13 +531,17 @@ class AdminMollieAuthenticationController extends ModuleAdminController
 
             $this->configuration->updateValue(Config::MOLLIE_ENVIRONMENT, $environmentValue);
 
+            if ($environment === 'live' && $isConnected) {
+                $this->placeExpressApplePayDomainFile();
+            }
+
             $this->ajaxRender(json_encode([
                 'success' => true,
                 'message' => 'Environment switched successfully',
                 'data' => [
                     'environment' => $environment,
                     'is_connected' => $isConnected,
-                    'api_key' => $apiKey,
+                    'has_stored_key' => !empty($apiKey),
                 ],
             ]));
         } catch (MollieException $e) {

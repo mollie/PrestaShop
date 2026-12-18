@@ -37,6 +37,12 @@ for (const method of paymentMethods) {
     // A BO page load plus a save round-trip does not always fit the 30s default.
     test.setTimeout(90_000);
 
+    // Save stays disabled until the form changes, so a method the setups already
+    // enabled starts switched off: enabling it is then a real change to save.
+    if (isMethodEnabled(method.id)) {
+      setMethodConfig(method.id, { enabled: false });
+    }
+
     const methods = new PaymentMethodsPage(page);
     await methods.goto();
 

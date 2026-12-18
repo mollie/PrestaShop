@@ -46,6 +46,7 @@ final class DatabaseTableInstaller implements InstallerInterface
 				`order_id`        INT(64),
 				`order_reference` VARCHAR(191),
 				`mandate_id`      VARCHAR(64),
+				`api_key_ref`     VARCHAR(32),
 				`method`          VARCHAR(128) NOT NULL,
 				`bank_status`     VARCHAR(64)  NOT NULL,
 				`reason`          VARCHAR(64),
@@ -137,9 +138,21 @@ final class DatabaseTableInstaller implements InstallerInterface
                 `currency_iso` VARCHAR(3) NOT NULL,
                 `webhook_token` VARCHAR(32) NOT NULL DEFAULT \'\',
                 `status` VARCHAR(32) NOT NULL DEFAULT \'open\',
+                `collect_details` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
                 `created_at` DATETIME NOT NULL,
                 `updated_at` DATETIME NOT NULL,
                 INDEX `idx_mol_express_session_cart` (`id_cart`)
+            ) ENGINE=' . _MYSQL_ENGINE_ . ' DEFAULT CHARSET=utf8;
+        ';
+
+        $sql[] = '
+            CREATE TABLE IF NOT EXISTS `' . _DB_PREFIX_ . 'mol_api_key_history` (
+                `id_mol_api_key_history` INT(64) NOT NULL PRIMARY KEY AUTO_INCREMENT,
+                `id_shop` INT(64) NOT NULL,
+                `api_key` TEXT NOT NULL,
+                `api_key_ref` VARCHAR(32) NOT NULL,
+                `created_at` DATETIME NOT NULL,
+                UNIQUE KEY `uniq_mol_api_key_history_shop_ref` (`id_shop`, `api_key_ref`)
             ) ENGINE=' . _MYSQL_ENGINE_ . ' DEFAULT CHARSET=utf8;
         ';
 
@@ -202,7 +215,23 @@ final class DatabaseTableInstaller implements InstallerInterface
             return false;
         }
 
+        if (!$this->addApiKeyRefColumn()) {
+            return false;
+        }
+
         return $this->addPaymentOverviewIndexes();
+    }
+
+    private function addApiKeyRefColumn(): bool
+    {
+        if ($this->columnExists('mollie_payments', 'api_key_ref')) {
+            return true;
+        }
+
+        return (bool) Db::getInstance()->execute('
+            ALTER TABLE `' . _DB_PREFIX_ . 'mollie_payments`
+            ADD COLUMN `api_key_ref` VARCHAR(32) DEFAULT NULL;
+        ');
     }
 
     private function addMandateIdColumn(): bool
