@@ -49,12 +49,31 @@ class OrderStateInstaller implements InstallerInterface
      */
     public function install(): bool
     {
+        return $this->installOrderStates(false);
+    }
+
+    /**
+     * Unlike install (and a reset), keeps a merchant's "Skip this status" choice.
+     *
+     * @throws CouldNotInstallModule
+     */
+    public function upgrade(): bool
+    {
+        return $this->installOrderStates(true);
+    }
+
+    /**
+     * @throws CouldNotInstallModule
+     */
+    private function installOrderStates(bool $keepSkipped): bool
+    {
         $this->installOrderState(
             Config::MOLLIE_STATUS_PARTIAL_REFUND,
             new OrderStateData(
                 'Partially refunded by Mollie',
                 '#6F8C9F'
-            )
+            ),
+            $keepSkipped
         );
 
         $this->installOrderState(
@@ -62,7 +81,8 @@ class OrderStateInstaller implements InstallerInterface
             new OrderStateData(
                 'Awaiting Mollie payment',
                 '#4169E1'
-            )
+            ),
+            $keepSkipped
         );
 
         $this->installOrderState(
@@ -70,7 +90,8 @@ class OrderStateInstaller implements InstallerInterface
             new OrderStateData(
                 'Partially shipped',
                 '#8A2BE2'
-            )
+            ),
+            $keepSkipped
         );
 
         $this->installOrderState(
@@ -79,7 +100,8 @@ class OrderStateInstaller implements InstallerInterface
                 'Completed',
                 '#3d7d1c',
                 true
-            )
+            ),
+            $keepSkipped
         );
 
         $this->installOrderState(
@@ -95,7 +117,8 @@ class OrderStateInstaller implements InstallerInterface
                 true,
                 EmailTemplate::PAYMENT,
                 true
-            )
+            ),
+            $keepSkipped
         );
 
         $this->installOrderState(
@@ -111,7 +134,8 @@ class OrderStateInstaller implements InstallerInterface
                 true,
                 EmailTemplate::SHIPPED,
                 true
-            )
+            ),
+            $keepSkipped
         );
 
         $this->installOrderState(
@@ -119,8 +143,11 @@ class OrderStateInstaller implements InstallerInterface
             new OrderStateData(
                 'Mollie Chargeback',
                 '#E74C3C'
-            )
+            ),
+            $keepSkipped
         );
+
+        $this->installPartiallyCapturedState($keepSkipped);
 
         return true;
     }
@@ -128,36 +155,119 @@ class OrderStateInstaller implements InstallerInterface
     /**
      * @throws CouldNotInstallModule
      */
-    private function installOrderState(string $orderStatus, OrderStateData $orderStateInstallerData): void
+    public function installPartiallyCapturedState(bool $keepSkipped = false): void
     {
-        if ($this->validateIfStatusExists($orderStatus)) {
-            $this->enableState($orderStatus);
+        $this->installOrderState(
+            Config::MOLLIE_STATUS_PARTIALLY_CAPTURED,
+            new OrderStateData(
+                'Partially captured by Mollie',
+                '#E67E22',
+                false,
+                true
+            ),
+            $keepSkipped
+        );
+    }
 
+    /**
+     * @throws CouldNotInstallModule
+     */
+    private function installOrderState(string $orderStatus, OrderStateData $orderStateInstallerData, bool $keepSkipped): void
+    {
+        $shopIdsWithoutState = [];
+
+        foreach (\Shop::getShops(false) as $shop) {
+            $shopId = (int) $shop['id_shop'];
+
+            if ($this->needsOrderState($orderStatus, $this->configurationAdapter->getStored($orderStatus, $shopId), $keepSkipped)) {
+                $shopIdsWithoutState[] = $shopId;
+            }
+        }
+
+        $globalNeedsState = $this->needsOrderState($orderStatus, $this->configurationAdapter->getGlobalValue($orderStatus), $keepSkipped);
+
+        if (empty($shopIdsWithoutState) && !$globalNeedsState) {
             return;
         }
 
-        $orderState = $this->createOrderState($orderStateInstallerData);
+        $orderState = $this->findModuleOrderState($orderStateInstallerData);
 
-        $this->updateStateConfiguration($orderStatus, $orderState);
+        if (!$orderState) {
+            $orderState = $this->createOrderState($orderStateInstallerData);
+        }
+
+        foreach ($shopIdsWithoutState as $shopId) {
+            $this->configurationAdapter->updateValue($orderStatus, (int) $orderState->id, $shopId);
+        }
+
+        // Also for all shops, so a shop added after the install inherits it.
+        if ($globalNeedsState) {
+            $this->configurationAdapter->updateGlobalValue($orderStatus, (int) $orderState->id);
+        }
     }
 
-    private function validateIfStatusExists(string $key): bool
+    /**
+     * An empty value written by old installs is not a skip, only an explicit 0 is. A deleted module
+     * state is restored on the way, as a reinstall should bring it back.
+     *
+     * @param string|int|false $storedValue
+     */
+    private function needsOrderState(string $key, $storedValue, bool $keepSkipped): bool
     {
-        $existingStateId = (int) $this->configurationAdapter->get($key);
-        $orderState = new OrderState($existingStateId);
+        if ($keepSkipped && in_array($key, Config::ORDER_STATUSES_WITH_SKIP, true) && (string) $storedValue === '0') {
+            return false;
+        }
 
-        // if state already existed we won't install new one.
-        return \Validate::isLoadedObject($orderState);
+        $orderState = new OrderState((int) $storedValue);
+
+        if (!\Validate::isLoadedObject($orderState) || ($orderState->deleted && !$this->isModuleOrderState($orderState))) {
+            return true;
+        }
+
+        $this->restoreIfDeleted($orderState);
+
+        return false;
     }
 
-    private function enableState(string $key): void
+    /**
+     * Matched on module, colour and flags rather than the name, which merchants translate or rename.
+     * Colour and flags differ for every state the module installs.
+     */
+    private function findModuleOrderState(OrderStateData $orderStateData): ?OrderState
     {
-        $existingStateId = (int) $this->configurationAdapter->get($key);
-        $orderState = new OrderState($existingStateId);
+        $query = (new \DbQuery())
+            ->select('id_order_state')
+            ->from('order_state')
+            ->where('module_name = "' . pSQL($this->moduleFactory->getModuleName()) . '"')
+            ->where('UPPER(color) = "' . pSQL(\Tools::strtoupper($orderStateData->getColor())) . '"')
+            ->where('send_email = ' . (int) $orderStateData->isSendEmail())
+            ->where('logable = ' . (int) $orderStateData->isLogable())
+            ->where('invoice = ' . (int) $orderStateData->isInvoice())
+            ->where('delivery = ' . (int) $orderStateData->isDelivery())
+            ->where('shipped = ' . (int) $orderStateData->isShipped())
+            ->where('paid = ' . (int) $orderStateData->isPaid())
+            ->orderBy('deleted ASC, id_order_state ASC');
 
-        $this->updateStateConfiguration($key, $orderState);
+        $orderStateId = (int) \Db::getInstance()->getValue($query);
 
-        if ((bool) !$orderState->deleted) {
+        if (!$orderStateId) {
+            return null;
+        }
+
+        $orderState = new OrderState($orderStateId);
+        $this->restoreIfDeleted($orderState);
+
+        return $orderState;
+    }
+
+    private function isModuleOrderState(OrderState $orderState): bool
+    {
+        return $orderState->module_name === $this->moduleFactory->getModuleName();
+    }
+
+    private function restoreIfDeleted(OrderState $orderState): void
+    {
+        if (!$orderState->deleted) {
             return;
         }
 
@@ -200,13 +310,5 @@ class OrderStateInstaller implements InstallerInterface
         $this->orderStateImageService->createOrderStateLogo($orderState->id);
 
         return $orderState;
-    }
-
-    private function updateStateConfiguration(string $key, OrderState $orderState): void
-    {
-        $shops = \Shop::getShops();
-        foreach ($shops as $shop) {
-            $this->configurationAdapter->updateValue($key, (int) $orderState->id, (int) $shop['id_shop']);
-        }
     }
 }

@@ -16,6 +16,7 @@ use Mollie\Adapter\ConfigurationAdapter;
 use Mollie\Config\Config;
 use Mollie\Logger\LoggerInterface;
 use Mollie\Repository\PaymentMethodRepositoryInterface;
+use Mollie\Utility\TransactionUtility;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -60,13 +61,18 @@ class AutoCaptureService
         $transactionId = $payment['transaction_id'];
         $methodId = $payment['method'] ?? '';
 
-        if (!in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
+        $isAlwaysManual = in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_METHODS);
+
+        if ($isAlwaysManual && TransactionUtility::isOrderTransaction($transactionId)) {
             return;
         }
 
-        $environment = (int) $this->configurationAdapter->get(Config::MOLLIE_ENVIRONMENT);
+        $isManual = $isAlwaysManual || (
+            Config::supportsManualCapture($methodId)
+            && $this->paymentMethodRepository->isManualCapture($methodId, (int) $this->configurationAdapter->get(Config::MOLLIE_ENVIRONMENT))
+        );
 
-        if (!$this->paymentMethodRepository->isManualCapture($methodId, $environment)) {
+        if (!$isManual) {
             return;
         }
 

@@ -22,12 +22,12 @@
         <table class="table table-striped table-bordered table-labeled hidden-sm-down">
             <thead class="thead-default">
             <tr>
-                <th>{l s='Subscription id' d='Shop.Theme.Checkout'}</th>
+                <th>{l s='Subscription id' mod='mollie'}</th>
                 <th>{l s='Status' d='Shop.Theme.Checkout'}</th>
-                <th>{l s='Method' d='Shop.Theme.Checkout'}</th>
-                <th>{l s='Product name' d='Shop.Theme.Checkout'}</th>
+                <th>{l s='Method' mod='mollie'}</th>
+                <th>{l s='Product name' mod='mollie'}</th>
                 <th>{l s='Total price' d='Shop.Theme.Checkout'}</th>
-                <th>{l s='Date created' d='Shop.Theme.Checkout'}</th>
+                <th>{l s='Date created' mod='mollie'}</th>
                 <th></th>
             </tr>
             </thead>

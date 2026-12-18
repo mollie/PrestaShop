@@ -11,6 +11,8 @@
  */
 
 use Mollie\Config\Config;
+use Mollie\DTO\PaymentFeeData;
+use Mollie\Provider\PaymentFeeProviderInterface;
 use Mollie\Service\PaymentMethod\PaymentMethodRestrictionValidation\AmountPaymentMethodRestrictionValidator;
 use Mollie\Tests\Unit\Tools\UnitTestCase;
 
@@ -50,7 +52,8 @@ class AmountPaymentRestrictionValidationTest extends UnitTestCase
         ;
 
         $versionSpecificValidation = new AmountPaymentMethodRestrictionValidator(
-            $this->context
+            $this->context,
+            $this->mockPaymentFeeProvider(new PaymentFeeData(0.00, 0.00, 0.00, false))
         );
 
         $isValid = $versionSpecificValidation->isValid($this->paymentMethod);
@@ -104,5 +107,69 @@ class AmountPaymentRestrictionValidationTest extends UnitTestCase
                 'expectedResult' => true,
             ],
         ];
+    }
+
+    /**
+     * @dataProvider getPaymentFeeRestrictionDataProvider
+     */
+    public function testIsValidWithPaymentFee(float $totalOrderAmount, PaymentFeeData $paymentFee, bool $expectedResult)
+    {
+        $this->paymentMethod->min_amount = 0;
+        $this->paymentMethod->max_amount = 0;
+
+        $this->context
+            ->method('getCart')
+            ->willReturn($this->mockCart($totalOrderAmount))
+        ;
+
+        $this->context
+            ->method('getCurrency')
+            ->willReturn($this->mockCurrency('EUR', 1))
+        ;
+
+        $validator = new AmountPaymentMethodRestrictionValidator(
+            $this->context,
+            $this->mockPaymentFeeProvider($paymentFee)
+        );
+
+        $this->assertSame($expectedResult, $validator->isValid($this->paymentMethod));
+    }
+
+    public function getPaymentFeeRestrictionDataProvider()
+    {
+        return [
+            'Negative fee larger than the cart' => [
+                'totalOrderAmount' => 11.90,
+                'paymentFee' => new PaymentFeeData(-20.00, -20.00, 0.00, true),
+                'expectedResult' => false,
+            ],
+            'Negative fee equal to the cart' => [
+                'totalOrderAmount' => 20.00,
+                'paymentFee' => new PaymentFeeData(-20.00, -20.00, 0.00, true),
+                'expectedResult' => false,
+            ],
+            'Negative fee smaller than the cart' => [
+                'totalOrderAmount' => 11.90,
+                'paymentFee' => new PaymentFeeData(-1.00, -1.00, 0.00, true),
+                'expectedResult' => true,
+            ],
+            'Positive fee' => [
+                'totalOrderAmount' => 11.90,
+                'paymentFee' => new PaymentFeeData(20.00, 20.00, 0.00, true),
+                'expectedResult' => true,
+            ],
+        ];
+    }
+
+    private function mockPaymentFeeProvider(PaymentFeeData $paymentFee)
+    {
+        $paymentFeeProvider = $this->createMock(PaymentFeeProviderInterface::class);
+
+        $paymentFeeProvider
+            ->method('getPaymentFee')
+            ->willReturn($paymentFee)
+        ;
+
+        return $paymentFeeProvider;
     }
 }

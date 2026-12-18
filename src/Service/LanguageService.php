@@ -49,6 +49,7 @@ class LanguageService
             Config::MOLLIE_AWAITING_PAYMENT => $this->module->l('Awaiting', self::FILE_NAME),
             Mollie\Config\Config::PARTIAL_REFUND_CODE => $this->module->l('Partially refunded', self::FILE_NAME),
             Mollie\Config\Config::MOLLIE_CHARGEBACK => $this->module->l('Chargeback', self::FILE_NAME),
+            Mollie\Config\Config::PARTIALLY_CAPTURED_CODE => $this->module->l('Partially captured', self::FILE_NAME),
             'Payment fee' => $this->module->l('Payment fee', self::FILE_NAME),
             'Shipping' => $this->module->l('Shipping', self::FILE_NAME),
             'Gift wrapping' => $this->module->l('Gift wrapping', self::FILE_NAME),
