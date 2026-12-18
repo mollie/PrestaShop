@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Alles';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Selecteer een categorie voor alle producten in uw webshop.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoriseert betalingen tot 28 dagen. Om automatisch geld vast te leggen wanneer een bestelling wordt verzonden, schakelt u \"Automatisch verzenden bij gemarkeerde statussen\" in bij de geavanceerde instellingen. Als er geen vastlegging plaatsvindt binnen 28 dagen, verloopt de autorisatie en kan de betaling niet worden geïnd.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s wordt bij het afrekenen alleen getoond als de klant betaalt in EUR, GBP, DKK, NOK, SEK of USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Getoond aan klanten die betalen in: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Geen van de valuta\'s van uw winkel werkt met %s. Schakel EUR, GBP, DKK, NOK, SEK of USD in via International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API niet geconfigureerd. Configureer eerst de API-sleutels.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Methode-ID ontbreekt';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Opslaan van betaalmethode mislukt';
@@ -562,6 +565,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'De geselecteerde betaalmethode is niet beschikbaar voor het bedrag van uw bestelling. Selecteer een andere betaalmethode en probeer het opnieuw.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'De voornaam is ongeldig. Controleer en probeer opnieuw.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'De achternaam is ongeldig. Controleer en probeer opnieuw.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Deze betaalmethode is niet beschikbaar in deze valuta. Kies een andere betaalmethode.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'De verzendinfo kan niet worden verstuurd. Het orderkenmerk (%s) bevat geen informatie over de verzending.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'De verzendinfo kan niet worden verstuurd. Het orderkenmerk (%s) bevat geen informatie over de betaling.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'De verzendinfo kan niet worden verstuurd. Het orderkenmerk (%s) is een normale betaling.';

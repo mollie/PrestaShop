@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Tout';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Sélectionnez une catégorie pour tous les produits de votre boutique.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorise les paiements pendant 28 jours maximum. Pour capturer automatiquement les fonds lors de l\'expédition d\'une commande, activez \"Expédier automatiquement aux statuts marqués\" dans les paramètres avancés. Si aucune capture n\'a lieu dans les 28 jours, l\'autorisation expire et le paiement ne peut pas être collecté.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s s\'affiche au paiement uniquement lorsque le client paie en EUR, GBP, DKK, NOK, SEK ou USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Affiché aux clients qui paient en : %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Aucune des devises de votre boutique ne fonctionne avec %s. Activez EUR, GBP, DKK, NOK, SEK ou USD dans International > Localisation > Devises.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API non configurée. Veuillez d’abord configurer les clés API.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'ID de méthode manquant';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Échec de l\'enregistrement de la méthode de paiement';
@@ -562,6 +565,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'L\'option de paiement que vous avez choisie n\'est pas disponible pour le montant total de votre commande. Veuillez choisir une autre méthode de paiement et réessayer.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Le prénom est invalide. Veuillez vérifier et réessayer.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Le nom de famille est invalide. Veuillez vérifier et réessayer.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Ce moyen de paiement n\'est pas disponible dans cette devise. Veuillez choisir un autre moyen de paiement.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Les informations d\'expédition ne peuvent pas être envoyées. La référence de commande (%s) n\'a pas d\'informations d\'expédition.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Les informations d\'expédition ne peuvent pas être envoyées. La référence de commande (%s) n\'a pas d\'informations de paiement.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Les informations d\'expédition ne peuvent pas être envoyées. La référence de commande (%s) est un paiement régulier.';

@@ -396,6 +396,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_c2f73af3130be4b4967a475ab846c546'
 $_MODULE['<{mollie}prestashop>exceptionservice_8fd8f922a86b3622988898a8da551885'] = 'Φαίνεται ότι έχετε εισάγει λάθος μορφή τηλεφωνικού αριθμού στο βήμα διεύθυνσης χρέωσης. Παρακαλώ αλλάξτε τον αριθμό και προσπαθήστε ξανά.';
 $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'] = 'Φαίνεται ότι έχετε εισάγει λάθος μορφή τηλεφωνικού αριθμού στο βήμα διεύθυνσης αποστολής. Παρακαλώ αλλάξτε τον αριθμό και προσπαθήστε ξανά.';
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Η επιλεγμένη επιλογή πληρωμής δεν είναι διαθέσιμη για το συνολικό ποσό της παραγγελίας σας. Παρακαλώ εξετάστε το ενδεχόμενο να χρησιμοποιήσετε άλλη επιλογή πληρωμής και προσπαθήστε ξανά.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Αυτός ο τρόπος πληρωμής δεν είναι διαθέσιμος σε αυτό το νόμισμα. Παρακαλώ επιλέξτε άλλο τρόπο πληρωμής.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Δεν είναι δυνατή η αποστολή πληροφοριών αποστολής. Η αναφορά παραγγελίας (%s) δεν έχει πληροφορίες αποστολής.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Δεν είναι δυνατή η αποστολή πληροφοριών αποστολής. Η αναφορά παραγγελίας (%s) δεν έχει πληροφορίες πληρωμής.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Δεν είναι δυνατή η αποστολή πληροφοριών αποστολής. Η αναφορά παραγγελίας (%s) είναι μια κανονική πληρωμή.';
@@ -587,6 +588,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Όλα';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Επιλέξτε μια κατηγορία για όλα τα προϊόντα στο ηλεκτρονικό σας κατάστημα.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Η Klarna εξουσιοδοτεί πληρωμές για έως 28 ημέρες. Για αυτόματη δέσμευση κεφαλαίων κατά την αποστολή μιας παραγγελίας, ενεργοποιήστε την επιλογή "Αυτόματη αποστολή σε επισημασμένες καταστάσεις" στις ρυθμίσεις για προχωρημένους. Αν δεν γίνει δέσμευση εντός 28 ημερών, η εξουσιοδότηση λήγει και η πληρωμή δεν μπορεί να εισπραχθεί.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = 'Το %s εμφανίζεται στο ταμείο μόνο όταν ο πελάτης πληρώνει σε EUR, GBP, DKK, NOK, SEK ή USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Εμφανίζεται σε πελάτες που πληρώνουν σε: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Κανένα από τα νομίσματα του καταστήματός σας δεν λειτουργεί με το %s. Ενεργοποιήστε EUR, GBP, DKK, NOK, SEK ή USD στο International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'Το API δεν έχει διαμορφωθεί. Παρακαλώ διαμορφώστε πρώτα τα κλειδιά API.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Λείπει το αναγνωριστικό μεθόδου';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Αποτυχία αποθήκευσης μεθόδου πληρωμής';

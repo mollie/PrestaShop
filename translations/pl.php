@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Wszystko';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Wybierz kategorię dla wszystkich produktów w sklepie.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoryzuje płatności na okres do 28 dni. Aby automatycznie przechwytywać środki podczas wysyłki zamówienia, włącz opcję \"Automatycznie wyślij przy oznaczonych statusach\" w ustawieniach zaawansowanych. Jeśli przechwycenie nie nastąpi w ciągu 28 dni, autoryzacja wygasa i płatność nie może zostać pobrana.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s jest wyświetlany przy kasie tylko wtedy, gdy klient płaci w EUR, GBP, DKK, NOK, SEK lub USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Wyświetlane klientom płacącym w: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Żadna z walut Twojego sklepu nie działa z %s. Włącz EUR, GBP, DKK, NOK, SEK lub USD w Międzynarodowy > Lokalizacja > Waluty.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API nie jest skonfigurowane. Najpierw skonfiguruj klucze API.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Brak ID metody';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Nie udało się zapisać metody płatności';
@@ -562,6 +565,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Wybrana opcja płatności jest niedostępna dla całkowitej kwoty Twojego zamówienia. Proszę rozważyć użycie innej opcji płatności i spróbować ponownie.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Imię jest nieprawidłowe. Sprawdź i spróbuj ponownie.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Drugie imię jest nieprawidłowe. Sprawdź i spróbuj ponownie.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Ta metoda płatności nie jest dostępna w tej walucie. Wybierz inną metodę płatności.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Nie udało się wysłać informacji o wysyłce. Zamówienie (%s) nie posiada informacji o wysyłce.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Nie udało się wysłać informacji o wysyłce. Zamówienie (%s) nie posiada informacji o płatności.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Nie udało się wysłać informacji o wysyłce. Zamówienie (%s) jest płatnością cykliczną.';

@@ -398,6 +398,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_c2f73af3130be4b4967a475ab846c546'
 $_MODULE['<{mollie}prestashop>exceptionservice_8fd8f922a86b3622988898a8da551885'] = 'Zdá sa, že ste zadali nesprávny formát telefónneho čísla v kroku fakturačnej adresy. Prosím, zmente číslo a skúste znova.';
 $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'] = 'Vyzerá to, že ste zadali nesprávny formát telefónneho čísla v kroku dodacej adresy. Zmeňte číslo a skúste to znova.';
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Zvolená platobná možnosť nie je dostupná pre celkovú sumu vašej objednávky. Prosím, zvážte inú platobnú možnosť a skúste to znova.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Tento spôsob platby nie je v tejto mene dostupný. Prosím, zvoľte iný spôsob platby.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Informácie o zásielke nie je možné odoslať. Objednávka s referenciou (%s) neobsahuje žiadne údaje o doručení.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Informácie o zásielke nie je možné odoslať. Objednávka s referenciou (%s) neobsahuje žiadne platobné údaje.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Informácie o zásielke sa nemôžu odoslať. Referencia objednávky (%s) je bežná platba.';
@@ -589,6 +590,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Všetko';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Vyberte kategóriu, ktorá sa použije pre všetky produkty vo vašom e-shope.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizuje platby na maximálne 28 dní. Na automatické zaúčtovanie prostriedkov pri odoslaní objednávky povoľte \"Automaticky odoslať pri označenom stave\" v rozšírených nastaveniach. Ak sa do 28 dní nezrealizuje žiadne zaúčtovanie, autorizácia vyprší a platbu nie je možné vybrať.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s sa v pokladni zobrazí iba vtedy, keď zákazník platí v EUR, GBP, DKK, NOK, SEK alebo USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Zobrazuje sa zákazníkom, ktorí platia v: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Žiadna z mien vášho obchodu nefunguje s %s. Zapnite EUR, GBP, DKK, NOK, SEK alebo USD v International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API nie je nakonfigurované. Najprv nakonfigurujte API kľúče.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Chýba ID metódy';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Nepodarilo sa uložiť platobnú metódu';

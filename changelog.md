@@ -35,6 +35,8 @@
 + Fixed texts showing in English in shops that run in another language, including the express checkout block, the Apple Pay payment sheet lines, the per-shop notices, the subscription email subjects and the order cancel messages. Greek, Estonian, Icelandic and Slovak shops also get the order panel and its refund, capture and cancel dialogs translated
 + The Save button on Advanced Settings and on each payment method now stays at the bottom of the screen while scrolling, shows whether there are unsaved changes and offers a Discard option
 + Fixed the payment method country restrictions and the payment fee tax rules group looking empty after saving on PrestaShop 9, so saved countries could not be removed or changed
++ Vipps and MobilePay now work on Mollie's new card-based model: shown only for EUR, GBP, DKK, NOK, SEK and USD carts, with a currency notice in the payment method settings
+
 
 ## Changes in release 6.4.8
 + Fixed the back office Orders page crashing when the shop has a Mollie order from 2023 with a dot in its reference, for example ord_1.zih1s5

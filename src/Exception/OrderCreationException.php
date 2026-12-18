@@ -35,4 +35,6 @@ class OrderCreationException extends \Exception
     const WRONG_FAMILY_NAME = 8;
 
     const WRONG_GIVEN_NAME = 9;
+
+    const CURRENCY_NOT_SUPPORTED = 10;
 }

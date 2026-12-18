@@ -16,6 +16,7 @@ use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Tests\Unit\BaseTestCase;
+use MolPaymentMethod;
 
 class PaymentMethodServiceCheckoutMethodTest extends BaseTestCase
 {
@@ -55,6 +56,51 @@ class PaymentMethodServiceCheckoutMethodTest extends BaseTestCase
             'payment without metadata' => [
                 null, null, 'creditcard',
             ],
+            'Vipps chosen, reported as a card payment' => [
+                ['cart_id' => 1, 'method_id' => 'vipps'], 'vipps', 'vipps',
+            ],
+            'Vipps payment without metadata, wallet wins' => [
+                null, 'vipps', 'vipps',
+            ],
+        ];
+    }
+
+    public function testItResolvesVippsFromTheOldBetaModel(): void
+    {
+        $payment = new Payment($this->mock(MollieApiClient::class));
+        $payment->id = 'tr_test';
+        $payment->resource = 'payment';
+        $payment->method = 'vipps';
+
+        $this->assertSame('vipps', $this->createService()->getCheckoutMethodId($payment));
+    }
+
+    /**
+     * @dataProvider walletLabelProvider
+     */
+    public function testItLabelsAWalletAsACardPayment(string $wallet, string $expected): void
+    {
+        $payment = new Payment($this->mock(MollieApiClient::class));
+        $payment->id = 'tr_test';
+        $payment->resource = 'payment';
+        $payment->method = 'creditcard';
+        $payment->details = (object) ['wallet' => $wallet];
+
+        $service = $this->getMockBuilder(PaymentMethodService::class)
+            ->disableOriginalConstructor()
+            ->setMethods(['getMethodName'])
+            ->getMock();
+        $service->method('getMethodName')->with('creditcard')->willReturn('Card');
+
+        $this->assertSame($expected, $service->getPaymentMethodName(new MolPaymentMethod(), $payment));
+    }
+
+    public function walletLabelProvider(): array
+    {
+        return [
+            'Apple Pay' => ['applepay', 'Card (Apple Pay)'],
+            'Vipps' => ['vipps', 'Card (Vipps)'],
+            'MobilePay' => ['mobilepay', 'Card (MobilePay)'],
         ];
     }
 

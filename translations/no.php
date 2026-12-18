@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Alle';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Velg en kategori for alle produkter i nettbutikken din.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoriserer betalinger i opptil 28 dager. For å fange opp midler automatisk når en bestilling sendes, aktiver \"Send automatisk ved markerte statuser\" i avanserte innstillinger. Hvis ingen fangst skjer innen 28 dager, utløper autorisasjonen og betalingen kan ikke innkreves.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s vises bare i kassen når kunden betaler i EUR, GBP, DKK, NOK, SEK eller USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Vises for kunder som betaler i: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Ingen av butikkens valutaer fungerer med %s. Slå på EUR, GBP, DKK, NOK, SEK eller USD under International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API er ikke konfigurert. Konfigurer API-nøkler først.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Manglende metode-ID';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Kunne ikke lagre betalingsmetode';
@@ -562,6 +565,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Den valgte betalingsmetoden er utilgjengelig for totalbeløpet på bestillingen din. Vennligst vurder å bruke et annet betalingsalternativ og prøv igjen.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Fornavnet er ugyldig. Vennligst sjekk og prøv igjen.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Etternavnet er ugyldig. Vennligst sjekk og prøv igjen.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Denne betalingsmetoden er ikke tilgjengelig i denne valutaen. Vennligst velg en annen betalingsmetode.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Forsendelsesinformasjon kan ikke sendes. Bestillingsreferanse (%s) har ingen forsendelsesinformasjon.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Forsendelsesinformasjon kan ikke sendes. Bestillingsreferansen (%s) har ingen betalingsinformasjon.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Forsendelseinformasjon kan ikke sendes. Bestillingsreferansen (%s) er en vanlig betaling.';

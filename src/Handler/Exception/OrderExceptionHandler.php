@@ -43,6 +43,8 @@ class OrderExceptionHandler implements ExceptionHandlerInterface
             if (strpos($e->getMessage(), 'maximum')) {
                 throw new OrderCreationException($e->getMessage(), OrderCreationException::ORDER_TOTAL_HIGHER_THAN_MAXIMUM);
             }
+        } elseif (strpos($e->getMessage(), 'amount.currency')) {
+            return new OrderCreationException($e->getMessage(), OrderCreationException::CURRENCY_NOT_SUPPORTED);
         }
 
         return new OrderCreationException($e->getMessage(), OrderCreationException::DEFAULT_ORDER_CREATION_EXCEPTION);

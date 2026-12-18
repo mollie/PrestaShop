@@ -29,6 +29,7 @@ use Mollie\Service\CountryService;
 use Mollie\Service\MultistoreSettingsContextGuard;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Utility\ExceptionUtility;
+use Mollie\Utility\PaymentMethodUtility;
 use Mollie\Verification\Employee\DeniesAjaxWithoutTabRight;
 
 if (!defined('_PS_VERSION_')) {
@@ -294,6 +295,9 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'bankTransferDueDays' => $this->module->l('Bank transfer due date (days)', self::FILE_NAME),
                 'bankTransferDueDaysHelp' => $this->module->l('Number of days customers have to complete bank transfer payment (default: 14, range: 1-90)', self::FILE_NAME),
                 'klarnaNotice' => $this->module->l('Klarna authorises payments for up to 28 days. To capture funds automatically when an order is shipped, enable “Automatically ship on marked status” in the advanced settings. If no capture occurs within 28 days, the authorisation expires and the payment cannot be collected.', self::FILE_NAME),
+                'vippsMobilePayCurrencyNotice' => $this->module->l('%s is shown at checkout only when the customer pays in EUR, GBP, DKK, NOK, SEK or USD.', self::FILE_NAME),
+                'vippsMobilePayShopCurrencies' => $this->module->l('Shown to customers paying in: %s.', self::FILE_NAME),
+                'vippsMobilePayNoShopCurrency' => $this->module->l('None of your shop\'s currencies works with %s. Turn on EUR, GBP, DKK, NOK, SEK or USD in International > Localization > Currencies.', self::FILE_NAME),
 
                 'apiNotConfigured' => $this->module->l('API not configured', self::FILE_NAME),
                 'apiNotConfiguredMessage' => $this->module->l('Please configure your Mollie API keys in the API Configuration tab before managing payment methods.', self::FILE_NAME),
@@ -325,6 +329,10 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'orderStatuses' => $this->getOrderStatuses(),
                 'manualCaptureEligibleMethods' => Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS,
                 'multistoreRestricted' => !$this->multistoreSettingsContextGuard->canEditSettings(),
+                'vippsMobilePayCurrencies' => PaymentMethodUtility::getVippsMobilePayCurrencies(
+                    array_column(Currency::getCurrencies(false, true), 'iso_code'),
+                    array_column(Currency::getPaymentCurrencies($this->module->id, $this->context->shop->id), 'iso_code')
+                ),
             ],
         ]);
 
