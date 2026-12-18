@@ -179,22 +179,14 @@ class OrderStateInstaller implements InstallerInterface
         foreach (\Shop::getShops(false) as $shop) {
             $shopId = (int) $shop['id_shop'];
 
-            if ($keepSkipped && $this->isSkipped($orderStatus, $shopId)) {
-                continue;
-            }
-
-            $orderState = new OrderState((int) $this->configurationAdapter->getStored($orderStatus, $shopId));
-
-            if (!\Validate::isLoadedObject($orderState) || ($orderState->deleted && !$this->isModuleOrderState($orderState))) {
+            if ($this->needsOrderState($orderStatus, $this->configurationAdapter->getStored($orderStatus, $shopId), $keepSkipped)) {
                 $shopIdsWithoutState[] = $shopId;
-
-                continue;
             }
-
-            $this->restoreIfDeleted($orderState);
         }
 
-        if (empty($shopIdsWithoutState)) {
+        $globalNeedsState = $this->needsOrderState($orderStatus, $this->configurationAdapter->getGlobalValue($orderStatus), $keepSkipped);
+
+        if (empty($shopIdsWithoutState) && !$globalNeedsState) {
             return;
         }
 
@@ -207,15 +199,34 @@ class OrderStateInstaller implements InstallerInterface
         foreach ($shopIdsWithoutState as $shopId) {
             $this->configurationAdapter->updateValue($orderStatus, (int) $orderState->id, $shopId);
         }
+
+        // Also for all shops, so a shop added after the install inherits it.
+        if ($globalNeedsState) {
+            $this->configurationAdapter->updateGlobalValue($orderStatus, (int) $orderState->id);
+        }
     }
 
     /**
-     * An empty value written by old installs is not a skip, only an explicit 0 is.
+     * An empty value written by old installs is not a skip, only an explicit 0 is. A deleted module
+     * state is restored on the way, as a reinstall should bring it back.
+     *
+     * @param string|int|false $storedValue
      */
-    private function isSkipped(string $key, int $shopId): bool
+    private function needsOrderState(string $key, $storedValue, bool $keepSkipped): bool
     {
-        return in_array($key, Config::ORDER_STATUSES_WITH_SKIP, true)
-            && (string) $this->configurationAdapter->getStored($key, $shopId) === '0';
+        if ($keepSkipped && in_array($key, Config::ORDER_STATUSES_WITH_SKIP, true) && (string) $storedValue === '0') {
+            return false;
+        }
+
+        $orderState = new OrderState((int) $storedValue);
+
+        if (!\Validate::isLoadedObject($orderState) || ($orderState->deleted && !$this->isModuleOrderState($orderState))) {
+            return true;
+        }
+
+        $this->restoreIfDeleted($orderState);
+
+        return false;
     }
 
     /**

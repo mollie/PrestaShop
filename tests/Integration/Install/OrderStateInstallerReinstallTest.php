@@ -87,6 +87,24 @@ class OrderStateInstallerReinstallTest extends BaseTestCase
         $this->assertSame($orderStatesBefore, $this->getCountFromDatabase(\OrderState::class, []));
     }
 
+    public function testInstallSavesTheStateForAllShopsSoAShopAddedLaterHasIt()
+    {
+        $globalValue = \Configuration::getGlobalValue(Config::MOLLIE_STATUS_AWAITING);
+        \Configuration::updateGlobalValue(Config::MOLLIE_STATUS_AWAITING, '');
+
+        try {
+            $this->installer()->install();
+
+            $orderState = new \OrderState((int) \Configuration::getGlobalValue(Config::MOLLIE_STATUS_AWAITING));
+
+            $this->assertTrue(\Validate::isLoadedObject($orderState));
+            $this->assertSame('mollie', $orderState->module_name);
+            $this->assertSame((int) $this->configuration->getStored(Config::MOLLIE_STATUS_AWAITING), (int) $orderState->id);
+        } finally {
+            \Configuration::updateGlobalValue(Config::MOLLIE_STATUS_AWAITING, $globalValue === false ? '' : $globalValue);
+        }
+    }
+
     public function testInstallReusesMollieStateWhenMappingIsMissing()
     {
         \Configuration::deleteByName(Config::MOLLIE_STATUS_CHARGEBACK);
