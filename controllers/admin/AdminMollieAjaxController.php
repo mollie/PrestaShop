@@ -20,6 +20,7 @@ use Mollie\Service\ApiService;
 use Mollie\Service\CancelService;
 use Mollie\Service\CaptureService;
 use Mollie\Service\MolliePaymentMailService;
+use Mollie\Service\OrderTransactionGuard;
 use Mollie\Service\RefundService;
 use Mollie\Service\ShipmentServiceInterface;
 use Mollie\Service\ShipService;
@@ -314,6 +315,18 @@ class AdminMollieAjaxController extends ModuleAdminController
                 $quantity = null;
             }
 
+            /** @var OrderTransactionGuard $orderTransactionGuard */
+            $orderTransactionGuard = $this->module->getService(OrderTransactionGuard::class);
+
+            if (!$orderTransactionGuard->belongsToCart((string) $transactionId, (int) Cart::getCartIdByOrderId((int) $orderId))) {
+                $this->ajaxRender(json_encode([
+                    'success' => false,
+                    'message' => $this->module->l('This payment does not belong to the order.'),
+                ]));
+
+                return;
+            }
+
             /** @var RefundService $refundService */
             $refundService = $this->module->getService(RefundService::class);
 
@@ -494,7 +507,7 @@ class AdminMollieAjaxController extends ModuleAdminController
             }
 
             $transactionId = $transaction['transaction_id'];
-            $this->module->updateApiKey((int) $order->id_shop);
+            $this->module->setApiClientForTransaction($transactionId);
 
             if (!$this->module->getApiClient()) {
                 $this->ajaxRender(

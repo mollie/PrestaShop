@@ -1032,3 +1032,4 @@ $_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5
 $_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Konflikt zdrojov';
 $_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Naozaj chcete zúčtovať %1$s z %2$s?';
 $_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Naozaj chcete zúčtovať %1$s z %2$s? Zvyšných %3$s sa uvoľní a už ich nebude možné zúčtovať.';
+$_MODULE['<{mollie}prestashop>mollie_f1edeccb6c3f2d63d870a0a85d1e15e2'] = 'Táto platba nepatrí k tejto objednávke.';

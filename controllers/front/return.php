@@ -349,6 +349,8 @@ class MollieReturnModuleFrontController extends AbstractMollieController
             $_GET['module'] = $this->module->name;
         }
 
+        $this->module->setApiClientForTransaction($transactionId);
+
         $isOrder = TransactionUtility::isOrderTransaction($transactionId);
         if ($isOrder) {
             $transaction = $this->module->getApiClient()->orders->get($transactionId, ['embed' => 'payments']);

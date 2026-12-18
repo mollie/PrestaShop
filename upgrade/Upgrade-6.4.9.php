@@ -221,5 +221,48 @@ function upgrade_module_6_4_9($module)
         return false;
     }
 
+    // Payments remember which API key created them and the previous keys of each shop are kept, so
+    // refunds, captures and webhooks still work after a key change. Payments cannot be saved without
+    // the column, so this fails the upgrade.
+    try {
+        $columnExists = Db::getInstance()->executeS(
+            'SHOW COLUMNS FROM `' . _DB_PREFIX_ . 'mollie_payments` LIKE \'api_key_ref\''
+        );
+
+        $columnAdded = !empty($columnExists) || Db::getInstance()->execute(
+            'ALTER TABLE `' . _DB_PREFIX_ . 'mollie_payments` ADD COLUMN `api_key_ref` VARCHAR(32) DEFAULT NULL'
+        );
+
+        if (!$columnAdded) {
+            throw new Exception(Db::getInstance()->getMsgError());
+        }
+
+        $tableCreated = Db::getInstance()->execute('
+            CREATE TABLE IF NOT EXISTS `' . _DB_PREFIX_ . 'mol_api_key_history` (
+                `id_mol_api_key_history` INT(64) NOT NULL PRIMARY KEY AUTO_INCREMENT,
+                `id_shop` INT(64) NOT NULL,
+                `api_key` TEXT NOT NULL,
+                `api_key_ref` VARCHAR(32) NOT NULL,
+                `created_at` DATETIME NOT NULL,
+                UNIQUE KEY `uniq_mol_api_key_history_shop_ref` (`id_shop`, `api_key_ref`)
+            ) ENGINE=' . _MYSQL_ENGINE_ . ' DEFAULT CHARSET=utf8
+        ');
+
+        if (!$tableCreated) {
+            throw new Exception(Db::getInstance()->getMsgError());
+        }
+    } catch (Throwable $e) {
+        PrestaShopLogger::addLog(
+            'Mollie module upgrade to 6.4.9 could not add the API key history: ' . $e->getMessage(),
+            3,
+            $e->getCode(),
+            'Module',
+            $module->id,
+            true
+        );
+
+        return false;
+    }
+
     return true;
 }

@@ -1037,3 +1037,4 @@ $_MODULE['<{mollie}prestashop>refundservice_281cb1fc9d9b716d7305db30e087b253'] =
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Adrese netika atrasta. Lūdzu, mēģiniet vēlreiz. CartId %s';
 $_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Atslēga ir saglabāta. Ievadiet jaunu atslēgu, lai to aizstātu.';
 $_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Resursu konflikts';
+$_MODULE['<{mollie}prestashop>mollie_f1edeccb6c3f2d63d870a0a85d1e15e2'] = 'Šis maksājums nepieder pasūtījumam.';
