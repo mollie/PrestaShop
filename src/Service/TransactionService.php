@@ -46,7 +46,6 @@ use Mollie\Utility\SecureKeyUtility;
 use Mollie\Utility\TextGeneratorUtility;
 use Mollie\Utility\TransactionUtility;
 use Mollie\Validator\OrderPaymentAmountValidator;
-use MolPaymentMethod;
 use Order;
 use OrderPayment;
 use OrderState;
@@ -631,9 +630,7 @@ class TransactionService
 
     private function updateOrderDescription($apiPayment, int $orderId)
     {
-        $environment = (int) $this->configurationAdapter->get(Mollie\Config\Config::MOLLIE_ENVIRONMENT);
-        $paymentMethodId = $this->paymentMethodRepository->getPaymentMethodIdByMethodId($apiPayment->method, $environment);
-        $paymentMethodObj = new MolPaymentMethod((int) $paymentMethodId);
+        $paymentMethodObj = $this->paymentMethodService->getPaymentMethod($apiPayment);
         $orderNumber = TextGeneratorUtility::generateDescriptionFromCart($paymentMethodObj->description, $orderId);
         $this->mollieOrderNumberService->assign($this->module->getApiClient(), $apiPayment, $orderNumber);
 
@@ -649,9 +646,7 @@ class TransactionService
 
             throw new TransactionException('Order does not exist', HttpStatusCode::HTTP_METHOD_NOT_ALLOWED);
         }
-        $environment = (int) $this->configurationAdapter->get(Mollie\Config\Config::MOLLIE_ENVIRONMENT);
-        $paymentMethodId = $this->paymentMethodRepository->getPaymentMethodIdByMethodId($apiPayment->method, $environment);
-        $paymentMethodObj = new MolPaymentMethod((int) $paymentMethodId);
+        $paymentMethodObj = $this->paymentMethodService->getPaymentMethod($apiPayment);
         $apiPayment->description = TextGeneratorUtility::generateDescriptionFromCart($paymentMethodObj->description, $orderId);
         $apiPayment->update();
 
@@ -786,16 +781,19 @@ class TransactionService
             return false;
         }
 
-        if (in_array($apiPayment->method, Config::MOLLIE_MANUAL_CAPTURE_METHODS)) {
+        // Capture mode was chosen from the stored method at creation, never from the wallet.
+        $methodId = !empty($apiPayment->metadata->method_id) ? (string) $apiPayment->metadata->method_id : (string) $apiPayment->method;
+
+        if (in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_METHODS)) {
             return true;
         }
 
-        if (!in_array($apiPayment->method, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
+        if (!in_array($methodId, Config::MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS)) {
             return false;
         }
 
         $environment = (int) $this->configurationAdapter->get(Config::MOLLIE_ENVIRONMENT);
 
-        return $this->paymentMethodRepository->isManualCapture($apiPayment->method, $environment);
+        return $this->paymentMethodRepository->isManualCapture($methodId, $environment);
     }
 }

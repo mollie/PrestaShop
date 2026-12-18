@@ -24,4 +24,15 @@ class PaymentMethodUtility
     {
         return array_key_exists($method, Config::$methods) ? Config::$methods[$method] : $method;
     }
+
+    /**
+     * @param string[] $shopIsoCodes
+     * @param string[] $moduleIsoCodes
+     *
+     * @return string[]
+     */
+    public static function getVippsMobilePayCurrencies(array $shopIsoCodes, array $moduleIsoCodes): array
+    {
+        return array_values(array_intersect($shopIsoCodes, $moduleIsoCodes, Config::VIPPS_MOBILEPAY_CURRENCIES));
+    }
 }

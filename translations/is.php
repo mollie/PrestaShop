@@ -398,6 +398,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_c2f73af3130be4b4967a475ab846c546'
 $_MODULE['<{mollie}prestashop>exceptionservice_8fd8f922a86b3622988898a8da551885'] = 'Það lítur út fyrir að símanúmerið sé á röngu sniði í skrefinu fyrir reikningsfang. Vinsamlegast leiðréttu númerið og reyndu aftur.';
 $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'] = 'Það lítur út fyrir að símanúmerið sé á röngu sniði í skrefinu fyrir sendingarheimilisfang. Vinsamlegast leiðréttu númerið og reyndu aftur.';
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Valin greiðsluaðferð er ekki í boði fyrir heildarupphæðina þína. Vinsamlegast íhugaðu að nota aðra greiðsluaðferð og reyndu aftur.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Þessi greiðsluaðferð er ekki í boði í þessum gjaldmiðli. Vinsamlegast veldu aðra greiðsluaðferð.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Sendingarupplýsingar geta ekki verið sendar. Pöntunarnúmer (%s) hefur engar sendingarupplýsingar.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Sendingarupplýsingar geta ekki verið sendar. Pöntunarnúmer (%s) hefur engar greiðsluupplýsingar.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Sendingarupplýsingar geta ekki verið sendar. Pöntunarnúmer (%s) er venjuleg greiðsla.';
@@ -589,6 +590,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Allt';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Veldu flokk til að nota fyrir allar vörur í vefversluninni þinni.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna heimilar greiðslur í allt að 28 daga. Til að fanga fjármuni sjálfkrafa þegar pöntun er send, virkjaðu „Sjálfvirk sending á merkjum stöðum" í yfirstillingum. Ef engin föngun á sér stað innan 28 daga rennur heimild út og ekki er hægt að innheimta greiðsluna.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s birtist aðeins við greiðslu þegar viðskiptavinurinn greiðir í EUR, GBP, DKK, NOK, SEK eða USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Birtist viðskiptavinum þínum sem greiða í: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Enginn af gjaldmiðlum verslunarinnar virkar með %s. Kveiktu á EUR, GBP, DKK, NOK, SEK eða USD í International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API er ekki stillt. Vinsamlegast stilltu API lykla fyrst.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Auðkenni máta vantar';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Ekki tókst að vista greiðslumáta';

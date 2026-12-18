@@ -397,6 +397,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_c2f73af3130be4b4967a475ab846c546'
 $_MODULE['<{mollie}prestashop>exceptionservice_8fd8f922a86b3622988898a8da551885'] = 'Näib, et oled arveldusadressi sisestamisel sisestanud vale telefoninumbri formaadi. Palun muuda numbrit ja proovi uuesti.';
 $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'] = 'Tundub, et oled saatmisadressi sisestamisel sisestanud vale telefoninumbri formaadi. Palun muuda numbrit ja proovi uuesti.';
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Valitud maksevõimalus ei ole sinu tellimuse kogusummaks saadaval. Palun kaalu teiste maksevalikute kasutamist ja proovi uuesti.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'See makseviis ei ole selles valuutas saadaval. Palun vali mõni muu makseviis.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Saadetise andmeid ei saa saata. Tellimuse viitenumber (%s) ei sisalda saadetise andmeid.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Saadetise andmeid ei saa saata. Tellimuse viitenumber (%s) ei sisalda makseteavet.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Saadetise andmeid ei saa saata. Tellimuse viitenumber (%s) on tavaline makse.';
@@ -588,6 +589,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Koik';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Valige kategooria, mida kasutada koigi teie veebipoe toodete jaoks.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoriseerib maksed kuni 28 paevaks. Vahendite automaatseks kogumiseks tellimuse saatmisel lubage tapsemades seadetes valik \"Automaatne saatmine margitud olekutel\". Kui 28 paeva jooksul kogumist ei toimu, autoriseeering aegub ja makset ei saa koguda.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s kuvatakse kassas ainult siis, kui klient maksab valuutas EUR, GBP, DKK, NOK, SEK või USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Kuvatakse sinu klientidele, kes maksavad valuutas: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Ükski sinu poe valuuta ei tööta makseviisiga %s. Lülita sisse EUR, GBP, DKK, NOK, SEK või USD menüüs International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API pole seadistatud. Palun seadistage esmalt API votmed.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Meetodi ID puudub';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Makseviisi salvestamine ebaonnestus';

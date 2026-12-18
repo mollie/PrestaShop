@@ -186,6 +186,38 @@ class TransactionServiceTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider manualCaptureProvider
+     */
+    public function testManualCaptureFollowsTheMethodChosenAtCheckout(?string $chosenMethodId, bool $cardIsManualCapture, bool $expected): void
+    {
+        $apiPayment = $this->apiPayment('tr_authorized');
+        $apiPayment->status = 'authorized';
+        $apiPayment->method = 'creditcard';
+        $apiPayment->details = (object) ['wallet' => 'applepay'];
+        $apiPayment->metadata->method_id = $chosenMethodId;
+
+        $this->paymentMethodRepository->method('isManualCapture')->willReturnMap([
+            ['creditcard', 0, null, $cardIsManualCapture],
+        ]);
+
+        $method = new \ReflectionMethod(TransactionService::class, 'isManualCapturePayment');
+        $method->setAccessible(true);
+
+        $this->assertSame($expected, $method->invoke($this->service(), $apiPayment));
+    }
+
+    public function manualCaptureProvider(): array
+    {
+        return [
+            'card with manual capture' => ['creditcard', true, true],
+            'card with automatic capture' => ['creditcard', false, false],
+            'Vipps reported as a card payment ignores the card setting' => ['vipps', true, false],
+            'MobilePay reported as a card payment ignores the card setting' => ['mobilepay', true, false],
+            'older card payment without a stored method follows the card setting, not the wallet' => [null, true, true],
+        ];
+    }
+
     private function service(): TransactionService
     {
         $module = $this->getMockBuilder(\Mollie::class)->disableOriginalConstructor()->getMock();

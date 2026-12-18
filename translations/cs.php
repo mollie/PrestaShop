@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Vše';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Vyberte kategorii pro všechny produkty ve vašem obchodu.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizuje platby až na 28 dní. Pro automatické zachycení prostředků při odeslání objednávky povolte \"Automaticky odeslat při označených stavech\" v pokročilých nastaveních. Pokud nedojde k zachycení do 28 dní, autorizace vyprší a platbu nelze inkasovat.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s se v pokladně zobrazí pouze tehdy, když zákazník platí v EUR, GBP, DKK, NOK, SEK nebo USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Zobrazuje se vašim zákazníkům platícím v: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Žádná z měn vašeho obchodu nefunguje s %s. Zapněte EUR, GBP, DKK, NOK, SEK nebo USD v International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API není nakonfigurováno. Nejprve nakonfigurujte API klíče.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Chybí ID metody';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Nepodařilo se uložit platební metodu';
@@ -563,6 +566,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Vybraný způsob platby není k dispozici pro celkovou částku objednávky. Zvažte použití jiné platební možnosti a zkuste to znovu.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Jméno je neplatné. Prosím zkontrolujte a zkuste to znovu.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Příjmení je neplatné. Prosím zkontrolujte a zkuste to znovu.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Tato platební metoda není v této měně dostupná. Zvolte prosím jinou platební metodu.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Informace o zásilce nelze odeslat. Odkaz na objednávku (%s) neobsahuje žádné informace o zásilce.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Informace o zásilce nelze odeslat. Odkaz na objednávku (%s) neobsahuje žádné informace oplatbě.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Informace o zásilce nelze odeslat. Referenční číslo objednávky (%s) je běžná platba.';

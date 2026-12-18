@@ -35,6 +35,8 @@ class OrderExceptionHandler implements ExceptionHandlerInterface
             return new OrderCreationException($e->getMessage(), OrderCreationException::WRONG_FAMILY_NAME);
         } elseif (strpos($e->getMessage(), 'billingAddress.givenName')) {
             return new OrderCreationException($e->getMessage(), OrderCreationException::WRONG_GIVEN_NAME);
+        } elseif (strpos($e->getMessage(), 'amount.currency')) {
+            return new OrderCreationException($e->getMessage(), OrderCreationException::CURRENCY_NOT_SUPPORTED);
         } elseif (strpos($e->getMessage(), 'payment.amount')) {
             if (strpos($e->getMessage(), 'minimum')) {
                 throw new OrderCreationException($e->getMessage(), OrderCreationException::ORDER_TOTAL_LOWER_THAN_MINIMUM);

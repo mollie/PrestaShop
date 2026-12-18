@@ -398,6 +398,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_c2f73af3130be4b4967a475ab846c546'
 $_MODULE['<{mollie}prestashop>exceptionservice_8fd8f922a86b3622988898a8da551885'] = 'Se pare că ați introdus un format greșit al numărului de telefon în pasul adresei de facturare. Vă rugăm să schimbați numărul și să încercați din nou.';
 $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'] = 'Se pare că ați introdus un format greșit al numărului de telefon în pasul adresei de livrare. Vă rugăm să schimbați numărul și să încercați din nou.';
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Opțiunea de plată aleasă nu este disponibilă pentru suma totală a comenzii dumneavoastră. Vă rugăm să considerați utilizarea unei alte opțiuni de plată și să încercați din nou.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Această metodă de plată nu este disponibilă în această monedă. Vă rugăm să alegeți o altă metodă de plată.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Informațiile de expediere nu pot fi trimise. Referința comenzii (%s) nu are informații de expediere.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Informațiile de expediere nu pot fi trimise. Referința comenzii (%s) nu are informații despre plată.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Informațiile de expediere nu pot fi trimise. Referința comenzii (%s) este o plată obișnuită.';
@@ -589,6 +590,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Toate';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Selectati o categorie de folosit pentru toate produsele din magazinul online.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizeaza platile pentru pana la 28 de zile. Pentru a captura fondurile automat cand o comanda este expediata, activati \"Expediere automata la statusul marcat\" in setarile avansate. Daca nu se face nicio capturare in 28 de zile, autorizatia expira si plata nu poate fi colectata.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s este afișat la finalizarea comenzii doar când clientul plătește în EUR, GBP, DKK, NOK, SEK sau USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Afișat clienților dumneavoastră care plătesc în: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Niciuna dintre monedele magazinului dumneavoastră nu funcționează cu %s. Activați EUR, GBP, DKK, NOK, SEK sau USD în International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API neconfigurat. Va rugam sa configurati mai intai cheile API.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'ID metoda lipsa';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Salvarea metodei de plata a esuat';

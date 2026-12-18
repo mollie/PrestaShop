@@ -451,9 +451,7 @@ class OrderCreationHandler
         }
 
         $order = new Order($orderId);
-        $environment = (int) Configuration::get(Config::MOLLIE_ENVIRONMENT);
-        $paymentMethodId = $this->paymentMethodRepository->getPaymentMethodIdByMethodId($apiPayment->method, $environment);
-        $paymentMethodObj = new MolPaymentMethod((int) $paymentMethodId);
+        $paymentMethodObj = $this->paymentMethodService->getPaymentMethod($apiPayment);
 
         if ($apiPayment->resource === Config::MOLLIE_API_STATUS_PAYMENT) {
             $apiPayment->description = TextGeneratorUtility::generateDescriptionFromCart($paymentMethodObj->description, $orderId);

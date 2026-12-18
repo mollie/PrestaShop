@@ -599,7 +599,7 @@ class PaymentMethodService
         $methods = $this->module->getApiClient()->methods->allActive(
             [
                 'resource' => 'orders',
-                'includeWallets' => 'applepay',
+                'includeWallets' => 'applepay,vipps,mobilepay',
                 'locale' => LocaleUtility::getWebShopLocale(),
                 'billingCountry' => $country->iso_code,
                 'amount' => [

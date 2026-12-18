@@ -127,6 +127,7 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
   const showExpressButton = EXPRESS_BUTTON_METHODS.includes(method.id)
   const expressButtonLabel = method.id === "creditcard" ? t('expressButtonCheckoutGooglePay') : t('expressButtonCheckout')
   const expressButtonInfo = method.id === "creditcard" ? t('expressButtonCheckoutGooglePayInfo') : t('expressButtonCheckoutInfo')
+  const vippsMobilePayCurrencies = window.molliePaymentMethodsConfig?.vippsMobilePayCurrencies ?? []
   const [showRestrictions, setShowRestrictions] = useState(false)
   const [showFees, setShowFees] = useState(false)
   const [showOrderRestrictions, setShowOrderRestrictions] = useState(false)
@@ -564,6 +565,22 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
           <p className="text-sm text-yellow-900">
             {t('klarnaNotice')}
           </p>
+        </div>
+      )}
+      {(method.id === 'vipps' || method.id === 'mobilepay') && (
+        <div className="border-l-4 border-yellow-400 bg-yellow-50 p-4 rounded mt-4">
+          <p className="text-sm text-yellow-900">
+            {t('vippsMobilePayCurrencyNotice', method.name)}
+          </p>
+          {vippsMobilePayCurrencies.length > 0 ? (
+            <p className="text-sm text-yellow-900 mt-2">
+              {t('vippsMobilePayShopCurrencies', vippsMobilePayCurrencies.join(', '))}
+            </p>
+          ) : (
+            <p className="text-sm text-red-800 mt-2">
+              {t('vippsMobilePayNoShopCurrency', method.name)}
+            </p>
+          )}
         </div>
       )}
       <div className="space-y-4">

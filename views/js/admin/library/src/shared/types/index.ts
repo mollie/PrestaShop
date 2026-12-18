@@ -218,6 +218,9 @@ export interface MolliePaymentMethodsTranslations {
   bankTransferDueDays: string;
   bankTransferDueDaysHelp: string;
   klarnaNotice: string;
+  vippsMobilePayCurrencyNotice: string;
+  vippsMobilePayShopCurrencies: string;
+  vippsMobilePayNoShopCurrency: string;
 
   // Info banner
   apiNotConfigured: string;

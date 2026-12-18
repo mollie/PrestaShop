@@ -132,20 +132,27 @@ class MolliePaymentModuleFrontController extends ModuleFrontController
         try {
             $apiPayment = $mollieOrderCreationService->createMollieOrder($paymentData, $paymentMethodObj);
         } catch (OrderCreationException $e) {
+            $logger->error('An error occurred when creating mollie payment', [
+                'exceptions' => ExceptionUtility::getExceptions($e),
+            ]);
+
+            /** @var ExceptionService $exceptionService */
+            $exceptionService = $this->module->getService(ExceptionService::class);
+
+            if ($e->getCode() === OrderCreationException::CURRENCY_NOT_SUPPORTED) {
+                $this->context->cookie->__set('mollie_payment_canceled_error', json_encode([$exceptionService->getErrorMessageForException($e)]));
+
+                Tools::redirect($this->context->link->getPageLink('order', true, $this->context->language->id, ['step' => 'payment']));
+            }
+
             $this->setTemplate('error.tpl');
 
             if (Configuration::get(Mollie\Config\Config::MOLLIE_DISPLAY_ERRORS)) {
                 $message = 'Cart Dump: ' . $e->getMessage() . ' json: ' . json_encode($paymentData, JSON_PRETTY_PRINT);
             } else {
-                /** @var ExceptionService $exceptionService */
-                $exceptionService = $this->module->getService(ExceptionService::class);
                 $message = $exceptionService->getErrorMessageForException($e);
             }
             $this->errors[] = $message;
-
-            $logger->error('An error occurred when creating mollie payment', [
-                'exceptions' => ExceptionUtility::getExceptions($e),
-            ]);
 
             return false;
         } catch (PrestaShopException $e) {

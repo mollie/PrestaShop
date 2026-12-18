@@ -13,6 +13,7 @@ declare global {
       orderStatuses: { id: string; name: string }[];
       manualCaptureEligibleMethods: string[];
       multistoreRestricted?: boolean;
+      vippsMobilePayCurrencies?: string[];
     };
   }
 }

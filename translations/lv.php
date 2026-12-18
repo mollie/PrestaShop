@@ -397,6 +397,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_c2f73af3130be4b4967a475ab846c546'
 $_MODULE['<{mollie}prestashop>exceptionservice_8fd8f922a86b3622988898a8da551885'] = 'Izskatās, ka esat ievadījis nepareizu tālruņa numura formātu rēķina adreses solī. Lūdzu, mainiet numuru un mēģiniet vēlreiz!';
 $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'] = 'Izskatās, ka jūs esat ievadījis nepareizu telefona numura formātu piegādes adreses solī. Lūdzu, mainiet numuru un mēģiniet vēlreiz!';
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Izvēlētais maksājuma veids nav pieejams jūsu pasūtījuma kopējā daudzumā. Lūdzu, apsveriet iespēju izmantot citu maksājuma veidu un mēģiniet vēlreiz!';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Šī maksājuma metode šajā valūtā nav pieejama. Lūdzu, izvēlieties citu maksājuma metodi.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Kravas informāciju nevar nosūtīt. Pasūtījuma atsauce (%s) nesatur piegādes informāciju.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Sūtījuma informāciju nevar nosūtīt. Pasūtījuma atsauce (%s) nesatur maksājuma informāciju.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Piegādes informācija nevar tikt nosūtīta. Pasūtījuma atsauce (%s) ir regulārs maksājums.';
@@ -588,6 +589,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Visi';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Izvēlieties kategoriju, ko izmantot visiem produktiem jūsu interneta veikalā.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizē maksājumus līdz 28 dienām. Lai automātiski ieturētu līdzekļus, kad pasūtījums tiek nosūtīts, iespējojiet \"Automātiski nosūtīt pie atzīmētā statusa\" papildu iestatījumos. Ja ieturēšana nenotiek 28 dienu laikā, autorizācija beidzas un maksājumu nav iespējams iekasēt.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s norēķinos tiek rādīts tikai tad, ja klients maksā EUR, GBP, DKK, NOK, SEK vai USD valūtā.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Rādīts jūsu klientiem, kuri maksā valūtā: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Neviena no jūsu veikala valūtām nedarbojas ar %s. Ieslēdziet EUR, GBP, DKK, NOK, SEK vai USD sadaļā International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API nav konfigurēts. Lūdzu, vispirms konfigurējiet API atslēgas.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Trūkst metodes ID';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Neizdevās saglabāt maksājumu metodi';

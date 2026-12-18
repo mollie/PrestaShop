@@ -298,6 +298,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Visi';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Pasirinkite kategoriją visiems savo internetinės parduotuvės produktams.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizuoja mokėjimus iki 28 dienų. Norėdami automatiškai nuskaityti lėšas, kai užsakymas išsiunčiamas, įjunkite \"Automatiškai išsiųsti pažymėtose būsenose\" išplėstiniuose nustatymuose. Jei per 28 dienas nuskaitymas neįvyksta, autorizacija baigiasi ir mokėjimo negalima surinkti.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s atsiskaitymo metu rodomas tik tada, kai klientas moka EUR, GBP, DKK, NOK, SEK arba USD valiuta.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Rodoma jūsų klientams, mokantiems šiomis valiutomis: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Nė viena jūsų parduotuvės valiuta netinka %s. Įjunkite EUR, GBP, DKK, NOK, SEK arba USD skiltyje International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API nesukonfigūruota. Pirmiausia sukonfigūruokite API raktus.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Trūksta metodo ID';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Nepavyko išsaugoti mokėjimo metodo';
@@ -538,6 +541,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Pasirinktas mokėjimo būdas negalimas jūsų užsakymo bendrai sumai. Pasirinkite kitą mokėjimo būdą ir bandykite dar kartą.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Vardas neteisingas. Patikrinkite ir bandykite dar kartą.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Pavardė neteisinga. Patikrinkite ir bandykite dar kartą.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Šis mokėjimo būdas šia valiuta negalimas. Pasirinkite kitą mokėjimo būdą.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Siuntimo informacijos išsiųsti nepavyko. Užsakymo nuoroda (%s) neturi pristatymo informacijos.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Siuntimo informacijos išsiųsti nepavyko. Užsakymo nuoroda (%s) neturi mokėjimo informacijos.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Siuntimo informacijos išsiųsti nepavyko. Užsakymo nuoroda (%s) yra įprastas mokėjimas.';

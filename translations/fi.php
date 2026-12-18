@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Kaikki';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Valitse kategoria kaikille verkkokauppasi tuotteille.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna valtuuttaa maksut enintään 28 päiväksi. Voidaksesi kaapata varat automaattisesti tilauksen lähetyksen yhteydessä, ota käyttöön \"Lähetä automaattisesti merkityissä tiloissa\" lisäasetuksissa. Jos kaappausta ei tapahdu 28 päivän kuluessa, valtuutus vanhenee eikä maksua voida periä.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s näytetään kassalla vain, kun asiakas maksaa valuutassa EUR, GBP, DKK, NOK, SEK tai USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Näytetään asiakkaillesi, jotka maksavat valuutassa: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Mikään kauppasi valuutoista ei toimi maksutavan %s kanssa. Ota käyttöön EUR, GBP, DKK, NOK, SEK tai USD kohdassa International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API ei ole määritetty. Määritä ensin API-avaimet.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Menetelmätunnus puuttuu';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Maksutavan tallentaminen epäonnistui';
@@ -563,6 +566,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Valittu maksuvaihtoehto ei ole käytettävissä tilauksen loppusummalle. Harkitse toisen maksutavan käyttämistä ja yritä uudelleen.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Etunimi on virheellinen. Tarkista ja yritä uudelleen.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Sukunimi on virheellinen. Tarkista ja yritä uudelleen.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Tämä maksutapa ei ole käytettävissä tässä valuutassa. Valitse toinen maksutapa.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Toimitustietoja ei voida lähettää. Tilausnumero (%s) ei sisällä toimitustietoja.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Toimitustietoja ei voida lähettää. Tilausviite (%s) ei sisällä maksutietoja.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Toimitustietoja ei voida lähettää. Tilausviite (%s) on tavallinen maksu.';

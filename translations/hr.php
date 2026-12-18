@@ -323,6 +323,9 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_91efa9e46e4c6c
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e78fc30069c8d0f01680'] = 'Sve';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Odaberite kategoriju za sve proizvode u vašoj web trgovini.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizira plaćanja do 28 dana. Za automatsko naplatu sredstava kada se narudžba isporuči, omogućite \"Automatski pošalji na označenim statusima\" u naprednim postavkama. Ako se naplata ne izvrši u roku od 28 dana, autorizacija istječe i plaćanje se ne može naplatiti.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s se na blagajni prikazuje samo kada kupac plaća u EUR, GBP, DKK, NOK, SEK ili USD.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Prikazuje se vašim kupcima koji plaćaju u: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Nijedna valuta vaše trgovine ne radi s %s. Uključite EUR, GBP, DKK, NOK, SEK ili USD u International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API nije konfiguriran. Prvo konfigurirajte API ključeve.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Nedostaje ID metode';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_9da7745c0dcaa5fc58259eb76f846435'] = 'Spremanje metode plaćanja nije uspjelo';
@@ -563,6 +566,7 @@ $_MODULE['<{mollie}prestashop>exceptionservice_68b9bbd9d890e51e2127e4e90b0b5b5f'
 $_MODULE['<{mollie}prestashop>exceptionservice_108f5defcbead775ce45ff2a78e588e5'] = 'Odabrana metoda plaćanja nije dostupna za ukupan iznos vaše narudžbe. Pokušajte s drugom metodom plaćanja.';
 $_MODULE['<{mollie}prestashop>exceptionservice_3ee897d775504d415d5799ce95b38008'] = 'Ime nije valjano. Provjerite i pokušajte ponovno.';
 $_MODULE['<{mollie}prestashop>exceptionservice_ae62de3f53551addfecd7dae6bdb1580'] = 'Prezime nije valjano. Provjerite i pokušajte ponovno.';
+$_MODULE['<{mollie}prestashop>exceptionservice_b5e16db0297b082e248df2c3bb9f965c'] = 'Ovaj način plaćanja nije dostupan u ovoj valuti. Odaberite drugi način plaćanja.';
 $_MODULE['<{mollie}prestashop>exceptionservice_937929bed64aacbd3993a735493efeef'] = 'Podaci o otpremi ne mogu biti poslani. Narudžba (%s) nema informacija o otpremi.';
 $_MODULE['<{mollie}prestashop>exceptionservice_9a0534c60f4e5a21b1f454e768b88870'] = 'Podaci o otpremi ne mogu biti poslani. Narudžba (%s) nema informacija o plaćanju.';
 $_MODULE['<{mollie}prestashop>exceptionservice_297b3145aec456c3df61ac592533196d'] = 'Podaci o otpremi ne mogu biti poslani. Narudžba (%s) je redovno plaćanje.';

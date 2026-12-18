@@ -396,6 +396,8 @@ class Config
     const BILLINK = 'billink';
     const PAY_BY_BANK = 'paybybank';
     const WERO = 'wero';
+    const VIPPS = 'vipps';
+    const MOBILEPAY = 'mobilepay';
 
     const MOLLIE_VOUCHER_CATEGORY_NULL = 'null';
     const MOLLIE_VOUCHER_CATEGORY_MEAL = 'meal';
@@ -430,6 +432,8 @@ class Config
     const PAYMENT_API_ONLY_METHODS = [
         self::BILLINK,
         self::WERO,
+        self::VIPPS,
+        self::MOBILEPAY,
     ];
 
     const MOLLIE_MANUAL_CAPTURE_ELIGIBLE_METHODS = [
@@ -507,6 +511,8 @@ class Config
     public static $wallets = [
         'applepay' => 'Apple Pay',
         'googlepay' => 'Google Pay',
+        'vipps' => 'Vipps',
+        'mobilepay' => 'MobilePay',
     ];
 
     /**
@@ -548,6 +554,8 @@ class Config
     public const BILLINK_B2C_MAXIMUM_AMOUNT = 2500.00;
 
     public const BILLINK_CURRENCY = 'EUR';
+
+    public const VIPPS_MOBILEPAY_CURRENCIES = ['EUR', 'GBP', 'DKK', 'NOK', 'SEK', 'USD'];
 
     public const PS_CLOUDSYNC_CDC = 'https://assets.prestashop3.com/ext/cloudsync-merchant-sync-consent/latest/cloudsync-cdc.js';
 
