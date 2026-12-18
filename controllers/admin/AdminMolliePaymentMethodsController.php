@@ -331,7 +331,7 @@ class AdminMolliePaymentMethodsController extends ModuleAdminController
                 'multistoreRestricted' => !$this->multistoreSettingsContextGuard->canEditSettings(),
                 'vippsMobilePayCurrencies' => PaymentMethodUtility::getVippsMobilePayCurrencies(
                     array_column(Currency::getCurrencies(false, true), 'iso_code'),
-                    array_column(Currency::getPaymentCurrencies($this->module->id, $this->context->shop->id), 'iso_code')
+                    array_column(Currency::getPaymentCurrencies($this->module->id), 'iso_code')
                 ),
             ],
         ]);
