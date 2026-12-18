@@ -40,6 +40,11 @@ class OrderExceptionHandlerTest extends TestCase
                 'amount.currency',
                 OrderCreationException::CURRENCY_NOT_SUPPORTED,
             ],
+            'unsupported currency on the Orders API' => [
+                'The currency is not supported by this payment method',
+                'payment.amount.currency',
+                OrderCreationException::CURRENCY_NOT_SUPPORTED,
+            ],
             'billing phone' => [
                 'The phone number is invalid',
                 'billingAddress.phone',
