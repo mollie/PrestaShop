@@ -236,6 +236,7 @@ $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Nie s
 $_MODULE['<{mollie}prestashop>return_4eb09eb8686ff437b3d31cd5aa2f5bbf'] = 'Vaša platba nebola úspešná. Skúste to znova.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Platba zlyhala, pretože suma objednávky a suma platby sa nezhodujú. Skúste to znova.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Neobdržali sme konečný stav platby. Budete upozornení hneď, ako obdržíme potvrdenie od banky/predajcu.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Potvrdenie platby sme zatiaľ nedostali. Ak vám bola platba stiahnutá, vaša objednávka sa zobrazí hneď, ako potvrdenie príde.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Celkom';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Celkom (vrátane dane)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Celkom (bez dane)';

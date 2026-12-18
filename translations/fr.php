@@ -358,6 +358,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Votre
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Vous n\'avez pas le droit de consulter cette page.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Échec du paiement - le montant de la commande diffère de la demande de paiement. Veuillez réessayer.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Nous n\'avons pas encore reçu de statut de paiement définitif. Vous serez informé dès que nous aurons confirmation de la part de la banque/du marchand.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Nous n\'avons pas encore reçu la confirmation du paiement. Si vous avez été débité, votre commande apparaîtra dès réception de la confirmation.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Total';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Total (taxes incluses)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Total (taxes exclues)';

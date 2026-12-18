@@ -358,6 +358,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Ihre 
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Sie sind nicht berechtigt, diese Seite anzuzeigen.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Zahlung fehlgeschlagen - Bestellwert weicht von Zahlungsaufforderung ab. Bitte versuchen Sie erneut.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Wir haben noch keinen endgültigen Zahlungsstatus erhalten. Sie werden benachrichtigt, sobald wir eine Bestätigung der Bank/des Händlers erhalten.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Wir haben die Zahlungsbestätigung noch nicht erhalten. Falls Ihr Konto belastet wurde, erscheint Ihre Bestellung, sobald die Bestätigung eingeht.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Gesamtbetrag';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Gesamtbetrag (inkl. MwSt.)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Gesamtbetrag (ohne MwSt.)';
