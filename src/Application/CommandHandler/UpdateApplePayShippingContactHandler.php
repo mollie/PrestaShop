@@ -7,16 +7,15 @@
  * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
  *
  * @see        https://github.com/mollie/PrestaShop
+ *
  * @codingStandardsIgnoreStart
  */
 
 namespace Mollie\Application\CommandHandler;
 
 use Address;
-use Cache;
 use Carrier;
 use Cart;
-use Configuration;
 use Country;
 use Customer;
 use Mollie\Adapter\Context;
@@ -31,7 +30,6 @@ use Mollie\Service\MinimumPurchaseService;
 use Mollie\Utility\ApplePayDirect\DeliveryOptionUtility;
 use Mollie\Utility\ApplePayDirect\ShippingMethodUtility;
 use Product;
-use Tools;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -39,7 +37,7 @@ if (!defined('_PS_VERSION_')) {
 
 final class UpdateApplePayShippingContactHandler
 {
-    const FILE_NAME = 'UpdateApplePayShippingContactHandler';
+    public const FILE_NAME = 'UpdateApplePayShippingContactHandler';
 
     /**
      * @var ApplePayCarriersBuilder
@@ -75,7 +73,7 @@ final class UpdateApplePayShippingContactHandler
 
     public function handle(UpdateApplePayShippingContact $command): array
     {
-        $cart = new Cart($command->getCartId());
+        $cart = new \Cart($command->getCartId());
         $customer = $this->getOrCreateCustomer($command->getCustomerId(), $cart);
         $deliveryAddress = $this->getOrCreateAddress($cart->id_address_delivery, $customer->id, $command);
         $invoiceAddress = $this->getOrCreateAddress($cart->id_address_invoice, $customer->id, $command);
@@ -84,7 +82,7 @@ final class UpdateApplePayShippingContactHandler
         $productError = $refusal
             ? $this->getProductRefusedMessage($refusal['product']->getProductId(), $refusal['product']->getProductAttribute(), $refusal['belowMinimalQuantity'])
             : '';
-        $cart = new Cart($cart->id);
+        $cart = new \Cart($cart->id);
         $this->updateContext($cart, $customer);
 
         $rejection = $productError ?: $this->minimumPurchaseService->getNotReachedMessage($cart);
@@ -93,12 +91,12 @@ final class UpdateApplePayShippingContactHandler
             return $this->buildRejectedContactResponse($cart, $rejection);
         }
 
-        $country = new Country($deliveryAddress->id_country);
+        $country = new \Country($deliveryAddress->id_country);
 
         // checkout decides shipping through the delivery option list (product carriers, customer
         // groups, ranges, carrier filtering modules); the sheet must offer the same carriers
         $carriers = DeliveryOptionUtility::filterUsableCarriers(
-            Carrier::getCarriersForOrder($country->id_zone, Customer::getGroupsStatic((int) $cart->id_customer), $cart),
+            \Carrier::getCarriersForOrder($country->id_zone, \Customer::getGroupsStatic((int) $cart->id_customer), $cart),
             $cart->getDeliveryOptionList(null, true),
             (int) $cart->id_address_delivery
         );
@@ -139,7 +137,7 @@ final class UpdateApplePayShippingContactHandler
      * addressUnserviceable is the error Apple keeps the Pay button blocked for, and the update
      * dictionary requires a total, so the shipping-less cart total is returned for it.
      */
-    private function buildRejectedContactResponse(Cart $cart, string $message): array
+    private function buildRejectedContactResponse(\Cart $cart, string $message): array
     {
         return [
             'success' => false,
@@ -148,8 +146,8 @@ final class UpdateApplePayShippingContactHandler
                 'totals' => [],
                 'fallbackTotal' => [
                     'type' => 'final',
-                    'label' => Configuration::get('PS_SHOP_NAME'),
-                    'amount' => number_format((float) $cart->getOrderTotal(true, Cart::BOTH_WITHOUT_SHIPPING), 2, '.', ''),
+                    'label' => \Configuration::get('PS_SHOP_NAME'),
+                    'amount' => number_format((float) $cart->getOrderTotal(true, \Cart::BOTH_WITHOUT_SHIPPING), 2, '.', ''),
                 ],
             ],
             'errors' => [
@@ -162,13 +160,13 @@ final class UpdateApplePayShippingContactHandler
         ];
     }
 
-    private function getOrCreateAddress(int $existingAddressId, int $customerId, UpdateApplePayShippingContact $command): Address
+    private function getOrCreateAddress(int $existingAddressId, int $customerId, UpdateApplePayShippingContact $command): \Address
     {
         if ($existingAddressId) {
-            $address = new Address($existingAddressId);
+            $address = new \Address($existingAddressId);
             if ($address->id && $address->alias === Config::APPLE_PAY_DIRECT_ADDRESS_ALIAS) {
                 $address->postcode = $command->getPostalCode();
-                $address->id_country = Country::getByIso($command->getCountryCode());
+                $address->id_country = \Country::getByIso($command->getCountryCode());
                 $address->country = $command->getCountry();
                 $address->city = $command->getLocality();
                 $address->id_customer = $customerId;
@@ -178,20 +176,20 @@ final class UpdateApplePayShippingContactHandler
                 // FrontController::init() already priced the cart against this address id, and
                 // Address::update() leaves that per-request entry behind, so the quote below would
                 // apply the previous country's VAT and shipping tax
-                Cache::clean('Address::initialize_' . (int) $address->id);
+                \Cache::clean('Address::initialize_' . (int) $address->id);
 
                 return $address;
             }
         }
 
-        $address = new Address();
+        $address = new \Address();
         $address->address1 = 'ApplePay';
         $address->lastname = 'ApplePay';
         $address->firstname = 'ApplePay';
         $address->id_customer = $customerId;
         $address->alias = Config::APPLE_PAY_DIRECT_ADDRESS_ALIAS;
         $address->postcode = $command->getPostalCode();
-        $address->id_country = Country::getByIso($command->getCountryCode());
+        $address->id_country = \Country::getByIso($command->getCountryCode());
         $address->country = $command->getCountry();
         $address->city = $command->getLocality();
         // Soft-deleted on purpose: this is a temporary Apple Pay sheet address. Keeping it deleted hides it from the customer's address book if the payment is abandoned; real data is written on order creation.
@@ -201,26 +199,26 @@ final class UpdateApplePayShippingContactHandler
         return $address;
     }
 
-    private function getOrCreateCustomer(int $customerId, Cart $cart): Customer
+    private function getOrCreateCustomer(int $customerId, \Cart $cart): \Customer
     {
         if ($customerId) {
-            return new Customer($customerId);
+            return new \Customer($customerId);
         }
 
         if ($cart->id_customer) {
-            return new Customer($cart->id_customer);
+            return new \Customer($cart->id_customer);
         }
 
-        if (!Configuration::get('PS_GUEST_CHECKOUT_ENABLED')) {
+        if (!\Configuration::get('PS_GUEST_CHECKOUT_ENABLED')) {
             throw GuestCheckoutNotAvailableException::guestCheckoutDisabled();
         }
 
-        $customer = new Customer();
+        $customer = new \Customer();
         $customer->is_guest = true;
         $customer->firstname = 'applePay';
         $customer->lastname = 'applePay';
         $customer->email = 'applepay-' . (int) $cart->id . '@mollie.com';
-        $customer->passwd = Tools::hash(microtime());
+        $customer->passwd = \Tools::hash(microtime());
         // Soft-deleted on purpose: hides this throwaway guest from the Customers list if the payment is abandoned; it is restored on order creation.
         $customer->deleted = true;
         $customer->add();
@@ -228,7 +226,7 @@ final class UpdateApplePayShippingContactHandler
         return $customer;
     }
 
-    private function updateCart(Cart $cart, Customer $customer, int $deliveryAddressId, int $invoiceAddressId): void
+    private function updateCart(\Cart $cart, \Customer $customer, int $deliveryAddressId, int $invoiceAddressId): void
     {
         $cart->secure_key = $customer->secure_key;
         $cart->id_address_delivery = $deliveryAddressId;
@@ -244,12 +242,12 @@ final class UpdateApplePayShippingContactHandler
      */
     private function getProductRefusedMessage(int $productId, int $productAttributeId, bool $belowMinimalQuantity): string
     {
-        $productName = (string) Product::getProductName($productId, $productAttributeId ?: null, $this->context->getLanguageId());
+        $productName = (string) \Product::getProductName($productId, $productAttributeId ?: null, $this->context->getLanguageId());
 
         if ($belowMinimalQuantity) {
             $minimalQuantity = $productAttributeId
                 ? (int) (new \Combination($productAttributeId))->minimal_quantity
-                : (int) (new Product($productId))->minimal_quantity;
+                : (int) (new \Product($productId))->minimal_quantity;
 
             return $this->context->trans(
                 'The minimum purchase order quantity for the product %product% is %quantity%.',
@@ -265,7 +263,7 @@ final class UpdateApplePayShippingContactHandler
         );
     }
 
-    private function updateContext(Cart $cart, Customer $customer)
+    private function updateContext(\Cart $cart, \Customer $customer)
     {
         $context = \Context::getContext();
         $context->cart = $cart;
@@ -286,7 +284,7 @@ final class UpdateApplePayShippingContactHandler
      * there too: PS 1.7 and 8 key the delivery options by each line's address, and a line can sit on
      * the address the core call forced or on another saved address of a logged-in shopper.
      */
-    private function restoreCartAddresses(Cart $cart, int $deliveryAddressId, int $invoiceAddressId): void
+    private function restoreCartAddresses(\Cart $cart, int $deliveryAddressId, int $invoiceAddressId): void
     {
         if ((int) $cart->id_address_delivery !== $deliveryAddressId || (int) $cart->id_address_invoice !== $invoiceAddressId) {
             $cart->id_address_delivery = $deliveryAddressId;

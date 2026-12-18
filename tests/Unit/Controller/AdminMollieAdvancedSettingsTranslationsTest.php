@@ -7,17 +7,17 @@
  * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
  *
  * @see        https://github.com/mollie/PrestaShop
+ *
  * @codingStandardsIgnoreStart
  */
 
 namespace Mollie\Tests\Unit\Controller;
 
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 class AdminMollieAdvancedSettingsTranslationsTest extends TestCase
 {
-    const SOURCES = [
+    public const SOURCES = [
         'PrestaShop Account and CloudSync',
         'Show PrestaShop Account and CloudSync',
         'Shows the PrestaShop Account and CloudSync setup on the API configuration page.',
@@ -60,7 +60,7 @@ class AdminMollieAdvancedSettingsTranslationsTest extends TestCase
         }
 
         if (count($cases) < 2) {
-            throw new RuntimeException('No translation catalogs were found, the glob is broken.');
+            throw new \RuntimeException('No translation catalogs were found, the glob is broken.');
         }
 
         return $cases;

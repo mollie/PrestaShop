@@ -7,6 +7,7 @@
  * @license     https://github.com/mollie/PrestaShop/blob/master/LICENSE.md
  *
  * @see        https://github.com/mollie/PrestaShop
+ *
  * @codingStandardsIgnoreStart
  */
 
@@ -42,7 +43,7 @@ class ApplePayCartLinesAddressService
         $this->addressRepository = $addressRepository;
     }
 
-    public function moveLinesOffTemporaryAddresses(Cart $cart): void
+    public function moveLinesOffTemporaryAddresses(\Cart $cart): void
     {
         $cartId = (int) $cart->id;
         $deliveryAddressId = (int) $cart->id_address_delivery;
@@ -63,6 +64,6 @@ class ApplePayCartLinesAddressService
         }
 
         // package and delivery option lists may already be cached for this request with the old line addresses
-        Cart::resetStaticCache();
+        \Cart::resetStaticCache();
     }
 }
