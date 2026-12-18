@@ -132,6 +132,8 @@ class MollieWebhookModuleFrontController extends AbstractMollieController
         /** @var Logger $logger * */
         $logger = $this->module->getService(LoggerInterface::class);
 
+        $this->module->setApiClientForTransaction($transactionId);
+
         if (TransactionUtility::isOrderTransaction($transactionId)) {
             $transaction = $this->module->getApiClient()->orders->get($transactionId, ['embed' => 'payments']);
         } else {
@@ -184,6 +186,11 @@ class MollieWebhookModuleFrontController extends AbstractMollieController
     private function setContext(int $cartId): void
     {
         $cart = new Cart($cartId);
+
+        if (Validate::isLoadedObject($cart) && $cart->id_shop) {
+            Shop::setContext(Shop::CONTEXT_SHOP, (int) $cart->id_shop);
+            $this->context->shop = new Shop((int) $cart->id_shop);
+        }
 
         $this->context->currency = new Currency($cart->id_currency);
         $this->context->customer = new Customer($cart->id_customer);

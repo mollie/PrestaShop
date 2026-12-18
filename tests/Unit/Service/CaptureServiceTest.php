@@ -123,7 +123,7 @@ class CaptureServiceTest extends TestCase
     {
         $module = $this->getMockBuilder(\Mollie::class)
             ->disableOriginalConstructor()
-            ->setMethods(['getApiClient', 'getService'])
+            ->setMethods(['getApiClient', 'getService', 'setApiClientForTransaction'])
             ->getMock();
         $module->method('getApiClient')->willReturn($this->client);
         $module->method('getService')->willReturn($this->createMock(LoggerInterface::class));

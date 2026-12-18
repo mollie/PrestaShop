@@ -16,6 +16,7 @@ use Mollie;
 use Mollie\Factory\ModuleFactory;
 use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepository;
+use Mollie\Service\Api\MollieApiClientProvider;
 use Mollie\Service\MailService;
 use Mollie\Service\MolliePaymentMailService;
 use Mollie\Tests\Unit\BaseTestCase;
@@ -40,7 +41,10 @@ class MolliePaymentMailServiceTest extends BaseTestCase
         $mailService = $this->mock(MailService::class);
         $mailService->expects($this->never())->method('sendSecondChanceMail');
 
-        $service = new MolliePaymentMailService($moduleFactory, $paymentMethodRepository, $mailService, $orderRepository);
+        $apiClientProvider = $this->mock(MollieApiClientProvider::class);
+        $apiClientProvider->expects($this->never())->method('getForShop');
+
+        $service = new MolliePaymentMailService($moduleFactory, $paymentMethodRepository, $mailService, $orderRepository, $apiClientProvider);
 
         $response = $service->sendSecondChanceMail('12');
 
