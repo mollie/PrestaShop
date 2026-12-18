@@ -324,7 +324,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Välj en kategori för alla produkter i din webbshop.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna auktoriserar betalningar i upp till 28 dagar. För att automatiskt fånga medel när en beställning skickas, aktivera \"Skicka automatiskt vid markerade statusar\" i de avancerade inställningarna. Om ingen fångst sker inom 28 dagar upphör auktoriseringen och betalningen kan inte inkasseras.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s visas i kassan bara när kunden betalar i EUR, GBP, DKK, NOK, SEK eller USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Visas för kunder som betalar i: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Visas för dina kunder som betalar i: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Ingen av butikens valutor fungerar med %s. Aktivera EUR, GBP, DKK, NOK, SEK eller USD under International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API inte konfigurerat. Konfigurera API-nycklar först.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Metod-ID saknas';

@@ -324,7 +324,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Valitse kategoria kaikille verkkokauppasi tuotteille.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna valtuuttaa maksut enintään 28 päiväksi. Voidaksesi kaapata varat automaattisesti tilauksen lähetyksen yhteydessä, ota käyttöön \"Lähetä automaattisesti merkityissä tiloissa\" lisäasetuksissa. Jos kaappausta ei tapahdu 28 päivän kuluessa, valtuutus vanhenee eikä maksua voida periä.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s näytetään kassalla vain, kun asiakas maksaa valuutassa EUR, GBP, DKK, NOK, SEK tai USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Näytetään asiakkaille, jotka maksavat valuutassa: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Näytetään asiakkaillesi, jotka maksavat valuutassa: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Mikään kauppasi valuutoista ei toimi maksutavan %s kanssa. Ota käyttöön EUR, GBP, DKK, NOK, SEK tai USD kohdassa International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API ei ole määritetty. Määritä ensin API-avaimet.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Menetelmätunnus puuttuu';

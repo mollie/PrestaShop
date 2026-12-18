@@ -324,7 +324,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Vælg en kategori til alle produkter i din webshop.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoriserer betalinger i op til 28 dage. For at fange midler automatisk, når en ordre sendes, skal du aktivere \"Send automatisk ved markerede statusser\" i de avancerede indstillinger. Hvis ingen fangst sker inden for 28 dage, udløber autorisationen, og betalingen kan ikke opkræves.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s vises kun ved kassen, når kunden betaler i EUR, GBP, DKK, NOK, SEK eller USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Vises for kunder, der betaler i: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Vises for dine kunder, der betaler i: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Ingen af din butiks valutaer virker med %s. Slå EUR, GBP, DKK, NOK, SEK eller USD til under International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API ikke konfigureret. Venligst konfigurer API-nøgler først.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Manglende metode-ID';

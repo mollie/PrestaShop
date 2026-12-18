@@ -590,7 +590,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Izvēlieties kategoriju, ko izmantot visiem produktiem jūsu interneta veikalā.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizē maksājumus līdz 28 dienām. Lai automātiski ieturētu līdzekļus, kad pasūtījums tiek nosūtīts, iespējojiet \"Automātiski nosūtīt pie atzīmētā statusa\" papildu iestatījumos. Ja ieturēšana nenotiek 28 dienu laikā, autorizācija beidzas un maksājumu nav iespējams iekasēt.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s norēķinos tiek rādīts tikai tad, ja klients maksā EUR, GBP, DKK, NOK, SEK vai USD valūtā.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Rādīts klientiem, kuri maksā valūtā: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Rādīts jūsu klientiem, kuri maksā valūtā: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Neviena no jūsu veikala valūtām nedarbojas ar %s. Ieslēdziet EUR, GBP, DKK, NOK, SEK vai USD sadaļā International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API nav konfigurēts. Lūdzu, vispirms konfigurējiet API atslēgas.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Trūkst metodes ID';

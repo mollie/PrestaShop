@@ -590,7 +590,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Valige kategooria, mida kasutada koigi teie veebipoe toodete jaoks.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoriseerib maksed kuni 28 paevaks. Vahendite automaatseks kogumiseks tellimuse saatmisel lubage tapsemades seadetes valik \"Automaatne saatmine margitud olekutel\". Kui 28 paeva jooksul kogumist ei toimu, autoriseeering aegub ja makset ei saa koguda.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s kuvatakse kassas ainult siis, kui klient maksab valuutas EUR, GBP, DKK, NOK, SEK või USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Kuvatakse klientidele, kes maksavad valuutas: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Kuvatakse sinu klientidele, kes maksavad valuutas: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Ükski sinu poe valuuta ei tööta makseviisiga %s. Lülita sisse EUR, GBP, DKK, NOK, SEK või USD menüüs International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API pole seadistatud. Palun seadistage esmalt API votmed.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Meetodi ID puudub';

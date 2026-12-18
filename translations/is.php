@@ -591,7 +591,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Veldu flokk til að nota fyrir allar vörur í vefversluninni þinni.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna heimilar greiðslur í allt að 28 daga. Til að fanga fjármuni sjálfkrafa þegar pöntun er send, virkjaðu „Sjálfvirk sending á merkjum stöðum" í yfirstillingum. Ef engin föngun á sér stað innan 28 daga rennur heimild út og ekki er hægt að innheimta greiðsluna.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s birtist aðeins við greiðslu þegar viðskiptavinurinn greiðir í EUR, GBP, DKK, NOK, SEK eða USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Birtist viðskiptavinum sem greiða í: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Birtist viðskiptavinum þínum sem greiða í: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Enginn af gjaldmiðlum verslunarinnar virkar með %s. Kveiktu á EUR, GBP, DKK, NOK, SEK eða USD í International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API er ekki stillt. Vinsamlegast stilltu API lykla fyrst.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Auðkenni máta vantar';

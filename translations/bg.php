@@ -299,7 +299,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Изберете категория за използване за всички продукти във вашия уеб магазин.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna оторизира плащания до 28 дни. За автоматично прихващане на средства при изпращане на поръчката, включете „Автоматично изпращане при маркиран статус” в разширените настройки. Ако не бъде извършено прихващане в рамките на 28 дни, оторизацията изтича и плащането не може да бъде събрано.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s се показва при плащане само когато клиентът плаща в EUR, GBP, DKK, NOK, SEK или USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Показва се на клиенти, които плащат в: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Показва се на вашите клиенти, които плащат в: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Нито една от валутите на вашия магазин не работи с %s. Включете EUR, GBP, DKK, NOK, SEK или USD в International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API не е конфигуриран. Моля, първо конфигурирайте API ключовете.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Липсва ID на метода';

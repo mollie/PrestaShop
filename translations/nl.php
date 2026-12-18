@@ -324,7 +324,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Selecteer een categorie voor alle producten in uw webshop.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autoriseert betalingen tot 28 dagen. Om automatisch geld vast te leggen wanneer een bestelling wordt verzonden, schakelt u \"Automatisch verzenden bij gemarkeerde statussen\" in bij de geavanceerde instellingen. Als er geen vastlegging plaatsvindt binnen 28 dagen, verloopt de autorisatie en kan de betaling niet worden geïnd.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s wordt bij het afrekenen alleen getoond als de klant betaalt in EUR, GBP, DKK, NOK, SEK of USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Getoond aan klanten die betalen in: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Getoond aan uw klanten die betalen in: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Geen van de valuta\'s van uw winkel werkt met %s. Schakel EUR, GBP, DKK, NOK, SEK of USD in via International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API niet geconfigureerd. Configureer eerst de API-sleutels.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Methode-ID ontbreekt';

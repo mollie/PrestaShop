@@ -324,7 +324,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Izberite kategorijo za vse izdelke v vaši spletni trgovini.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna avtorizira plačila za največ 28 dni. Za samodejno zajemanje sredstev ob pošiljanju naročila omogočite \"Samodejno pošlji pri označenih statusih\" v naprednih nastavitvah. Če se zajem ne zgodi v 28 dneh, avtorizacija poteče in plačila ni mogoče pobrati.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s je na blagajni prikazan samo, ko kupec plača v EUR, GBP, DKK, NOK, SEK ali USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Prikazano kupcem, ki plačajo v: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Prikazano vašim kupcem, ki plačajo v: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Nobena valuta vaše trgovine ne deluje z %s. Vklopite EUR, GBP, DKK, NOK, SEK ali USD v International > Localization > Currencies.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API ni konfiguriran. Prosim najprej konfigurirajte API ključe.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'Manjka ID metode';

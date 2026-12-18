@@ -324,7 +324,7 @@ $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_b1c94ca2fbc3e7
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8e7a0855b5c921c5172c41d27047b446'] = 'Seleziona una categoria da utilizzare per tutti i prodotti del tuo webshop.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_beb51214790e8c25546df10dc3a9f887'] = 'Klarna autorizza i pagamenti per un massimo di 28 giorni. Per acquisire automaticamente i fondi alla spedizione di un ordine, abilita \"Spedisci automaticamente sugli stati contrassegnati\" nelle impostazioni avanzate. Se non viene effettuata alcuna acquisizione entro 28 giorni, l\'autorizzazione scade e il pagamento non può essere riscosso.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_f3477b8fb4d227b6d18acd57d4d5830e'] = '%s viene mostrato al checkout solo quando il cliente paga in EUR, GBP, DKK, NOK, SEK o USD.';
-$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_bef717dbff048996c2579292c6dac0e7'] = 'Mostrato ai clienti che pagano in: %s.';
+$_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_3b049a4f68f16a7c7b897a46454eebb4'] = 'Mostrato ai tuoi clienti che pagano in: %s.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_243852f88e841a299a6100958532a9bf'] = 'Nessuna delle valute del tuo negozio funziona con %s. Attiva EUR, GBP, DKK, NOK, SEK o USD in Internazionale > Localizzazione > Valute.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_8d5187ec39df016a081320e26cccc462'] = 'API non configurata. Configura prima le chiavi API.';
 $_MODULE['<{mollie}prestashop>adminmolliepaymentmethodscontroller_d97c829031cb1cd9b1eef5db1f3ec3ca'] = 'ID metodo mancante';
