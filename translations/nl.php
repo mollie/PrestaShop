@@ -361,6 +361,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Uw be
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'U bent niet bevoegd om deze pagina te bekijken.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'De betaling is mislukt omdat de waarde van de bestelling verschilt van het betalingsverzoek. Probeer het opnieuw.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'We hebben nog geen definitieve betalingsstatus ontvangen. We verwittigen je zodra we een bevestiging hebben ontvangen van de bank/verkoper.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'We hebben de betalingsbevestiging nog niet ontvangen. Als het bedrag al is afgeschreven, verschijnt je bestelling zodra de bevestiging binnen is.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Totaalbedrag';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Totaalbedrag (incl. belastingen)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Totaalbedrag (excl. belastingen)';

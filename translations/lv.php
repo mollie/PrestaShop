@@ -235,6 +235,7 @@ $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Jums 
 $_MODULE['<{mollie}prestashop>return_4eb09eb8686ff437b3d31cd5aa2f5bbf'] = 'Jūsu maksājums neizdevās. Mēģiniet vēlreiz.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Maksājums neizdevās, jo pasūtījuma un maksājuma summas atšķiras. Mēģiniet vēlreiz.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Mēs neesam saņēmuši konkrētu maksājuma statusu. Jūs tiksiet informēts, tiklīdz saņemsim apstiprinājumu no bankas/tirgotāja.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Mēs vēl neesam saņēmuši maksājuma apstiprinājumu. Ja nauda jau ir noņemta, Jūsu pasūtījums parādīsies, tiklīdz pienāks apstiprinājums.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Kopā';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Kopā (ar nodokļiem)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Kopā (bez nodokļiem)';

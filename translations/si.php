@@ -361,6 +361,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Vaše
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Niste pooblaščeni za ogled te strani.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Plačilo je bilo neuspešno, ker se skupni znesek naročila in plačila razlikujeta. Poskusite znova.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Nismo prejeli dokončnega statusa plačila. O tem boste obveščeni takoj, ko bomo prejeli potrditev banke/trgovca.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Potrditve plačila še nismo prejeli. Če je bil znesek že bremenjen, se bo vaše naročilo prikazalo takoj, ko prispe potrditev.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Skupaj';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Skupaj (z DDV)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Skupaj (brez DDV)';

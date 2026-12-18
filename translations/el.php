@@ -235,6 +235,7 @@ $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Δε�
 $_MODULE['<{mollie}prestashop>return_4eb09eb8686ff437b3d31cd5aa2f5bbf'] = 'Η πληρωμή σας δεν ήταν επιτυχής. Δοκιμάστε ξανά.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Η πληρωμή απέτυχε επειδή το ποσό της παραγγελίας και της πληρωμής είναι διαφορετικά. Δοκιμάστε ξανά.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Δεν έχουμε λάβει μια οριστική κατάσταση πληρωμής. Θα σας ειδοποιήσουμε μόλις λάβουμε επιβεβαίωση από την τράπεζα/τον προμηθευτή.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Δεν έχουμε λάβει ακόμη την επιβεβαίωση της πληρωμής. Αν έχετε χρεωθεί, η παραγγελία σας θα εμφανιστεί μόλις φτάσει η επιβεβαίωση.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Σύνολο';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Σύνολο (συμπεριλαμβανομένων των φόρων)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Σύνολο (χωρίς φόρους)';

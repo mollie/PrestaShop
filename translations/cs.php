@@ -361,6 +361,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Vaše
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Nemáte oprávnění pro zobrazení této stránky.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Platba selhala, protože částky objednávky a platby se neshodují. Zkuste to znovu.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Neobdrželi jsme konečný stav platby. Budete informováni, jakmile obdržíme potvrzení od banky/obchodníka.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Potvrzení platby jsme zatím neobdrželi. Pokud vám byla platba stržena, vaše objednávka se zobrazí, jakmile potvrzení dorazí.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Celkem';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Celkem (s DPH)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Celkem (bez DPH)';

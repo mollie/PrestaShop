@@ -361,6 +361,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Il tu
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Non sei autorizzato a visualizzare questa pagina.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Il pagamento non è riuscito perché gli importi dell\'ordine e del pagamento sono diversi. Riprova.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Non abbiamo ricevuto uno stato di pagamento definitivo. Riceverai una notifica non appena riceveremo la conferma dalla banca/commerciante.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Non abbiamo ancora ricevuto la conferma del pagamento. Se l\'importo ti è stato addebitato, il tuo ordine apparirà non appena arriverà la conferma.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Totale';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Totale (tasse incluse)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Totale (tasse escluse)';

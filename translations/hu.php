@@ -361,6 +361,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Fizet
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Nincs jogosultságod ennek az oldalnak a megtekintéséhez.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'A fizetés sikertelen volt, mert a rendelés és a fizetés összege eltérő. Próbáld újra.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Nem kaptunk egyértelmű fizetési státuszt. Értesítést kapsz, amint megkapjuk a bank/kereskedő megerősítését.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Még nem kaptuk meg a fizetés visszaigazolását. Ha már terhelték a számládat, a rendelésed megjelenik, amint megérkezik a visszaigazolás.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Összesen';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Összesen (az áfát beleértve)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Összesen (az áfát nem beleértve)';

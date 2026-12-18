@@ -336,6 +336,7 @@ $_MODULE['<{mollie}prestashop>return_50de822546a0fe4317880ee8098fc40c'] = 'Ва�
 $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Нямате разрешение да видите тази страница.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Плащането неуспешно, защото сумата на поръчката и сумата на плащането са различни. Опитайте отново.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Все още не сме получили окончателен статус на плащането. Ще бъдете уведомени веднага след като получим потвърждение от банката/търговеца.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Все още не сме получили потвърждение за плащането. Ако сумата е била изтеглена, поръчката ви ще се появи веднага щом получим потвърждението.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Общо';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Общо (вкл. ДДС)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Общо (изкл. ДДС)';

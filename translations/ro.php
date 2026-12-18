@@ -236,6 +236,7 @@ $_MODULE['<{mollie}prestashop>return_5c9322dc182e8bea0b6c472495469227'] = 'Nu su
 $_MODULE['<{mollie}prestashop>return_4eb09eb8686ff437b3d31cd5aa2f5bbf'] = 'Plata dvs. nu a fost efectuată cu succes. Încercați din nou.';
 $_MODULE['<{mollie}prestashop>return_e854fe62ab224e46276912a3514ca2b0'] = 'Plata a eșuat deoarece sumele pentru comandă și plată sunt diferite. Încercați din nou.';
 $_MODULE['<{mollie}prestashop>return_b34487c5f391f47b893ee3c61f8f9ab7'] = 'Nu am primit statusul final al plății. Veți fi notificat imediat ce primim o confirmare de la bancă/comerciant.';
+$_MODULE['<{mollie}prestashop>return_e0ca12c94cf233be442a36daf294be98'] = 'Nu am primit încă confirmarea plății. Dacă suma v-a fost debitată, comanda dumneavoastră va apărea imediat ce sosește confirmarea.';
 $_MODULE['<{mollie}prestashop>ajax_96b0141273eabab320119c467cdcaf17'] = 'Total';
 $_MODULE['<{mollie}prestashop>ajax_adc852563bca51fb6b10c7905010406d'] = 'Total (inclusiv taxe)';
 $_MODULE['<{mollie}prestashop>ajax_8faf99e02e4d0ccb4dd933404f87a4ea'] = 'Total (fără taxe)';
