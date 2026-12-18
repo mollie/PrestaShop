@@ -1031,3 +1031,4 @@ $_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5
 $_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Ressursikonflikt';
 $_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Kas olete kindel, et soovite kinni pidada %1$s summast %2$s?';
 $_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Kas olete kindel, et soovite kinni pidada %1$s summast %2$s? Ülejäänud %3$s vabastatakse ja seda ei saa enam kinni pidada.';
+$_MODULE['<{mollie}prestashop>mollie_f1edeccb6c3f2d63d870a0a85d1e15e2'] = 'See makse ei kuulu selle tellimuse juurde.';

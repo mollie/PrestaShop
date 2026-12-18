@@ -81,6 +81,7 @@ export interface PaymentMethod {
     bankTransferDueDays?: string
     captureMode?: 'automatic' | 'manual'
     isManualCaptureEligible?: boolean
+    isManualCaptureOnly?: boolean
     autoCapture?: {
       enabled: boolean
       statuses: string[]

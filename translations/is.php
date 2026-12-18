@@ -1032,3 +1032,4 @@ $_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5
 $_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Árekstur auðlinda';
 $_MODULE['<{mollie}prestashop>mollie_38e60c560dbb888e0e995122e2b5788e'] = 'Ertu viss um að þú viljir innheimta %1$s af %2$s?';
 $_MODULE['<{mollie}prestashop>mollie_810bab9c5a86134d2d08201cb4cea287'] = 'Ertu viss um að þú viljir innheimta %1$s af %2$s? Eftirstöðvarnar, %3$s, verða losaðar og ekki verður lengur hægt að innheimta þær.';
+$_MODULE['<{mollie}prestashop>mollie_f1edeccb6c3f2d63d870a0a85d1e15e2'] = 'Þessi greiðsla tilheyrir ekki pöntuninni.';

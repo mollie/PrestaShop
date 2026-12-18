@@ -107,6 +107,8 @@ class MollieSubscriptionUpdateWebhookModuleFrontController extends AbstractMolli
             ));
         }
 
+        $this->module->setApiClientForTransaction($transactionId, true);
+
         /** @var SubscriptionPaymentMethodUpdateHandler $subscriptionPaymentMethodUpdateHandler */
         $subscriptionPaymentMethodUpdateHandler = $this->module->getService(SubscriptionPaymentMethodUpdateHandler::class);
 

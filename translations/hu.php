@@ -798,3 +798,4 @@ $_MODULE['<{mollie}prestashop>refundservice_7d4272540fdafa5fad96a0a6ec5166df'] =
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'A cím nem található. Kérjük, próbálja újra. CartId %s';
 $_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Egy kulcs el van mentve. A cseréjéhez adjon meg egy új kulcsot.';
 $_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Erőforrás-ütközés';
+$_MODULE['<{mollie}prestashop>mollie_f1edeccb6c3f2d63d870a0a85d1e15e2'] = 'Ez a fizetés nem ehhez a rendeléshez tartozik.';

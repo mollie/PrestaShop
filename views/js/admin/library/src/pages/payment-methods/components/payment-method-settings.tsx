@@ -474,34 +474,36 @@ export function PaymentMethodSettings({ method, countries, carriers, showApplePa
       </div>
 
       {/* Capture Mode - only for eligible methods using Payments API */}
-      {method.settings.isManualCaptureEligible && method.settings.apiSelection === 'payments' && (
+      {(method.settings.isManualCaptureEligible || method.settings.isManualCaptureOnly) && method.settings.apiSelection === 'payments' && (
         <div className="space-y-4">
           <div>
             <div className="text-base font-semibold mb-0">{t('captureMode')}</div>
-            <div className="flex border border-input rounded-md w-full mt-1 overflow-hidden">
-              <button
-                onClick={() => onUpdateSettings({ captureMode: 'automatic' })}
-                className={cn(
-                  "flex-1 px-4 h-9 text-sm font-medium transition-colors cursor-pointer border-r border-input last:border-r-0 flex items-center justify-center",
-                  (method.settings.captureMode ?? 'automatic') === 'automatic'
-                    ? "text-white bg-blue-600"
-                    : "text-muted-foreground hover:text-foreground bg-background hover:bg-accent",
-                )}
-              >
-                {t('automatic')}
-              </button>
-              <button
-                onClick={() => onUpdateSettings({ captureMode: 'manual' })}
-                className={cn(
-                  "flex-1 px-4 h-9 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center",
-                  method.settings.captureMode === 'manual'
-                    ? "text-white bg-blue-600"
-                    : "text-muted-foreground hover:text-foreground bg-background hover:bg-accent",
-                )}
-              >
-                {t('manual')}
-              </button>
-            </div>
+            {!method.settings.isManualCaptureOnly && (
+              <div className="flex border border-input rounded-md w-full mt-1 overflow-hidden">
+                <button
+                  onClick={() => onUpdateSettings({ captureMode: 'automatic' })}
+                  className={cn(
+                    "flex-1 px-4 h-9 text-sm font-medium transition-colors cursor-pointer border-r border-input last:border-r-0 flex items-center justify-center",
+                    (method.settings.captureMode ?? 'automatic') === 'automatic'
+                      ? "text-white bg-blue-600"
+                      : "text-muted-foreground hover:text-foreground bg-background hover:bg-accent",
+                  )}
+                >
+                  {t('automatic')}
+                </button>
+                <button
+                  onClick={() => onUpdateSettings({ captureMode: 'manual' })}
+                  className={cn(
+                    "flex-1 px-4 h-9 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center",
+                    method.settings.captureMode === 'manual'
+                      ? "text-white bg-blue-600"
+                      : "text-muted-foreground hover:text-foreground bg-background hover:bg-accent",
+                  )}
+                >
+                  {t('manual')}
+                </button>
+              </div>
+            )}
             <p className="text-xs text-muted-foreground mt-2">
               {method.settings.captureMode === 'manual' ? t('captureModeManual') : t('captureModeAutomatic')}
             </p>

@@ -23,6 +23,7 @@ use Mollie\Api\Types\PaymentStatus;
 use Mollie\Factory\ModuleFactory;
 use Mollie\Repository\OrderRepositoryInterface;
 use Mollie\Repository\PaymentMethodRepository;
+use Mollie\Service\Api\MollieApiClientProvider;
 use Mollie\Utility\HashUtility;
 use Mollie\Utility\SecureKeyUtility;
 use Mollie\Utility\TransactionUtility;
@@ -56,16 +57,23 @@ class MolliePaymentMailService
      */
     private $orderRepository;
 
+    /**
+     * @var MollieApiClientProvider
+     */
+    private $apiClientProvider;
+
     public function __construct(
         ModuleFactory $module,
         PaymentMethodRepository $paymentMethodRepository,
         MailService $mailService,
-        OrderRepositoryInterface $orderRepository
+        OrderRepositoryInterface $orderRepository,
+        MollieApiClientProvider $apiClientProvider
     ) {
         $this->module = $module->getModule();
         $this->paymentMethodRepository = $paymentMethodRepository;
         $this->mailService = $mailService;
         $this->orderRepository = $orderRepository;
+        $this->apiClientProvider = $apiClientProvider;
     }
 
     public function sendSecondChanceMail($orderId)
@@ -92,7 +100,7 @@ class MolliePaymentMailService
 
         $customer = new Customer($order->id_customer);
 
-        $this->module->updateApiKey((int) $order->id_shop);
+        $this->module->setApiClientForTransaction($transactionId);
         /** @var MollieApiClient $api */
         $api = $this->module->getApiClient();
 
@@ -210,8 +218,17 @@ class MolliePaymentMailService
             $cart->id_shop
         );
 
+        // A new payment belongs to the shop's current key, not the key of the old payment.
+        $shopApi = $this->apiClientProvider->getForShop((int) $cart->id_shop);
+        $apiKeyRef = null;
+
+        if ($shopApi) {
+            $api = $shopApi;
+            $apiKeyRef = $this->apiClientProvider->resolveApiKeyRefForShop((int) $cart->id_shop);
+        }
+
         $newPayment = $api->payments->create($paymentData);
-        $updateTransactionId = $this->paymentMethodRepository->updateTransactionId($transactionId, $newPayment->id);
+        $updateTransactionId = $this->paymentMethodRepository->updateTransactionId($transactionId, $newPayment->id, $apiKeyRef);
 
         if ($updateTransactionId) {
             $checkoutUrl = $newPayment->getCheckoutUrl();

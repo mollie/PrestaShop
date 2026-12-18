@@ -798,3 +798,4 @@ $_MODULE['<{mollie}prestashop>refundservice_7d4272540fdafa5fad96a0a6ec5166df'] =
 $_MODULE['<{mollie}prestashop>applepaydirectajax_c3371f28129ee05d4212e27faa08fadf'] = 'Adresu se nepodařilo najít. Zkuste to prosím znovu. CartId %s';
 $_MODULE['<{mollie}prestashop>adminmollieauthenticationcontroller_a1d441873c08c5cfad08fb79ebf69ff4'] = 'Klíč je uložen. Chcete-li jej nahradit, zadejte nový klíč.';
 $_MODULE['<{mollie}prestashop>expressshipping_dbfd87145ffce60928d0790df013993d'] = 'Konflikt zdrojů';
+$_MODULE['<{mollie}prestashop>mollie_f1edeccb6c3f2d63d870a0a85d1e15e2'] = 'Tato platba nepatří k této objednávce.';

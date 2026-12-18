@@ -38,7 +38,7 @@ final class CountryRepository extends AbstractRepository implements CountryRepos
         }
 
         foreach ($countryIds as $countryId) {
-            $countryIdsArray[] = $countryId['id_country'];
+            $countryIdsArray[] = (string) $countryId['id_country'];
         }
 
         return $countryIdsArray;
@@ -82,7 +82,7 @@ final class CountryRepository extends AbstractRepository implements CountryRepos
         $countryIds = Db::getInstance()->executeS($sql);
         $countryIdsArray = [];
         foreach ($countryIds as $countryId) {
-            $countryIdsArray[] = $countryId['id_country'];
+            $countryIdsArray[] = (string) $countryId['id_country'];
         }
 
         return $countryIdsArray;

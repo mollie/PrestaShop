@@ -39,4 +39,12 @@ class ConfigTest extends BaseTestCase
             'empty id' => ['', false],
         ];
     }
+
+    public function testAlwaysManualCaptureMethodsOnOrdersApiAreAuthorizable()
+    {
+        $ordersApiMethods = array_diff(Config::MOLLIE_MANUAL_CAPTURE_METHODS, Config::PAYMENT_API_ONLY_METHODS);
+
+        $this->assertNotEmpty($ordersApiMethods);
+        $this->assertSame([], array_values(array_diff($ordersApiMethods, Config::AUTHORIZABLE_PAYMENTS)));
+    }
 }

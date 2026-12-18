@@ -27,4 +27,12 @@ class Shop
     {
         return (int) $this->getShop()->getContext();
     }
+
+    /**
+     * @return int[]
+     */
+    public function getShopIds(): array
+    {
+        return array_map('intval', \Shop::getShops(false, null, true));
+    }
 }
