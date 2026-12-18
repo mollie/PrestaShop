@@ -66,7 +66,7 @@
                     </header>
                     <section class="form-fields">
                         <div class="form-group row">
-                            <label class="col-md-3 form-control-label">{l s='Payment method' d='Shop.Forms.Labels'}</label>
+                            <label class="col-md-3 form-control-label">{l s='Payment method' mod='mollie'}</label>
                             <div class="col-md-5">
                                 <select name="payment_method" class="form-control form-control-select">
                                     {foreach from=$recurringOrderData.payment_methods item=method}

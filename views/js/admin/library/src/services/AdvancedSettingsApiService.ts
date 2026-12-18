@@ -16,6 +16,7 @@ export interface StatusMapping {
   mollieStatus: string;
   prestashopStatus: string;
   configKey: string;
+  allowSkip: boolean;
 }
 
 export interface EmailStatus {
@@ -27,6 +28,12 @@ export interface EmailStatus {
 export interface OrderStatus {
   id: string;
   name: string;
+}
+
+export interface ExpressPlacements {
+  cart: boolean;
+  checkout: boolean;
+  payment: boolean;
 }
 
 export interface AdvancedSettingsData {
@@ -42,6 +49,7 @@ export interface AdvancedSettingsData {
   cssPath: string;
   translateMollie: string;
   expressComponent: boolean;
+  expressPlacements: ExpressPlacements;
   expressLiveReady: boolean;
   statusMappings: StatusMapping[];
   emailStatuses: EmailStatus[];
@@ -74,6 +82,7 @@ export interface SaveAdvancedSettingsData {
   cssPath?: string;
   translateMollie?: string;
   expressComponent?: boolean;
+  expressPlacements?: ExpressPlacements;
   statusMappings?: StatusMapping[];
   emailStatuses?: EmailStatus[];
 }

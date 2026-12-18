@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { querySingleValue } from './db';
+import { adminUrl } from './env';
 
 /** Resolves an order's reference from its id, which the confirmation URL carries. */
 export function getOrderReferenceById(idOrder: string | number): string | null {
@@ -16,7 +17,7 @@ export function getOrderReferenceById(idOrder: string | number): string | null {
  * (not the `order_filters[...]` naming some other PS grids use).
  */
 export async function findOrderByReference(page: Page, reference: string) {
-  await page.goto('/admin1/index.php?controller=AdminOrders');
+  await page.goto(adminUrl('/index.php?controller=AdminOrders'));
   await dismissInvalidTokenWall(page);
 
   const filter = page.locator('#order_reference');

@@ -12,6 +12,7 @@
 
 namespace Mollie\Repository;
 
+use Configuration;
 use Db;
 use Mollie\Shared\Infrastructure\Repository\AbstractRepository;
 use Order;
@@ -60,5 +61,21 @@ final class OrderRepository extends AbstractRepository implements OrderRepositor
         $result = Db::getInstance()->getValue($sql, false);
 
         return !empty($result) ? (int) $result : 0;
+    }
+
+    public function isCancelledByEmployee(int $orderId): bool
+    {
+        $canceledStateId = (int) Configuration::get('PS_OS_CANCELED');
+
+        $sql = 'SELECT oh.`id_employee`
+            FROM `' . _DB_PREFIX_ . 'orders` o
+            INNER JOIN `' . _DB_PREFIX_ . 'order_history` oh
+                ON oh.`id_order` = o.`id_order`
+                AND oh.`id_order_state` = o.`current_state`
+            WHERE o.`id_order` = ' . (int) $orderId . '
+                AND o.`current_state` = ' . $canceledStateId . '
+            ORDER BY oh.`id_order_history` DESC';
+
+        return (int) Db::getInstance()->getValue($sql, false) > 0;
     }
 }

@@ -151,13 +151,11 @@ class Installer implements InstallerInterface
         $this->installTab('AdminMolliePaymentMethods', 'AdminMollieAuthenticationParent', 'Payment Methods', true);
         $this->installTab('AdminMollieAdvancedSettings', 'AdminMollieAuthenticationParent', 'Advanced Settings', true);
         $this->installTab('AdminMollieSubscriptionOrders', 'AdminMollieAuthenticationParent', 'Subscriptions', true);
-        $this->installTab('AdminMollieSubscriptionFAQ', 'AdminMollieAuthenticationParent', 'Subscription FAQ', true);
         $this->installTab('AdminMollieLogs', 'AdminMollieAuthenticationParent', 'Logs', true);
         $this->installTab('AdminMolliePaymentOverview', 'AdminMollieAuthenticationParent', 'Payment overview', true);
         $this->installTab('AdminMolliePaymentMethodsParent', 'AdminMollieModuleMTR', 'Payment Methods', true);
         $this->installTab('AdminMollieAdvancedSettingsParent', 'AdminMollieModuleMTR', 'Advanced Settings', true);
         $this->installTab('AdminMollieSubscriptionOrdersParent', 'AdminMollieModuleMTR', 'Subscriptions', true);
-        $this->installTab('AdminMollieSubscriptionFAQParent', 'AdminMollieModuleMTR', 'Subscription FAQ', true);
         $this->installTab('AdminMollieLogsParent', 'AdminMollieModuleMTR', 'Logs', true);
         $this->installTab('AdminMolliePaymentOverviewParent', 'AdminMollieModuleMTR', 'Payment overview', true);
     }
@@ -192,6 +190,7 @@ class Installer implements InstallerInterface
             'actionCarrierUpdate',
             'displayPaymentTop',
             'actionCartSave',
+            'displayPersonalInformationTop',
         ];
     }
 
@@ -200,48 +199,51 @@ class Installer implements InstallerInterface
      */
     protected function initConfig()
     {
-        $this->configurationAdapter->updateValue(Config::MOLLIE_API_KEY, '');
-        $this->configurationAdapter->updateValue(Config::MOLLIE_API_KEY_TEST, '');
-        $this->configurationAdapter->updateValue(Config::MOLLIE_ENVIRONMENT, Config::ENVIRONMENT_TEST);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_SEND_ORDER_CONFIRMATION, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_PAYMENTSCREEN_LOCALE, Config::PAYMENTSCREEN_LOCALE_BROWSER_LOCALE);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_IFRAME, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_IMAGES, Config::LOGOS_NORMAL);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_CSS, '');
-        $this->configurationAdapter->updateValue(Config::MOLLIE_TRACKING_URLS, '');
-        $this->configurationAdapter->updateValue(Config::MOLLIE_DEBUG_LOG, Config::DEBUG_LOG_ERRORS);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_METHOD_COUNTRIES, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_METHOD_COUNTRIES_DISPLAY, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_DISPLAY_ERRORS, false);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_PS_ACCOUNTS_ONBOARDING_ENABLED, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_OPEN, $this->configurationAdapter->get(Config::MOLLIE_STATUS_AWAITING));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_PAID, $this->configurationAdapter->get('PS_OS_PAYMENT'));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_COMPLETED, $this->configurationAdapter->get(Config::MOLLIE_STATUS_ORDER_COMPLETED));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_CANCELED, $this->configurationAdapter->get('PS_OS_CANCELED'));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_EXPIRED, $this->configurationAdapter->get('PS_OS_CANCELED'));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_REFUNDED, $this->configurationAdapter->get('PS_OS_REFUND'));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_STATUS_SHIPPING, $this->configurationAdapter->get(Config::MOLLIE_STATUS_PARTIALLY_SHIPPED));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_SHIPPING, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_PAID, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_COMPLETED, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_CANCELED, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_EXPIRED, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_REFUNDED, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_CHARGEBACK, true);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_MAIL_WHEN_FAILED, false);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_ACCOUNT_SWITCH, false);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_CSS, '');
+        $this->updateValueInAllShops(Config::MOLLIE_API_KEY, '');
+        $this->updateValueInAllShops(Config::MOLLIE_API_KEY_TEST, '');
+        $this->updateValueInAllShops(Config::MOLLIE_ENVIRONMENT, Config::ENVIRONMENT_TEST);
+        $this->updateValueInAllShops(Config::MOLLIE_SEND_ORDER_CONFIRMATION, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_PAYMENTSCREEN_LOCALE, Config::PAYMENTSCREEN_LOCALE_BROWSER_LOCALE);
+        $this->updateValueInAllShops(Config::MOLLIE_IFRAME, true);
+        $this->updateValueInAllShops(Config::MOLLIE_IMAGES, Config::LOGOS_NORMAL);
+        $this->updateValueInAllShops(Config::MOLLIE_CSS, '');
+        $this->updateValueInAllShops(Config::MOLLIE_TRACKING_URLS, '');
+        $this->updateValueInAllShops(Config::MOLLIE_DEBUG_LOG, Config::DEBUG_LOG_ERRORS);
+        $this->updateValueInAllShops(Config::MOLLIE_METHOD_COUNTRIES, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_METHOD_COUNTRIES_DISPLAY, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_DISPLAY_ERRORS, false);
+        $this->updateValueInAllShops(Config::MOLLIE_PS_ACCOUNTS_ONBOARDING_ENABLED, 0);
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_OPEN, Config::MOLLIE_STATUS_AWAITING);
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_PAID, 'PS_OS_PAYMENT');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_COMPLETED, Config::MOLLIE_STATUS_ORDER_COMPLETED);
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_CANCELED, 'PS_OS_CANCELED');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_EXPIRED, 'PS_OS_CANCELED');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_REFUNDED, 'PS_OS_REFUND');
+        $this->updateStatusInAllShops(Config::MOLLIE_STATUS_SHIPPING, Config::MOLLIE_STATUS_PARTIALLY_SHIPPED);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_SHIPPING, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_PAID, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_COMPLETED, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_CANCELED, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_EXPIRED, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_REFUNDED, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_CHARGEBACK, true);
+        $this->updateValueInAllShops(Config::MOLLIE_MAIL_WHEN_FAILED, false);
+        $this->updateValueInAllShops(Config::MOLLIE_ACCOUNT_SWITCH, false);
+        $this->updateValueInAllShops(Config::MOLLIE_CSS, '');
 
-        $this->configurationAdapter->updateValue(Config::MOLLIE_API, Config::MOLLIE_ORDERS_API);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_APPLE_PAY_DIRECT_STYLE, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_API, Config::MOLLIE_ORDERS_API);
+        $this->updateValueInAllShops(Config::MOLLIE_APPLE_PAY_DIRECT_STYLE, 0);
 
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_APPLEPAY, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_GOOGLEPAY, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_EXPRESS_COMPONENT_PAYPAL, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_ENABLED, 1);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_APPLEPAY, 1);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_GOOGLEPAY, 1);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_PAYPAL, 1);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CART, 1);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_CHECKOUT, 1);
+        $this->updateValueInAllShops(Config::MOLLIE_EXPRESS_COMPONENT_PLACEMENT_PAYMENT, 1);
 
-        $this->configurationAdapter->updateValue(Config::MOLLIE_SUBSCRIPTION_ORDER_CARRIER_ID, 0);
-        $this->configurationAdapter->updateValue(Config::MOLLIE_SUBSCRIPTION_ENABLED, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_SUBSCRIPTION_ORDER_CARRIER_ID, 0);
+        $this->updateValueInAllShops(Config::MOLLIE_SUBSCRIPTION_ENABLED, 0);
     }
 
     public function setDefaultCarrierStatuses()
@@ -256,7 +258,47 @@ class Installer implements InstallerInterface
             return;
         }
         $defaultStatuses = array_map('intval', array_column($defaultStatuses, OrderState::$definition['primary']));
-        $this->configurationAdapter->updateValue(Config::MOLLIE_AUTO_SHIP_STATUSES, json_encode($defaultStatuses));
+        $this->updateValueInAllShops(Config::MOLLIE_AUTO_SHIP_STATUSES, json_encode($defaultStatuses));
+    }
+
+    /**
+     * Written for all shops and for every shop: a multistore install would otherwise configure only
+     * the shop of the current context, and the other shops would have no order status mapping.
+     *
+     * @param string|array{production: string, sandbox: string} $key
+     */
+    private function updateValueInAllShops($key, $value): void
+    {
+        $this->writeForAllShops($key, function () use ($value) {
+            return $value;
+        });
+    }
+
+    /**
+     * Like updateValueInAllShops(), with each shop mapped to the order status that shop itself uses,
+     * since the module's own order statuses can differ per shop.
+     */
+    private function updateStatusInAllShops(string $key, string $statusKey): void
+    {
+        $this->writeForAllShops($key, function (?int $shopId, ?int $shopGroupId) use ($statusKey) {
+            return $this->configurationAdapter->get($statusKey, $shopId, null, $shopGroupId);
+        });
+    }
+
+    /**
+     * @param string|array{production: string, sandbox: string} $key
+     * @param callable(int|null, int|null): mixed $valueForShop gets null, null for the global row
+     */
+    private function writeForAllShops($key, callable $valueForShop): void
+    {
+        $this->configurationAdapter->updateGlobalValue($key, $valueForShop(null, null));
+
+        foreach (\Shop::getShops(false) as $shop) {
+            $shopId = (int) $shop['id_shop'];
+            $shopGroupId = (int) $shop['id_shop_group'];
+
+            $this->configurationAdapter->updateValue($key, $valueForShop($shopId, $shopGroupId), $shopId, false, $shopGroupId);
+        }
     }
 
     /**

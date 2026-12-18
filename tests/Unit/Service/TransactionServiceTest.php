@@ -25,9 +25,12 @@ use Mollie\Repository\PaymentMethodRepositoryInterface;
 use Mollie\Service\ExceptionService;
 use Mollie\Service\MollieOrderCreationService;
 use Mollie\Service\MollieOrderNumberService;
+use Mollie\Service\OrderPaymentAmountService;
 use Mollie\Service\OrderStatusService;
 use Mollie\Service\PaymentMethodService;
 use Mollie\Service\TransactionService;
+use Mollie\Utility\SecureKeyUtility;
+use Mollie\Validator\OrderPaymentAmountValidator;
 use Order;
 use PHPUnit\Framework\TestCase;
 
@@ -88,6 +91,41 @@ class TransactionServiceTest extends TestCase
     }
 
     /**
+     * A collect session is built while the cart has no customer, so its key carries customer id 0
+     * even after the guest is attached to the cart.
+     */
+    public function testCollectPaymentAcceptsTheKeyBuiltForTheAnonymousCart(): void
+    {
+        $this->paymentMethodRepository->method('getPaymentBy')->willReturn([
+            'transaction_id' => 'tr_collect',
+            'cart_id' => 999999,
+            'order_id' => 0,
+            'reason' => null,
+        ]);
+
+        $apiPayment = $this->openGeneratedPayment('tr_collect');
+        $apiPayment->metadata->{Config::EXPRESS_METADATA_FLAG} = 1;
+        $apiPayment->metadata->{Config::EXPRESS_COLLECT_METADATA_FLAG} = 1;
+
+        $this->assertSame($apiPayment, $this->service()->processTransaction($apiPayment));
+    }
+
+    public function testRegularPaymentRefusesTheAnonymousCartKey(): void
+    {
+        $this->paymentMethodRepository->method('getPaymentBy')->willReturn([
+            'transaction_id' => 'tr_regular',
+            'cart_id' => 999999,
+            'order_id' => 0,
+            'reason' => null,
+        ]);
+
+        $this->expectException(TransactionException::class);
+        $this->expectExceptionMessage('Security key is incorrect.');
+
+        $this->service()->processTransaction($this->openGeneratedPayment('tr_regular'));
+    }
+
+    /**
      * @dataProvider conversionRateProvider
      *
      * @param float $orderConversionRate
@@ -120,6 +158,34 @@ class TransactionServiceTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider authorizedPaymentProvider
+     */
+    public function testAuthorizedPaymentCreatesAuthorizedOrder(string $method, string $status, bool $manualCaptureSelected, bool $expected): void
+    {
+        $this->paymentMethodRepository->method('isManualCapture')->willReturn($manualCaptureSelected);
+        $payment = $this->apiPayment('tr_test');
+        $payment->method = $method;
+        $payment->status = $status;
+
+        $isManualCapturePayment = new \ReflectionMethod(TransactionService::class, 'isManualCapturePayment');
+        $isManualCapturePayment->setAccessible(true);
+
+        $this->assertSame($expected, $isManualCapturePayment->invoke($this->service(), $payment));
+    }
+
+    public function authorizedPaymentProvider(): array
+    {
+        return [
+            'riverty authorized' => ['riverty', 'authorized', false, true],
+            'billink authorized' => ['billink', 'authorized', false, true],
+            'billink paid' => ['billink', 'paid', false, false],
+            'klarna authorized, manual capture selected' => ['klarna', 'authorized', true, true],
+            'klarna authorized, automatic capture' => ['klarna', 'authorized', false, false],
+            'ideal authorized' => ['ideal', 'authorized', true, false],
+        ];
+    }
+
     private function service(): TransactionService
     {
         $module = $this->getMockBuilder(\Mollie::class)->disableOriginalConstructor()->getMock();
@@ -139,8 +205,23 @@ class TransactionServiceTest extends TestCase
             $this->createMock(ExceptionService::class),
             $this->createMock(ConfigurationAdapter::class),
             $this->createMock(OrderRepositoryInterface::class),
-            $this->createMock(MollieOrderNumberService::class)
+            $this->createMock(MollieOrderNumberService::class),
+            $this->createMock(OrderPaymentAmountValidator::class),
+            $this->createMock(OrderPaymentAmountService::class)
         );
+    }
+
+    /**
+     * An unfinished payment with a generated order number stops right after the key check.
+     */
+    private function openGeneratedPayment(string $id): \stdClass
+    {
+        $payment = $this->apiPayment($id);
+        $payment->status = 'open';
+        $payment->description = 'mol_999999';
+        $payment->metadata->secure_key = SecureKeyUtility::generateReturnKey(0, null, null);
+
+        return $payment;
     }
 
     private function apiPayment(string $id): \stdClass

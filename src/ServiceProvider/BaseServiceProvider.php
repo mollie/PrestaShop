@@ -87,6 +87,10 @@ use Mollie\Repository\CustomerRepository;
 use Mollie\Repository\CustomerRepositoryInterface;
 use Mollie\Repository\GenderRepository;
 use Mollie\Repository\GenderRepositoryInterface;
+use Mollie\Repository\ModuleRestrictionRepository;
+use Mollie\Repository\ModuleRestrictionRepositoryInterface;
+use Mollie\Repository\MolApiKeyHistoryRepository;
+use Mollie\Repository\MolApiKeyHistoryRepositoryInterface;
 use Mollie\Repository\MolCustomerRepository;
 use Mollie\Repository\MolCustomerRepositoryInterface;
 use Mollie\Repository\MolExpressSessionRepository;
@@ -194,6 +198,14 @@ final class BaseServiceProvider
 
     public function register(Container $container)
     {
+        // Services share the loaded module instance, so the API client a hook or
+        // controller picks for an order (setApiClientForTransaction) is the one
+        // they use, instead of a new instance that falls back to the shop's key.
+        $module = \Module::getInstanceByName('mollie');
+        if ($module instanceof Mollie) {
+            $container->add(Mollie::class, $module);
+        }
+
         /* Logger */
         $this->addService($container, PrestaLoggerInterface::class, $container->get(PrestaLogger::class));
 
@@ -216,6 +228,8 @@ final class BaseServiceProvider
 
         $this->addService($container, MolExpressSessionRepository::class, MolExpressSessionRepository::class);
         $this->addService($container, MolExpressSessionRepositoryInterface::class, $container->get(MolExpressSessionRepository::class));
+        $this->addService($container, MolApiKeyHistoryRepository::class, MolApiKeyHistoryRepository::class);
+        $this->addService($container, MolApiKeyHistoryRepositoryInterface::class, $container->get(MolApiKeyHistoryRepository::class));
         $this->addService($container, MollieSessionApiAdapterInterface::class, $container->get(MollieSessionApiAdapter::class));
 
         $this->addService($container, UninstallerInterface::class, $container->get(Mollie\Install\DatabaseTableUninstaller::class));
@@ -247,6 +261,7 @@ final class BaseServiceProvider
         $this->addService($container, TaxRuleRepositoryInterface::class, $container->get(TaxRuleRepository::class));
         $this->addService($container, TaxRepositoryInterface::class, $container->get(TaxRepository::class));
         $this->addService($container, CartRepositoryInterface::class, $container->get(CartRepository::class));
+        $this->addService($container, ModuleRestrictionRepositoryInterface::class, $container->get(ModuleRestrictionRepository::class));
 
         $service = $this->addService($container, PaymentMethodLangRepositoryInterface::class, PaymentMethodLangRepository::class);
         $this->addServiceArgument($service, 'MolPaymentMethodLang');

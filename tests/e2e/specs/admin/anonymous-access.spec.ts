@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { adminUrl } from '../../helpers/env';
 
 /**
  * Bare `@playwright/test` on purpose: `fixtures/base` overrides storageState
@@ -7,7 +8,7 @@ import { test, expect } from '@playwright/test';
  */
 
 test('the payment methods screen redirects an anonymous visitor to the BO login', async ({ page }) => {
-  await page.goto('/admin1/index.php?controller=AdminMolliePaymentMethods');
+  await page.goto(adminUrl('/index.php?controller=AdminMolliePaymentMethods'));
 
   await expect(page.locator('#passwd')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#mollie-payment-methods-root')).toHaveCount(0);
@@ -15,7 +16,7 @@ test('the payment methods screen redirects an anonymous visitor to the BO login'
 
 test('the module AJAX controller returns no data to an anonymous request', async ({ request }) => {
   const res = await request.get(
-    '/admin1/index.php?controller=AdminMollieAjax&action=getPaymentMethods',
+    adminUrl('/index.php?controller=AdminMollieAjax&action=getPaymentMethods'),
     { maxRedirects: 0 }
   );
 

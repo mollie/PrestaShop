@@ -21,7 +21,9 @@ export default defineConfig({
   use: {
     baseURL: envValueOr('E2E_BASE_URL', 'http://localhost:8002'),
     trace: 'on-first-retry',
-    video: 'retain-on-failure',
+    // Reports of a public repository are public downloads, and a video shows
+    // every field the test typed into. A failure keeps its trace instead.
+    video: 'off',
     // Only a local shop is allowed a broken certificate. The CI tunnel and
     // Mollie's hosted pages carry real ones, and there a TLS error is a
     // finding the suite must surface, not noise to swallow.
