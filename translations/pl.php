@@ -729,6 +729,7 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_c9f1b10984d30eeaed0fa99483380
 $_MODULE['<{mollie}prestashop>subscription_renewal_865ef4fafb3f025827737b1c3c0acfb8'] = 'Od %date% co tydzień będzie pobierana kwota %amount%, z dostawą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_0338aceffb27b725f60135ea42db7f48'] = 'Od %date% co miesiąc będzie pobierana kwota %amount%, z dostawą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_860dae6f84e7f3d66a1e082b9aae3ed5'] = 'Od %date% co 3 miesiące będzie pobierana kwota %amount%, z dostawą.';
+$_MODULE['<{mollie}prestashop>subscription_renewal_fbabe5fdc57aa68a5f580b0932cb3300'] = 'Od %date% co 6 miesięcy będzie pobierana kwota %amount%, z dostawą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f72f7'] = 'Od %date% co rok będzie pobierana kwota %amount%, z dostawą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'Subskrypcję możesz anulować w dowolnym momencie na swoim koncie.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Twojej subskrypcji nie można dostarczyć na wybrany adres. Wybierz inny adres dostawy.';

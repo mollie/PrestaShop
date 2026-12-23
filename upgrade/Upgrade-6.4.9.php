@@ -136,6 +136,67 @@ function upgrade_module_6_4_9($module)
         );
     }
 
+    // Subscription options are only created on install, so shops that are already installed never get a new
+    // one: Half-yearly, added here, and Quarterly for shops installed before 6.3.0. Core classes and plain
+    // keys only, for the same reason as above. An option the shop already has, or deleted, is left alone.
+    try {
+        $attributeClass = class_exists('ProductAttribute') ? 'ProductAttribute' : 'Attribute';
+        $subscriptionOptions = [
+            'SUBSCRIPTION_ATTRIBUTE_QUARTERLY' => 'Quarterly',
+            'SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY' => 'Half-yearly',
+        ];
+        $optionIds = [];
+
+        foreach (Shop::getShops(false) as $shop) {
+            $shopId = (int) $shop['id_shop'];
+            $shopGroupId = (int) Shop::getGroupFromShop($shopId);
+            $attributeGroup = new AttributeGroup(
+                (int) Configuration::get('SUBSCRIPTION_ATTRIBUTE_GROUP', null, $shopGroupId, $shopId)
+            );
+
+            if (!Validate::isLoadedObject($attributeGroup)) {
+                continue;
+            }
+
+            foreach ($subscriptionOptions as $key => $name) {
+                $optionKey = (int) $attributeGroup->id . $key;
+                $storedValue = (int) Configuration::get($key, null, $shopGroupId, $shopId);
+
+                if ($storedValue) {
+                    $optionIds[$optionKey] = $storedValue;
+
+                    continue;
+                }
+
+                if (!isset($optionIds[$optionKey])) {
+                    $attribute = new $attributeClass();
+                    $attribute->id_attribute_group = (int) $attributeGroup->id;
+
+                    foreach (Language::getLanguages(false) as $language) {
+                        $attribute->name[$language['id_lang']] = $name;
+                    }
+
+                    if (!$attribute->add()) {
+                        throw new Exception($attributeClass . '::add() returned false');
+                    }
+
+                    $optionIds[$optionKey] = (int) $attribute->id;
+                }
+
+                Configuration::updateValue($key, $optionIds[$optionKey], false, $shopGroupId, $shopId);
+            }
+        }
+    } catch (Throwable $e) {
+        PrestaShopLogger::addLog(
+            'Mollie module upgrade to 6.4.9 could not add the missing subscription options: ' . $e->getMessage(),
+            3,
+            $e->getCode(),
+            'Module',
+            $module->id,
+            true
+        );
+    }
+
     // Active shops only, as in 6.4.7: for any other shop Hook::registerHook also deletes the module's
     // module_shop row. A failure never fails the upgrade, the hook can still be set in Design > Positions.
     try {

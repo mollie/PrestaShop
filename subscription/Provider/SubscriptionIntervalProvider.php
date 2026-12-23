@@ -65,6 +65,8 @@ class SubscriptionIntervalProvider
                     return Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY];
                 case $this->configuration->get(Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY):
                     return Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY];
+                case $this->configuration->get(Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY):
+                    return Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY];
                 case $this->configuration->get(Config::SUBSCRIPTION_ATTRIBUTE_YEARLY):
                     return Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_YEARLY];
             }
