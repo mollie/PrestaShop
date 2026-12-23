@@ -729,6 +729,7 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_c9f1b10984d30eeaed0fa99483380
 $_MODULE['<{mollie}prestashop>subscription_renewal_865ef4fafb3f025827737b1c3c0acfb8'] = 'Fra %date% trekkes %amount% hver uke, levering inkludert.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_0338aceffb27b725f60135ea42db7f48'] = 'Fra %date% trekkes %amount% hver måned, levering inkludert.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_860dae6f84e7f3d66a1e082b9aae3ed5'] = 'Fra %date% trekkes %amount% hver 3. måned, levering inkludert.';
+$_MODULE['<{mollie}prestashop>subscription_renewal_fbabe5fdc57aa68a5f580b0932cb3300'] = 'Fra %date% trekkes %amount% hver 6. måned, levering inkludert.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f72f7'] = 'Fra %date% trekkes %amount% hvert år, levering inkludert.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'Du kan når som helst avslutte abonnementet på kontoen din.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Abonnementet ditt kan ikke leveres til den valgte adressen. Velg en annen leveringsadresse.';

@@ -29,6 +29,8 @@
           {l s='From %date%, %amount% will be charged every month, delivery included.' sprintf=['%date%' => $mollieRenewalStartDate, '%amount%' => $mollieRenewalAmount] mod='mollie'}
         {elseif $mollieRenewalInterval == '3 months'}
           {l s='From %date%, %amount% will be charged every 3 months, delivery included.' sprintf=['%date%' => $mollieRenewalStartDate, '%amount%' => $mollieRenewalAmount] mod='mollie'}
+        {elseif $mollieRenewalInterval == '6 months'}
+          {l s='From %date%, %amount% will be charged every 6 months, delivery included.' sprintf=['%date%' => $mollieRenewalStartDate, '%amount%' => $mollieRenewalAmount] mod='mollie'}
         {elseif $mollieRenewalInterval == '12 months'}
           {l s='From %date%, %amount% will be charged every year, delivery included.' sprintf=['%date%' => $mollieRenewalStartDate, '%amount%' => $mollieRenewalAmount] mod='mollie'}
         {/if}

@@ -63,6 +63,7 @@ class SubscriptionIntervalTest extends TestCase
         $monthlyProductAttributeId = 3;
         $quarterlyProductAttributeId = 4;
         $basicProductAttribute = 5;
+        $halfYearlyProductAttributeId = 6;
 
         return [
             'example daily' => [
@@ -76,6 +77,7 @@ class SubscriptionIntervalTest extends TestCase
                     [Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY, $langId, $shopGroupId, $shopId, $weeklyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY, $langId, $shopGroupId, $shopId, $monthlyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY, $langId, $shopGroupId, $shopId, $quarterlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY, $langId, $shopGroupId, $shopId, $halfYearlyProductAttributeId],
                 ],
                 'expected result' => Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_DAILY],
             ],
@@ -90,6 +92,7 @@ class SubscriptionIntervalTest extends TestCase
                     [Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY, $langId, $shopGroupId, $shopId, $weeklyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY, $langId, $shopGroupId, $shopId, $monthlyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY, $langId, $shopGroupId, $shopId, $quarterlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY, $langId, $shopGroupId, $shopId, $halfYearlyProductAttributeId],
                 ],
                 'expected result' => Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY],
             ],
@@ -103,6 +106,7 @@ class SubscriptionIntervalTest extends TestCase
                     [Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY, $langId, $shopGroupId, $shopId, $weeklyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY, $langId, $shopGroupId, $shopId, $monthlyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY, $langId, $shopGroupId, $shopId, $quarterlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY, $langId, $shopGroupId, $shopId, $halfYearlyProductAttributeId],
                 ],
                 'expected result' => Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY],
             ],
@@ -115,8 +119,22 @@ class SubscriptionIntervalTest extends TestCase
                     [Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY, $langId, $shopGroupId, $shopId, $weeklyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY, $langId, $shopGroupId, $shopId, $monthlyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY, $langId, $shopGroupId, $shopId, $quarterlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY, $langId, $shopGroupId, $shopId, $halfYearlyProductAttributeId],
                 ],
                 'expected result' => Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY],
+            ],
+            'example half-yearly' => [
+                'attribute ids' => [
+                    ['id' => $halfYearlyProductAttributeId],
+                ],
+                'mocked get result' => [
+                    [Config::SUBSCRIPTION_ATTRIBUTE_DAILY, $langId, $shopGroupId, $shopId, $dailyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY, $langId, $shopGroupId, $shopId, $weeklyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY, $langId, $shopGroupId, $shopId, $monthlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY, $langId, $shopGroupId, $shopId, $quarterlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY, $langId, $shopGroupId, $shopId, $halfYearlyProductAttributeId],
+                ],
+                'expected result' => Config::getSubscriptionIntervals()[Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY],
             ],
             'example unknown' => [
                 'attribute ids' => [
@@ -127,6 +145,7 @@ class SubscriptionIntervalTest extends TestCase
                     [Config::SUBSCRIPTION_ATTRIBUTE_WEEKLY, $langId, $shopGroupId, $shopId, $weeklyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_MONTHLY, $langId, $shopGroupId, $shopId, $monthlyProductAttributeId],
                     [Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY, $langId, $shopGroupId, $shopId, $quarterlyProductAttributeId],
+                    [Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY, $langId, $shopGroupId, $shopId, $halfYearlyProductAttributeId],
                 ],
                 'expected result' => null,
             ],

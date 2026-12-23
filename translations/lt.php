@@ -729,6 +729,7 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_c9f1b10984d30eeaed0fa99483380
 $_MODULE['<{mollie}prestashop>subscription_renewal_865ef4fafb3f025827737b1c3c0acfb8'] = 'Nuo %date% kiekvieną savaitę bus nuskaičiuojama %amount%, įskaitant pristatymą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_0338aceffb27b725f60135ea42db7f48'] = 'Nuo %date% kiekvieną mėnesį bus nuskaičiuojama %amount%, įskaitant pristatymą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_860dae6f84e7f3d66a1e082b9aae3ed5'] = 'Nuo %date% kas 3 mėnesius bus nuskaičiuojama %amount%, įskaitant pristatymą.';
+$_MODULE['<{mollie}prestashop>subscription_renewal_fbabe5fdc57aa68a5f580b0932cb3300'] = 'Nuo %date% kas 6 mėnesius bus nuskaičiuojama %amount%, įskaitant pristatymą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f72f7'] = 'Nuo %date% kiekvienais metais bus nuskaičiuojama %amount%, įskaitant pristatymą.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'Prenumeratą bet kada galite atšaukti savo paskyroje.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Jūsų prenumeratos negalima pristatyti pasirinktu adresu. Pasirinkite kitą pristatymo adresą.';

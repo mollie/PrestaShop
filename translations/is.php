@@ -841,6 +841,7 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_c9f1b10984d30eeaed0fa99483380
 $_MODULE['<{mollie}prestashop>subscription_renewal_865ef4fafb3f025827737b1c3c0acfb8'] = 'Frá %date% verða %amount% skuldfærðar í hverri viku, sending innifalin.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_0338aceffb27b725f60135ea42db7f48'] = 'Frá %date% verða %amount% skuldfærðar í hverjum mánuði, sending innifalin.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_860dae6f84e7f3d66a1e082b9aae3ed5'] = 'Frá %date% verða %amount% skuldfærðar á 3 mánaða fresti, sending innifalin.';
+$_MODULE['<{mollie}prestashop>subscription_renewal_fbabe5fdc57aa68a5f580b0932cb3300'] = 'Frá %date% verða %amount% skuldfærðar á 6 mánaða fresti, sending innifalin.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f72f7'] = 'Frá %date% verða %amount% skuldfærðar á hverju ári, sending innifalin.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'Þú getur sagt upp áskriftinni hvenær sem er á aðganginum þínum.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Ekki er hægt að senda áskriftina þína á valið heimilisfang. Veldu annað afhendingarheimilisfang.';

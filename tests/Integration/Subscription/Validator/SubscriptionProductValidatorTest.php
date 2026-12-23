@@ -46,6 +46,9 @@ class SubscriptionProductValidatorTest extends BaseTestCase
                 $this->configuration->get(Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY),
             ],
             [
+                $this->configuration->get(Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY),
+            ],
+            [
                 $this->randomAttributeId,
             ],
         ];
@@ -92,6 +95,11 @@ class SubscriptionProductValidatorTest extends BaseTestCase
             ],
             'subscription product quarterly' => [
                 'subscription reference' => Config::SUBSCRIPTION_ATTRIBUTE_QUARTERLY,
+                'has extra attribute' => false,
+                'expected result' => true,
+            ],
+            'subscription product half-yearly' => [
+                'subscription reference' => Config::SUBSCRIPTION_ATTRIBUTE_HALF_YEARLY,
                 'has extra attribute' => false,
                 'expected result' => true,
             ],

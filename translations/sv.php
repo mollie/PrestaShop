@@ -729,6 +729,7 @@ $_MODULE['<{mollie}prestashop>subscription_renewal_c9f1b10984d30eeaed0fa99483380
 $_MODULE['<{mollie}prestashop>subscription_renewal_865ef4fafb3f025827737b1c3c0acfb8'] = 'Från och med %date% debiteras %amount% varje vecka, inklusive leverans.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_0338aceffb27b725f60135ea42db7f48'] = 'Från och med %date% debiteras %amount% varje månad, inklusive leverans.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_860dae6f84e7f3d66a1e082b9aae3ed5'] = 'Från och med %date% debiteras %amount% var tredje månad, inklusive leverans.';
+$_MODULE['<{mollie}prestashop>subscription_renewal_fbabe5fdc57aa68a5f580b0932cb3300'] = 'Från och med %date% debiteras %amount% var sjätte månad, inklusive leverans.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_dc83a0a65a8482840305302db73f72f7'] = 'Från och med %date% debiteras %amount% varje år, inklusive leverans.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_d79f06f2c2bb134b81455fa7337235bf'] = 'Du kan när som helst avsluta prenumerationen i ditt konto.';
 $_MODULE['<{mollie}prestashop>subscription_renewal_4244e1d6c56977aa5a7b8c1003788792'] = 'Din prenumeration kan inte levereras till den valda adressen. Välj en annan leveransadress.';
